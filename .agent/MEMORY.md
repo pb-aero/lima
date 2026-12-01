@@ -1277,6 +1277,16 @@ and a sensitivity check against the DMM-4026 data sheet.
 (−60.6…−63.0 dBFS per 0.25 s) and the sound clip rises +5…+18 dB in a syllable-like on/off pattern, falling
 back in the gaps; zero-crossing frequency 10.6 kHz → 6.0 kHz. PASS: the mic hears. Sensitivity vs data sheet
 still unchecked. WAVs in `scratch-aeromic/` (untracked, not committed).
+**`[fetched]` 2026-12-01 — DMM-4026-B-I2S-R data sheet** (PUI, rev A 5/26/2021, api.puiaudio.com/filename/
+DMM-4026-B-I2S-R.pdf, read with pdftotext): sensitivity **−26 ±1 dB** "0 dB=1V/Pa" @ 1 kHz, 94 dB, 50 cm (a V/Pa
+reference is meaningless for a digital mic; read it as −26 dBFS → **0 dBFS ≈ 120 dB SPL** `[assumed]` from that);
+SNR 64 dBA; THD **1 % at 110 dB SPL**; **no AOP / max-SPL row at all**; 24-bit word, **18-bit precision**, 32-bit
+slot; 20 Hz–20 kHz. **No gain control anywhere** (adau7002-simple has no mixer; the mic has no config pins).
+So in a 106–108 dBC cockpit (F03; peaks >120) it sits at about −13 dBFS rms and the peaks hit full scale: it
+clips by design, nothing on the Pi can lower it. Team-sync audit `chris/golf/bb2-2026-11-25/` found the same on
+BB2 (17.5 dB hotter than DEV-B, "a hardware call"), and that BB2's earlier "clipping" was partly the CM5 reading
+the mic **one bit late** (capture.py --late-bit repairs it). **BB1's aeromic_record.sh has no late-bit repair** —
+check its FLACs for wrapped samples before trusting them.
 
 **SCAR — the thermal-island heater is violent** `[measured]` 2026-11-17 on BB1 (Peter asked: IMU board to 35 C).
 heater_control = GPIO12 → J11.5 → heater on the AeroImu thermal island, fed from Vcm5, NO hardware cut-off.
