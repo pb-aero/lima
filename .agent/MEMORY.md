@@ -1920,3 +1920,42 @@ CM5 digital (USB3/PCIe Gen2-3 to the Hailo, LPDDR4X, HDMI), heater FET + fan PWM
 A uniform 15 dB deficit fits antenna-gain loss just as well. **Verdict: Unknown until the A/B is run**
 (baseline / USB-C unplugged = BQ25798 off / PCIe_Power_Enable low = U3 + Hailo off / heater+fan off /
 external active antenna on J13 on a 1 m cable).
+
+## Fact — AeroNode rev 0.0.2 ships radios ON by default, with no hardware inhibit (2026-12-01)
+
+`[measured]` from *Schematic for Aeronode HW ver 0.0.2 rev 1* page 3 + the CM5 datasheet.
+Directive: `docs/cm5-radio-emissions-directive.md`.
+
+- **`CM5108064B` is the WIRELESS variant.** Datasheet Table 11: `CM5` | wireless `0=No/1=Yes` |
+  RAM | eMMC. Our digit is **`1`**. The non-radio twin `CM5008064` exists at the same RAM/storage.
+  **No record anywhere of that being a decision** — it reads as a default nobody examined.
+- **`WL_nDisable` (pin 89) and `BT_nDisable` (pin 91) are UNCONNECTED** — page 3 carries only the
+  annotation `"1k8 pullup to 3.3V"`, which describes the CM5's *internal* pull-up. Datasheet: both
+  *"can be left floating"*, drive **low** to inhibit, and they **cannot be driven high**.
+  **Floating = ENABLED.** On a built rev 0.0.2 board there is no hardware way to silence the radios.
+- **No external antenna.** Page 3's only antenna net is `GPS_AntSel` (the u-blox *receiver*). The
+  CM5 therefore radiates from its on-board PCB antenna, whose datasheet rules (10 mm clearance, no
+  ground plane beneath, 6.5×11 mm cut-out) **`[gap]` nobody has checked against our layout.**
+- **The GPS is DAN-F10N** `[measured]`, confirmed against the schematic — the `u-blox-max-f10s.pdf`
+  sitting in `~/Downloads/aeronode-design-docs-*/library/` is a library file, **not** the fitted
+  part. Do not "correct" DAN-F10N to MAX-F10S on the strength of that PDF.
+
+**Two things I nearly got wrong, both worth keeping:**
+
+1. **`disable-bt` does NOT free UART0 on a CM5.** The overlays README says it restores
+   UART0/ttyAMA0 over GPIOs 14 & 15 *"On Pis prior to Pi 5"* `[fetched]`. I had written that
+   rationale into `config.txt.fragment` in the Nov image work; corrected 2026-12-01. The line stays
+   for the *radio* reason. A right line kept for a wrong reason outlives the point where it's true.
+2. **DO-160G §21 is NOT the approval route for an intentional transmitter** `[fetched]` — it governs
+   *unintentional* emission, and for transmitters its measurements are taken in receive mode. An
+   intentional radiator goes through spectrum rules + the equipment performance standard. I was
+   about to cite §21 as *the* requirement; checking changed the answer. Airworthiness owner rules
+   on whether a 2.4/5 GHz transmitter may operate — **not me.**
+
+**Instrument scar, same session:** my first KiCad parse reported *"wires found: 0"* on
+`~/aerosense/aeronode/aerosense/cm5.kicad_sch` and I nearly read that as "pins unconnected". The
+regex was simply wrong for the file format. On re-check the sheet genuinely has **0 `(wire`, 0
+junctions, 0 no-connects and 25 labels** — a placement, not a wired circuit (same class as the
+`FMU.kicad_sch` finding). **But I only learned that after fixing the instrument** — and a broken
+parser fails toward the answer you expected. The authoritative artefact was the *vendor PDF*, not
+Peter's in-progress KiCad tree; check which one is the real board before concluding anything.

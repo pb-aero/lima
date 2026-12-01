@@ -29,9 +29,24 @@ dtoverlay=spi0-2cs
 # numbers change.  Run scripts/discover-buses.sh on the board and fix both
 # this file and the hwdef's LINUX_SPIDEV line together.
 
-# --- UART0: GPS (u-blox DAN-F10N) ---------------------------------------
-# Free the primary UART from the console so ArduPilot can own it.
+# --- UART0: GPS (u-blox) ------------------------------------------------
 enable_uart=1
+
+# --- radios: OFF. See docs/cm5-radio-emissions-directive.md -------------
+# CM5108064B is the WIRELESS variant (part-number digit 4: 0=No, 1=Yes), and
+# WL_nDisable (pin 89) / BT_nDisable (pin 91) are left UNCONNECTED on rev
+# 0.0.2 -- both are internally pulled up, so floating means the radios COME UP.
+# These two lines are the only inhibit that exists on a built rev 0.0.2 board.
+#
+# [correction 2026-12-01] disable-bt was previously listed here as the way to
+# free UART0 for the GPS. That is WRONG on a CM5: the overlays README says it
+# restores UART0/ttyAMA0 over GPIOs 14 & 15 "On Pis prior to Pi 5". The line
+# stays for the radio reason, not the UART reason.
+#
+# And treat this as MITIGATION, NOT PROOF. The overlays README does not say
+# whether the radio is powered down or merely unused by the kernel, and a boot
+# config line is undone by a reflash, a rollback, or anyone with root.
+dtoverlay=disable-wifi
 dtoverlay=disable-bt
 
 # --- heater on the thermal island ---------------------------------------

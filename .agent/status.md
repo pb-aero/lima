@@ -1982,3 +1982,18 @@ shows 10 µF + 0.10 µF on REG_OUT/DVDD `[repo]`. Netlists before/after: 120 par
 value differs; design_nets OK; ERC 0 err / 4 known warn; DRC 0 err, 0 unconnected, parity 5 known text-field warnings
 (C29 parity flag fired before the PCB update = positive control) `[measured]`. No part number chosen `[assumed X5R 6.3 V]`.
 Republishing `reports/peter/LIMA_audio_board.html` (schematic report) with C29's label patched into the drawing.
+- **2026-12-01 CM5 radio emissions directive, `docs/cm5-radio-emissions-directive.md`:** Peter asked
+  for one; no such directive existed in any inbox, so I wrote it. **Finding: AeroNode rev 0.0.2
+  fits the wireless CM5 variant (`CM5108064B`, part-number digit = 1), leaves `WL_nDisable` (89) and
+  `BT_nDisable` (91) unconnected so both radios power up by default with no hardware inhibit, and
+  has no external antenna — it radiates from the module's own PCB antenna** `[measured from the
+  rev 0.0.2 vendor schematic p3 + CM5 datasheet]`. Six numbered directives: rev 0.0.3 must tie 89/91
+  low; until then the image ships `disable-wifi`+`disable-bt` as *mitigation not proof*; per-unit
+  spectrum check with the positive control run FIRST.
+  Also corrected `config.txt.fragment` — `disable-bt` does **not** free UART0 on a CM5 (that clause
+  is "Pis prior to Pi 5"), so the line's stated purpose was wrong; it stays for the radio reason.
+- **Open for Peter / the programme:** (1) **Was the wireless CM5 variant a decision?** The non-radio
+  `CM5008064` is the same RAM/storage — if nobody needs the radio, the cheapest fix is the other
+  part number. (2) **Airworthiness owner must rule** on whether a 2.4/5 GHz transmitter may operate
+  on the target aircraft — DO-160G §21 is *not* that route (it governs unintentional emission).
+  (3) `[gap]` antenna clearance rules vs our carrier/enclosure, unchecked.
