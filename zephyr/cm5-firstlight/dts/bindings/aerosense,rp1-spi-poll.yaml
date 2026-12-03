@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+title: Raspberry Pi RP1 SPI (DesignWare APB SSI), polled
+description: |
+  Polled driver for the RP1 SPI controllers (Synopsys DW APB SSI). Zephyr's
+  snps,designware-spi driver needs an interrupt line, and Zephyr has no RP1
+  interrupt routing yet, so this driver busy-waits on the FIFO status instead.
+  Chip select must be a GPIO (cs-gpios): the DW SSI drops its own CS whenever
+  the TX FIFO runs empty, which a byte-at-a-time polled loop does constantly.
+  Out-of-tree, AeroNode CM5 bring-up only.
+
+compatible: "aerosense,rp1-spi-poll"
+
+include: [spi-controller.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+  clock-frequency:
+    type: int
+    required: true
+    description: SSI input clock in Hz (RP1 clk_sys; 200 MHz per Linux rp1.dtsi).
+  pinctrl-0:
+    required: true
+  pinctrl-names:
+    required: true
+  cs-gpios:
+    required: true

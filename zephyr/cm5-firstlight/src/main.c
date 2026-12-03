@@ -3,8 +3,9 @@
  *
  * Proves, in order: the Pi firmware loaded zephyr.bin; the console UART works
  * (on the swd build that UART is on RP1, so RP1 is up over PCIe); the timer
- * runs; the ACT LED (led0) toggles. Leaves an interactive shell on the console
- * for `device list`, `pcie ls`, `kernel threads`, `gpio ...`.
+ * runs; the ACT LED (led0) toggles; RP1 SPI0 reaches an ICM-45686 on GPIO8-11
+ * (src/imu.c). Leaves an interactive shell on the console for `device list`,
+ * `pcie ls`, `kernel threads`, `gpio ...`, `imu ...`.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -13,6 +14,8 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/sys/printk.h>
+
+#include "imu.h"
 
 #if DT_NODE_EXISTS(DT_ALIAS(led0))
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
@@ -41,7 +44,12 @@ int main(void)
 	}
 #endif
 	printk("led0    : %s\n", led_ok ? "ok (ACT should blink 1 Hz)" : "not available");
-	printk("shell   : try 'device list', 'pcie ls', 'kernel threads'\n\n");
+
+	printk("\n--- ICM-45686 on RP1 SPI0 ---\n");
+	bool imu_ok = (imu_probe() == 0);
+
+	printk("imu     : %s\n", imu_ok ? "PASS" : "FAIL (see above; 'imu probe' to retry)");
+	printk("shell   : try 'device list', 'pcie ls', 'kernel threads', 'imu read 10'\n\n");
 
 	uint32_t n = 0;
 
@@ -54,6 +62,9 @@ int main(void)
 		/* Heartbeat every 5 s (10 × 500 ms) so a late-attached terminal still sees life. */
 		if ((n++ % 10) == 0) {
 			printk("[firstlight] up %lld s\n", k_uptime_get() / 1000);
+			if (imu_ok) {
+				imu_sample_print();
+			}
 		}
 		k_msleep(500);
 	}

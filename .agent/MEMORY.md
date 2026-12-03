@@ -2067,3 +2067,13 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   `relative_to() 'walk_up'`), `~/zephyr-sdk-1.0.1` + aarch64 only; brew cmake/ninja/gperf. Zephyr's
   `rpi_5/bcm2712/swd` variant = console on **RP1 UART0 GPIO14/15** (right for a CM5 IO board; on the AeroNode
   carrier those pins are the GPS). Board defaults: 1 CPU, 512 KiB RAM, ACT LED = gio_aon 9. Spare CM5 only.
+- **RP1 SPI0 → ICM-45686 on Zephyr (built, not run, 2026-12-03)** — `zephyr/cm5-firstlight/` (drivers/,
+  app.overlay, src/imu.c). Zephyr 4.5 has **no RP1 SPI** and its `snps,designware-spi` driver **requires
+  interrupts**, while bcm2712.dtsi routes **no RP1 IRQs** → wrote a polled DW-SSI driver (`aerosense,rp1-spi-poll`,
+  GPIO CS, byte-at-a-time, timeouts). RP1 SPI0 = RP1 `0x40050000`, clk_sys 200 MHz `[fetched: Linux rp1.dtsi]` →
+  Zephyr CPU `0x1f00050000` `[assumed by the UART0 0x40030000→0x1f00030000 analogy]`. Pinmux macros exist
+  (`RP1_SPI0_SIO0_P10` etc.); RP1 GPIO bank `gpio0_0` must be set okay for cs-gpios. SSI registers are probed
+  **lazily after a printed line**, not at boot — a stalled read must not eat the first-light banner.
+  ICM-456xx data regs 0x00–0x0D are **little-endian** (unlike ICM-42688), temp 132.48 LSB/°C + 25. Stock Zephyr
+  icm45686 driver links on top via `spi_rtio_iodev_default_submit` (private `drivers/spi/spi_rtio.h`) `[measured:
+  trial build]`. `hal_tdk` now fetched in ~/zephyrproject. Next: run it on a spare CM5 + breakout.

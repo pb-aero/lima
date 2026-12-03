@@ -1,0 +1,62 @@
+/*
+ * RP1 SPI0 -> ICM-45686 on the CM5 IO board 40-pin header.
+ *
+ *   GPIO8  (pin 24) CS   (driven as a GPIO, active low)
+ *   GPIO9  (pin 21) MISO (SPI0 SIO1, input, pulled up so "nothing answering" reads 0xFF)
+ *   GPIO10 (pin 19) MOSI (SPI0 SIO0)
+ *   GPIO11 (pin 23) SCLK (SPI0 SCLK)
+ *
+ * Same pins/bus/CS as the AeroNode IMU under Linux (spidev0.0, SPI mode 0).
+ * RP1 SPI0 is at RP1 0x40050000 (Linux rp1.dtsi), which Zephyr's rpi_5 PCIe
+ * window puts at CPU 0x1f_0005_0000 (as RP1 UART0 0x40030000 -> 0x1f_0003_0000).
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/pinctrl/rp1-pinctrl.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+&rp1_pinctrl {
+	rp1_spi0_default: rp1_spi0_default {
+		group1 {
+			pinmux = <RP1_SPI0_SIO0_P10>, <RP1_SPI0_SCLK_P11>;
+		};
+
+		group2 {
+			pinmux = <RP1_SPI0_SIO1_P9>;
+			input-enable;
+			input-schmitt-enable;
+			bias-pull-up;
+		};
+	};
+};
+
+/* RP1 GPIO bank 0 (GPIO0-27) for the chip-select line. */
+&gpio0_0 {
+	status = "okay";
+};
+
+&{/axi/pcie@1000120000/rp1} {
+	rp1_spi0: spi@1f00050000 {
+		compatible = "aerosense,rp1-spi-poll";
+		reg = <0x1f 0x50000 0x130>;
+		clock-frequency = <200000000>;
+		pinctrl-0 = <&rp1_spi0_default>;
+		pinctrl-names = "default";
+		cs-gpios = <&gpio0_0 8 GPIO_ACTIVE_LOW>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+
+		/*
+		 * Stock binding, so Zephyr's own ICM-45686 sensor driver can be
+		 * switched on later (CONFIG_SENSOR + hal_tdk). This app does not
+		 * enable it; src/imu.c talks to the registers directly.
+		 */
+		imu: icm45686@0 {
+			compatible = "invensense,icm45686";
+			reg = <0>;
+			spi-max-frequency = <1000000>;
+		};
+	};
+};
