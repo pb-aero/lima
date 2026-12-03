@@ -2028,3 +2028,13 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   1 MB flash shared with modem lib + TF-M. Cheapest test: build ArduPlane for nrf9151dk and read the link map.
   Lesson: I stated "doesn't run on Zephyr" from memory without searching — §3 "never guess" applies to
   negatives too.
+- **Peter: "need EKF3, but just AHRS data, no servos."** Best route found: **EKF3 + AP_DAL as a library, no
+  vehicle code, no full HAL port.** `libraries/AP_DAL/examples/AP_DAL_Standalone/main.cpp` builds NavEKF2+NavEKF3
+  linked to nothing but the DAL, with a stub `AP_HAL::HAL` (all nullptr) and stubbed AP_Param/logger `[repo, fork
+  8cd3488 = upstream code]`; the live sensor pulls in `AP_DAL.cpp` are compiled out for `APM_BUILD_AP_DAL_Standalone`
+  and Replay, and `AP_DAL::handle_message(log_RFRH/RFRN/RISH/RISI/…)` is the injection seam Replay uses. So
+  Thingy drivers → DAL frames → EKF3 → attitude/wind/velocity → DSMA/VGSA, all one Zephyr app; and the SAME
+  frames logged in flight run through `Tools/Replay` on a PC for validation vs 6X/G3X. The example is a compile
+  check (init/update, no data), not a proven runtime. EKF3 predicts every 12 ms (`EKF_TARGET_DT_MS 12`, core.h:55);
+  no-pitot wind via sideslip fusion (`SelectBetaDragFusion`). Open: nRF9151 FPU (EKF3 is float — no FPU, no go),
+  CPU at 64 MHz, RAM, 1 Hz GNSS. Next test: build AP_DAL_Standalone for nrf9151 and read the size map.
