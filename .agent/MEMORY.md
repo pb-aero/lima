@@ -2052,3 +2052,13 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   (page read/program, block erase, factory bad-block check BEFORE any erase, keep on-die ECC on) + the ring in C.
   Thingy:91 X external flash = **256 Mbit** on an SPI bus shared by nRF9151 + nRF5340 `[fetched: UG]`, part not
   stated (likely NOR, unverified); F06 DEV-B v2 wrote ~43 KB/s incl. audio (72.7 MB / 1,680 s) → ~12 min on 32 MB.
+- **Zephyr + MCUboot on the CM5 (Peter keen, 2026-12-03).** Zephyr `rpi_5` board (docs updated 2026-05-31)
+  `[fetched]`: A76, **512 KiB RAM target**, GIC, PCIe (brcmstb), SDHC, GPIO (BCM2712 + RP1), PL011 UART (incl. RP1),
+  RNG, mailbox, framebuffer; boots as `kernel=zephyr.bin` from config.txt; **no SPI/I2C/I2S/Ethernet/USB/Wi-Fi
+  drivers listed, no CM5 mention.** RP1 is already reached over PCIe for GPIO/UART, so RP1 SPI/I2C may be DTS work
+  if they're DesignWare blocks `[inferred — check]`. AeroNode needs (config.txt.fragment + scripts): SPI (ICM-45686,
+  W25N01GV vault, spi0-2cs), I2C 400 kHz (BMP581, bq25798, CO), UART GPS (DAN-F10N), I2S (AeroMic), PWM pin 12,
+  Ethernet (PTP/MQTT), storage; Wi-Fi/BT already disabled. **MCUboot doesn't target Cortex-A**; on Pi the
+  equivalent is the firmware's own signed boot (OTP key, irreversible) + `autoboot.txt`/`tryboot_a_b` A/B
+  `[fetched: Pi docs, rpi-eeprom #818 — CM5 GPT/tryboot needs a ≥64 MB first FAT]`. ArduPilot: the Zephyr HAL fork
+  fits fine here (A76 + GBs RAM, full EKF3) — needs CM5 board files. Every Python service becomes C/C++.
