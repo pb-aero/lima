@@ -2015,5 +2015,16 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   Thingy:91 X sensors `[fetched: Nordic docs / DevZone]`: BMI270 6-axis IMU (SPI), ADXL367 low-power accel,
   BMM350 mag, BME688 env/pressure. nRF91 GNSS = **1 Hz** in continuous mode, GPS+QZSS only `[fetched:
   nrfxlib gnss_interface]`; LTE should be off in flight anyway. M33 FPU on nRF9151: `[assumed]` — check PS.
-  ArduPilot doesn't run on Zephyr and won't fit; options are PX4's EKF2 library or a small custom AHRS +
+  ~~ArduPilot doesn't run on Zephyr~~ **WRONG — retracted same day (Peter corrected me).** Options: the community Zephyr HAL below, PX4's EKF2 library, or a small custom AHRS +
   wind-triangle estimator. Validate by logging the Thingy beside the 6X + G3X before any cue depends on it.
+- **Correction: ArduPilot DOES have a Zephyr HAL** — community fork `github.com/marcoantonio-ferrera/ardupilot`
+  (`libraries/AP_HAL_Zephyr/`, last commit 8cd3488 2026-06-17), **not upstream** ("This is not upstream yet",
+  forum 2026-06-03). Proven only on BeagleV-Fire (64-bit RISC-V U54, no Linux): ArduCopter boots, "early
+  test flight"; board conf gives a **32 MB heap** `[repo: beaglev_fire_polarfire_u54.conf:28]`. No nRF/STM32
+  board files. Its own small-ARM example (BeagleBone AI-64 R5F) says "EKF3 wants 6-10 MB active heap and won't
+  fit" → `HAL_NAVEKF3_AVAILABLE 0`, use EKF2 or DCM `[repo: README.md:201-205,252]`. Upstream EKF3 runs on
+  192 KB F405 boards, so that heap need is this port's behaviour `[assumed — check]`. Gaps for nRF9151: board
+  files/DTS, an AP_GPS backend for the modem's GNSS API (no UART GPS), BME688 baro, 64 MHz vs 168 MHz F4,
+  1 MB flash shared with modem lib + TF-M. Cheapest test: build ArduPlane for nrf9151dk and read the link map.
+  Lesson: I stated "doesn't run on Zephyr" from memory without searching — §3 "never guess" applies to
+  negatives too.
