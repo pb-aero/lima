@@ -2000,3 +2000,13 @@ on: **−0.16 points** (≈49 % both sides); 3-min blocks drift sd 0.87 / max 1.
 So switching VGSA on costs **below what the log can resolve: < ~1.5 % of the box ≈ < ~6 % of one core at
 1.5 GHz.** Caveats: one switch-on; measures the *marginal* cost of turning it on (if the law runs while muted,
 that part is invisible); load1 fell 4.6 → 3.9 at the same moment for an unrelated reason (CPU % didn't move).
+
+**Follow-up — could DSMA + VGSA run on an nRF9151 / Thingy:91 X (Zephyr)?** Logic: yes, easily — both are
+scalar maths on the 6X's EKF3 outputs (DSMA 4 Hz: margin = EAS − 59·√n, closing rate over 3 s, load-off
+plateau; VGSA: 5° roll/pitch law, 20 ms smoothing, repeat gap) `[repo: F06 science_papers dsma/vgsa]`; no
+on-box EKF, no ML. Source isn't in either local repo (aerosim/aeronode). Blockers are I/O, not CPU: (1) the
+words go to the Bose A20 over **Bluetooth A2DP via BlueALSA** `[repo]` — the nRF9151 has no Bluetooth radio
+(LTE-M/NB-IoT/GNSS/DECT NR+ only `[fetched: PB v1.2]`), and the Thingy's nRF5340 is the USB board controller,
+BLE only `[fetched: Thingy:91 X PB 1.0]`, so no A2DP; (2) no speaker/DAC/amp on the Thingy and the expansion
+port is Qwiic (I2C); (3) MAVLink from the 6X needs a UART the Thingy doesn't bring out cleanly. Don't build
+a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's GPS-less AHRS was 30° off).
