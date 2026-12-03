@@ -2062,3 +2062,8 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   equivalent is the firmware's own signed boot (OTP key, irreversible) + `autoboot.txt`/`tryboot_a_b` A/B
   `[fetched: Pi docs, rpi-eeprom #818 — CM5 GPT/tryboot needs a ≥64 MB first FAT]`. ArduPilot: the Zephyr HAL fork
   fits fine here (A76 + GBs RAM, full EKF3) — needs CM5 board files. Every Python service becomes C/C++.
+- **CM5 Zephyr first-light card built (not run)** — `zephyr/cm5-firstlight/` (`make-card.sh`, README). Toolchain
+  on this Mac: `~/zephyrproject` (Zephyr v4.5.0, **venv on brew Python 3.12** — pyenv 3.10 fails with
+  `relative_to() 'walk_up'`), `~/zephyr-sdk-1.0.1` + aarch64 only; brew cmake/ninja/gperf. Zephyr's
+  `rpi_5/bcm2712/swd` variant = console on **RP1 UART0 GPIO14/15** (right for a CM5 IO board; on the AeroNode
+  carrier those pins are the GPS). Board defaults: 1 CPU, 512 KiB RAM, ACT LED = gio_aon 9. Spare CM5 only.
