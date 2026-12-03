@@ -2044,3 +2044,11 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   radio protocols → no link. Options: LE-Audio headset, a Classic BT transmitter module fed by I2S, or wire into
   the A20 aux input (has intercom/AUX priority switch — priority mode mutes aux under intercom; use mix).
   Wire also avoids F06's 209 s A20 link drop. DSMA+VGSA themselves are negligible next to EKF3.
+- **AeroVault on Zephyr (Peter asked about UBIFS).** AeroVault v2 uses **no filesystem**: a custom raw ring
+  on a Winbond **W25N01GV SPI NAND** (1,024 blocks × 64 pages × 2 KB; 512-B sectors each with EB 90 sync, global
+  seq, µs base time, CRC32; LOCK/SEAL records; landing lock in `landing.py`) `[repo: F06 science_papers/aerovault]`.
+  UBIFS is Linux-only (MTD/UBI); Zephyr has LittleFS/FatFs/ext2 + NVS/ZMS/FCB, no UBIFS; no upstream SPI NAND
+  driver found (DevZone: "write your own") `[fetched, not exhaustive]`. So the port = a small W25N01GV driver
+  (page read/program, block erase, factory bad-block check BEFORE any erase, keep on-die ECC on) + the ring in C.
+  Thingy:91 X external flash = **256 Mbit** on an SPI bus shared by nRF9151 + nRF5340 `[fetched: UG]`, part not
+  stated (likely NOR, unverified); F06 DEV-B v2 wrote ~43 KB/s incl. audio (72.7 MB / 1,680 s) → ~12 min on 32 MB.
