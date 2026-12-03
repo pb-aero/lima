@@ -2010,3 +2010,10 @@ words go to the Bose A20 over **Bluetooth A2DP via BlueALSA** `[repo]` — the n
 BLE only `[fetched: Thingy:91 X PB 1.0]`, so no A2DP; (2) no speaker/DAC/amp on the Thingy and the expansion
 port is Qwiic (I2C); (3) MAVLink from the 6X needs a UART the Thingy doesn't bring out cleanly. Don't build
 a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's GPS-less AHRS was 30° off).
+- **Then Peter: "no 6X — use the Thingy as the flight controller too."** Read as the 6X's *estimation* role
+  (attitude, load, wind, pitot-less EAS); flight rules say zero control authority, so not servo control.
+  Thingy:91 X sensors `[fetched: Nordic docs / DevZone]`: BMI270 6-axis IMU (SPI), ADXL367 low-power accel,
+  BMM350 mag, BME688 env/pressure. nRF91 GNSS = **1 Hz** in continuous mode, GPS+QZSS only `[fetched:
+  nrfxlib gnss_interface]`; LTE should be off in flight anyway. M33 FPU on nRF9151: `[assumed]` — check PS.
+  ArduPilot doesn't run on Zephyr and won't fit; options are PX4's EKF2 library or a small custom AHRS +
+  wind-triangle estimator. Validate by logging the Thingy beside the 6X + G3X before any cue depends on it.
