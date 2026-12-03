@@ -1990,3 +1990,13 @@ re-runnable, phases split on the pack's `engine_start` / `airborne_cue` / `touch
 - **Trap 2: BB2's `disk_r_kbs`/`disk_w_kbs` are 0 in every one of 16,800 rows** while AeroMic is recording and
   iowait spikes — the logger is watching the wrong block device (or is broken). Disk columns from BB2 are
   dead; don't cite them as "no disk activity". `[measured]`
+
+**Follow-up same day — VGSA's CPU cost (Peter asked).** VGSA runs on **DEV-B** (DEV-B's cue log), not BB2. Flight 02
+is a natural A/B: boot `CUE_OFF=vgsa`, switched on at the stall-2 beep 10:37:46.13Z, on to landing. DEV-B's CPU
+tracks are already inside GOLF's fused player (`F06_Flight2…/analysis/golf_fused/index.html`, keys `pi_power.*`
+5 Hz = DEV-B's power.csv, `DEV-B.*` 1 Hz; `start_utc` 10:16:24.742Z) — no need to pull the 607 MB DEV-B tar
+(its unpacked Drive folders are empty). Result `[measured]`: DEV-B total CPU 3 min before vs 3 min after VGSA
+on: **−0.16 points** (≈49 % both sides); 3-min blocks drift sd 0.87 / max 1.3 points with nothing changing.
+So switching VGSA on costs **below what the log can resolve: < ~1.5 % of the box ≈ < ~6 % of one core at
+1.5 GHz.** Caveats: one switch-on; measures the *marginal* cost of turning it on (if the law runs while muted,
+that part is invisible); load1 fell 4.6 → 3.9 at the same moment for an unrelated reason (CPU % didn't move).
