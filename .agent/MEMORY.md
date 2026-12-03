@@ -1969,3 +1969,24 @@ junctions, 0 no-connects and 25 labels** — a placement, not a wired circuit (s
 `FMU.kicad_sch` finding). **But I only learned that after fixing the instrument** — and a broken
 parser fails toward the answer you expected. The authoritative artefact was the *vendor PDF*, not
 Peter's in-progress KiCad tree; check which one is the real board before concluding anything.
+
+---
+
+## 2026-12-03 · BB2 CPU on F06 (2 Dec RV-8) — and two power.csv instrument traps
+
+Peter asked for BB2 CPU use on yesterday's flights. Source: BB2 `power/power.csv` from the company drive
+(`AS_Engineering/Testing_and_Flights/2.12.26 - RV8/…/BB2_fleet-s190-…` and `…s194-…`), pulled with the Drive
+connector (`download_file_content` saves big files to tool-results — it works for 1–2 MB CSVs). Script:
+re-runnable, phases split on the pack's `engine_start` / `airborne_cue` / `touchdown`.
+
+- **BB2 is steady at ~36–38 % total CPU (p95 ~45 %), at a FIXED 1,500 MHz** (`arm_freq=1500` + `force_turbo`,
+  every sample 1500) `[measured]`. Flat across ground/engine/air — flight phase does not move it. Load1 ~3.2–3.4
+  (roughly 2× the busy-core count), iowait mostly 0 with single-sample spikes to 30–58 % every ~40–80 s. Only
+  spikes over 60 % are the recorder start/stop seconds. Throttle/freq_capped/soft_temp 0 throughout.
+- **Flight 02 ran 8 °C hotter at the same load** (median 67.8 vs 59.5 °C, max 73.8) — cause not in the log.
+- **Trap 1: `top_pct` is NOT instantaneous.** The `python` row climbs steadily (21 → 26.5 % across F1, resets
+  to ~20 % after the restart between flights and climbs again) — the shape of `ps`'s lifetime-average %CPU.
+  Don't read it as "python uses 25 % now". Units are per-core (values up to 200 %). `[inferred from shape]`
+- **Trap 2: BB2's `disk_r_kbs`/`disk_w_kbs` are 0 in every one of 16,800 rows** while AeroMic is recording and
+  iowait spikes — the logger is watching the wrong block device (or is broken). Disk columns from BB2 are
+  dead; don't cite them as "no disk activity". `[measured]`
