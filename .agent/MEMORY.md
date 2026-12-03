@@ -2038,3 +2038,9 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   check (init/update, no data), not a proven runtime. EKF3 predicts every 12 ms (`EKF_TARGET_DT_MS 12`, core.h:55);
   no-pitot wind via sideslip fusion (`SelectBetaDragFusion`). Open: nRF9151 FPU (EKF3 is float — no FPU, no go),
   CPU at 64 MHz, RAM, 1 Hz GNSS. Next test: build AP_DAL_Standalone for nrf9151 and read the size map.
+- **Why no Bluetooth cues from the Thingy to the A20** `[fetched]`: A20 = Bluetooth **Classic** (4.2 per Bose
+  brochure; 2.1 on launch units) with HFP/A2DP/AVRCP, no LE Audio mentioned; nRF5340 is **LE-only** — Nordic
+  DevZone: "None of our devices support Bluetooth Classic"; it does LE Audio/LC3 (nRF5340 Audio DK). Different
+  radio protocols → no link. Options: LE-Audio headset, a Classic BT transmitter module fed by I2S, or wire into
+  the A20 aux input (has intercom/AUX priority switch — priority mode mutes aux under intercom; use mix).
+  Wire also avoids F06's 209 s A20 link drop. DSMA+VGSA themselves are negligible next to EKF3.
