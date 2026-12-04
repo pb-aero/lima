@@ -21,11 +21,14 @@ struct rp1_spi_info {
 	uint32_t clock_hz;   /* assumed SSI input clock (devicetree) */
 	uint32_t sclk_hz;    /* SCLK of the last transfer, from that assumption */
 	uint32_t transfers;
+	uint64_t bytes;
 	uint32_t timeouts;
 };
 
 const struct rp1_spi_info *rp1_spi_get_info(const struct device *dev);
 /* Read the SSI ID / layout / FIFO depth registers once (first transfer does it too). */
 void rp1_spi_hw_probe(const struct device *dev);
+/* Print base/ID/FIFO lines (probing first, after saying so, if not yet probed). */
+void rp1_spi_print_info(const struct device *dev, const char *label);
 
 #endif

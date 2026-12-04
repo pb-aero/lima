@@ -5,6 +5,7 @@ project(cm5_firstlight)
 target_sources(app PRIVATE
   src/main.c
   src/imu.c
+  src/vault.c
   drivers/spi_rp1_poll.c   # out-of-tree polled RP1 SPI (DW APB SSI) driver
 )
 # spi_rtio.h (generic RTIO fallback) is private to Zephyr's drivers/spi.

@@ -1931,6 +1931,41 @@ A uniform 15 dB deficit fits antenna-gain loss just as well. **Verdict: Unknown 
 (baseline / USB-C unplugged = BQ25798 off / PCIe_Power_Enable low = U3 + Hailo off / heater+fan off /
 external active antenna on J13 on a 1 m cable).
 
+**Addendum 2026-12-03 — PLACEMENT now known (Peter: "show me which switchers could be adding noise to bb2 gps").**
+`[measured]` from the STEP `~/Downloads/AeroNode Rev 0.0.2 - Updated GPS model.step` (component bodies + outline, NO copper):
+board 79 × 102.7 mm. Gaps edge to edge between bodies, measured to the GPS interposer and to the RF input (J13 + L4): **U3/L3, the Vpcie buck
+for the Hailo: 9.5 / 9.1 mm (closest by far)**; CM5 on-module PMIC (6×6 IC + 11 inductors, PMIC by geometry `[inferred]`)
+20 / 16 mm; Hailo-8L card 17 mm; BQ25798 L1 41 mm; Vcm5 buck L2 62 mm (opposite end, but it is the
+conducted feed to U11, and U11 sits on the underside directly beneath the DAN). The main-board TPS564252s have no 3D model, so they were located by their own
+passives. BB2 F06 flight 2: MON-RF jamming "critical" on 95 rows, C/N0 median 24, and it flew **on battery (input 0 V)**, so the
+charger was not switching in flight. Page: `docs/aeronode-0.0.2-gps-switcher-map.html`. Generator scripts in that session's
+scratchpad; to redo it: walk designator bboxes from the STEP, then `kicad-cli pcb render` on a wrap board whose Edge.Cuts = the
+outline (x 112.03–191.03, y −9.73–93.01 for a model at (100,100)) gives 14.08 px/mm, calibrated off the board edges.
+
+**Was PCIe on in F06 flight 2 (Peter asked, 2026-12-03)? Not recorded. Probably yes.** BB2's pack (Drive `BB2_fleet-s194-…`)
+has no PCIe/Hailo field anywhere: journal = services only, health jsonl = no PCIe, power.csv `pmic_w` = CM5 only (U3 runs off Vsys,
+not the CM5). No hailort process ran (top_proc = python/gzip/ps). `[fetched]` CM5 DS pin 106 PCIE_PWR_EN is "active high", but
+the datasheet does NOT state its default; CM5IO Fig 6 uses the same pattern (AP3441 3.3 V buck, EN = PCIE_PWR_EN, 100 k pull-down).
+`[measured 13 Nov]` BB1 on the CM5IO had no pcie lines in config.txt and still enumerated the Hailo (/dev/hailo0), so the stock image
+drives PCIE_PWR_EN high → U3 almost certainly switched all flight `[inferred]`. Whether BB2 even HAS a Hailo card fitted is unknown
+(card fitted = loaded U3 + its own DC/DC; no card = unloaded U3 in Eco-mode bursts). BB1 unreachable from the Mac that day.
+Same journal: `[f10]` lines (212) show **L1 AGC = 558 (6.8 %) on every line, on the ground (12:14 SAST) and all flight**, noise
+78–97, jamInd 15–56. A pinned-low AGC means strong in-band power, present before take-off → board-made, not airborne. BUT an exactly
+constant value for 35 min smells like an instrument fault (the logger may be reading a fixed field). Check the raw MON-RF first.
+
+**BB2 access, 2026-12-03 `[measured]`:** not on Peter's home LAN, and not on his personal tailnet (the Mac's Tailscale has no
+peers; BB2's Tailscale identity is the company's). On a direct cable to the Mac (USB adapter en8, bridged into bridge100 by
+Internet Sharing, 192.168.2.1) the link comes up at 100baseTX FD, but **BB2 sends zero frames**: tcpdump on en8, filtered to
+exclude the Mac's two MACs, ran several minutes with nothing. No ARP reply on 192.168.144.0/24 (Mac alias .10) and no IPv6
+link-local. So eth0 is down or unmanaged in ALFA's image (its health log reports eth0 up:false). SSH over the cable is
+impossible until someone enables eth0, or BB2 is reached over the company tailnet, its Wi-Fi, or a console.
+
+## Scar — `step_find.py` read every 0.E+000 as two numbers (2026-12-03)
+The number regex `[-+]?\d*\.?\d+(...)` splits OCC's `0.E+000` into `0` and `+000`, so every following coordinate shifts and Y/Z
+came out as 0. Fixed in `docs/h1-harness-3d/step_find.py`. Positive control: M2_CONN_A_E went from (45.6, 0, 0) to (54.4, 41.0, 2.4),
+inside its independent vertex bbox. **Anything earlier read through step_find (the DAN-F10N z-offset in `7307b69`) used the
+broken parser.** Re-check it before relying on it. The broken instrument failed toward a plausible-looking answer.
+
 ## Fact — AeroNode rev 0.0.2 ships radios ON by default, with no hardware inhibit (2026-12-01)
 
 `[measured]` from *Schematic for Aeronode HW ver 0.0.2 rev 1* page 3 + the CM5 datasheet.
@@ -2047,8 +2082,9 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
 - **AeroVault on Zephyr (Peter asked about UBIFS).** AeroVault v2 uses **no filesystem**: a custom raw ring
   on a Winbond **W25N01GV SPI NAND** (1,024 blocks × 64 pages × 2 KB; 512-B sectors each with EB 90 sync, global
   seq, µs base time, CRC32; LOCK/SEAL records; landing lock in `landing.py`) `[repo: F06 science_papers/aerovault]`.
-  UBIFS is Linux-only (MTD/UBI); Zephyr has LittleFS/FatFs/ext2 + NVS/ZMS/FCB, no UBIFS; no upstream SPI NAND
-  driver found (DevZone: "write your own") `[fetched, not exhaustive]`. So the port = a small W25N01GV driver
+  UBIFS is Linux-only (MTD/UBI); Zephyr has LittleFS/FatFs/ext2 + NVS/ZMS/FCB, no UBIFS; ~~no upstream SPI NAND
+  driver found (DevZone: "write your own") `[fetched, not exhaustive]`~~ **RETRACTED 2026-12-04: WRONG for v4.5 —
+  `drivers/flash/spi_nand.c` (`jedec,spi-nand`) exists, with a W25N01GV shield. Searched the web, not the tree.** So the port = a small W25N01GV driver
   (page read/program, block erase, factory bad-block check BEFORE any erase, keep on-die ECC on) + the ring in C.
   Thingy:91 X external flash = **256 Mbit** on an SPI bus shared by nRF9151 + nRF5340 `[fetched: UG]`, part not
   stated (likely NOR, unverified); F06 DEV-B v2 wrote ~43 KB/s incl. audio (72.7 MB / 1,680 s) → ~12 min on 32 MB.
@@ -2077,3 +2113,16 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   ICM-456xx data regs 0x00–0x0D are **little-endian** (unlike ICM-42688), temp 132.48 LSB/°C + 25. Stock Zephyr
   icm45686 driver links on top via `spi_rtio_iodev_default_submit` (private `drivers/spi/spi_rtio.h`) `[measured:
   trial build]`. `hal_tdk` now fetched in ~/zephyrproject. Next: run it on a spare CM5 + breakout.
+- **W25N01GV AeroVault on Zephyr (built, not run, 2026-12-04)** — `zephyr/cm5-firstlight/src/vault.c`. **Use
+  Zephyr's own `jedec,spi-nand` driver** (reset, ONFI param page, unlock, per-read ECC, cached bad-block table;
+  `mikroe_flash_5_click` shield has the W25N01GV numbers) over the polled RP1 SPI driver — no new NAND driver.
+  Lesson: **grep the pinned source tree before saying "Zephyr has no X"** (second time this thread). AeroNode vault =
+  **RP1 SPI3** (`spidev3.0`): RP1 `0x4005c000` `[fetched: rp1.dtsi]`; **ALT8 on GPIO4 CSn0 / 5 SIO1(MISO) / 6
+  SIO0(MOSI) / 7 SCLK** `[fetched: RP1 peripherals datasheet GPIO table]`; Zephyr rp1-pinctrl.h has **no SPI3
+  macros** → raw `RP1_PINMUX(n, RP1_FUNC_ALT8)`. Zephyr's driver **never sets BUF** (assumes buffer-read; IT parts
+  power up BUF=0) — our click board is IG, BUF=1 `[measured 2026-09-16]`; probe checks BUF before and after init.
+  Kept the 09-16 Linux scar settings: **1 MHz + 300 us CS-high gap** (new `cs-inactive-delay-us` on our SPI
+  binding; Zephyr has setup/hold only). NAND node is `zephyr,deferred-init` → kernel skips it at boot via
+  `DEVICE_FLAG_INIT_DEFERRED` (still listed by `-t initlevels`! verify the flag byte, not the listing).
+  Picolibc: EBADMSG = 77, not Linux's 74. AeroVault sector layout/CRC lives in `vault2.py`, NOT in any local
+  repo — needed before porting the ring.

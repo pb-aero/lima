@@ -4,8 +4,9 @@
  * Proves, in order: the Pi firmware loaded zephyr.bin; the console UART works
  * (on the swd build that UART is on RP1, so RP1 is up over PCIe); the timer
  * runs; the ACT LED (led0) toggles; RP1 SPI0 reaches an ICM-45686 on GPIO8-11
- * (src/imu.c). Leaves an interactive shell on the console for `device list`,
- * `pcie ls`, `kernel threads`, `gpio ...`, `imu ...`.
+ * (src/imu.c); RP1 SPI3 reaches the W25N01GV AeroVault NAND on GPIO4-7
+ * (src/vault.c, read-only at boot). Leaves an interactive shell on the console
+ * for `device list`, `pcie ls`, `kernel threads`, `gpio ...`, `imu ...`, `vault ...`.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -16,6 +17,7 @@
 #include <zephyr/sys/printk.h>
 
 #include "imu.h"
+#include "vault.h"
 
 #if DT_NODE_EXISTS(DT_ALIAS(led0))
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
@@ -49,7 +51,13 @@ int main(void)
 	bool imu_ok = (imu_probe() == 0);
 
 	printk("imu     : %s\n", imu_ok ? "PASS" : "FAIL (see above; 'imu probe' to retry)");
-	printk("shell   : try 'device list', 'pcie ls', 'kernel threads', 'imu read 10'\n\n");
+
+	printk("\n--- W25N01GV AeroVault on RP1 SPI3 ---\n");
+	bool vault_up = (vault_probe() == 0);
+
+	printk("vault   : %s\n", vault_up ? "PASS" : "FAIL (see above; 'vault info')");
+	printk("shell   : try 'device list', 'pcie ls', 'imu read 10', 'vault info', "
+	       "'vault scan'\n\n");
 
 	uint32_t n = 0;
 

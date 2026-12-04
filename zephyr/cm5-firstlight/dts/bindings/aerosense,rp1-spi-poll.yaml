@@ -25,3 +25,10 @@ properties:
     required: true
   cs-gpios:
     required: true
+  cs-inactive-delay-us:
+    type: int
+    default: 0
+    description: |
+      Minimum time chip-select stays high between two transfers, in us. Zephyr's
+      spi-device binding has setup/hold delays but no inactive gap; Linux calls
+      this spi-cs-inactive-delay-ns. The W25N01GV on flying leads needed 300 us.

@@ -10,11 +10,24 @@
  * RP1 SPI0 is at RP1 0x40050000 (Linux rp1.dtsi), which Zephyr's rpi_5 PCIe
  * window puts at CPU 0x1f_0005_0000 (as RP1 UART0 0x40030000 -> 0x1f_0003_0000).
  *
+ * RP1 SPI3 -> W25N01GV AeroVault NAND (AeroNode: spidev3.0, dtoverlay=spi3-1cs):
+ *
+ *   GPIO4 (pin 7)  CS   (GPIO, active low)        RP1 ALT8 = SPI3_CSn[0]
+ *   GPIO5 (pin 29) MISO (SPI3 SIO1, pulled up)    RP1 ALT8 = SPI3_SIO[1]
+ *   GPIO6 (pin 31) MOSI (SPI3 SIO0)               RP1 ALT8 = SPI3_SIO[0]
+ *   GPIO7 (pin 26) SCLK (SPI3 SCLK)               RP1 ALT8 = SPI3_SCLK
+ *
+ * Pin functions from the RP1 peripherals datasheet GPIO function table (Linux
+ * pinctrl-rp1.c agrees: spi3 is the 9th, ALT8, entry on GPIO4-7). Zephyr's
+ * rp1-pinctrl.h has no SPI3 macros, hence raw RP1_PINMUX(). RP1 SPI3 is at RP1
+ * 0x4005c000 (Linux rp1.dtsi) -> CPU 0x1f_0005_c000 by the same mapping.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
 
 #include <zephyr/dt-bindings/pinctrl/rp1-pinctrl.h>
 #include <zephyr/dt-bindings/gpio/gpio.h>
+#include <mem.h>
 
 &rp1_pinctrl {
 	rp1_spi0_default: rp1_spi0_default {
@@ -24,6 +37,21 @@
 
 		group2 {
 			pinmux = <RP1_SPI0_SIO1_P9>;
+			input-enable;
+			input-schmitt-enable;
+			bias-pull-up;
+		};
+	};
+
+	rp1_spi3_default: rp1_spi3_default {
+		group1 {
+			/* MOSI, SCLK */
+			pinmux = <RP1_PINMUX(6, RP1_FUNC_ALT8)>, <RP1_PINMUX(7, RP1_FUNC_ALT8)>;
+		};
+
+		group2 {
+			/* MISO: pulled up, so a silent part reads 0xFF, not noise */
+			pinmux = <RP1_PINMUX(5, RP1_FUNC_ALT8)>;
 			input-enable;
 			input-schmitt-enable;
 			bias-pull-up;
@@ -57,6 +85,50 @@
 			compatible = "invensense,icm45686";
 			reg = <0>;
 			spi-max-frequency = <1000000>;
+		};
+	};
+
+	rp1_spi3: spi@1f0005c000 {
+		compatible = "aerosense,rp1-spi-poll";
+		reg = <0x1f 0x5c000 0x130>;
+		clock-frequency = <200000000>;
+		pinctrl-0 = <&rp1_spi3_default>;
+		pinctrl-names = "default";
+		cs-gpios = <&gpio0_0 4 GPIO_ACTIVE_LOW>;
+		/*
+		 * 300 us CS-high gap + 1 MHz: the ONLY setting that survived a full
+		 * 16 MiB write/verify without consuming spare blocks on the flying-lead
+		 * W25N01GV rig (linux/aerovault-spi/RESULTS-2026-09-16.md). 25 MHz/20 us
+		 * corrupted data; 10 MHz/100 us passed the checksum while burning 9 of
+		 * 18 spare blocks. Do not raise either without a full acceptance run
+		 * with bad-block accounting either side.
+		 */
+		cs-inactive-delay-us = <300>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+
+		/* Zephyr's upstream SPI-NAND driver; W25N01GV numbers from its
+		 * mikroe_flash_5_click shield (same part, IG variant measured here).
+		 * Deferred: src/vault.c checks ID/status/BUF over raw SPI first, then
+		 * calls device_init(), so a dead part can't stall boot or the banner.
+		 */
+		vault: spi-nand@0 {
+			compatible = "jedec,spi-nand";
+			reg = <0>;
+			zephyr,deferred-init;
+			spi-max-frequency = <1000000>;
+			spi-cs-setup-delay-ns = <1000>;
+			spi-cs-hold-delay-ns = <1000>;
+			jedec-id = [ef aa 21];
+			size-bytes = <DT_SIZE_M(128)>;
+			plane-bytes = <DT_SIZE_M(128)>;
+			erase-block-size = <DT_SIZE_K(128)>;
+			write-block-size = <DT_SIZE_K(2)>;
+			block-erase-duration-max = <10000>;
+			page-program-duration-max = <700>;
+			page-read-duration-max = <200>;
+			reset-duration-max = <500>;
 		};
 	};
 };

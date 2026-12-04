@@ -108,18 +108,7 @@ static uint32_t isqrt64(uint64_t x)
 
 static void print_bus_info(void)
 {
-	const struct rp1_spi_info *in = rp1_spi_get_info(imu.bus);
-
-	if (!in->probed) {
-		/* If the console stops right here, the SSI register read stalled. */
-		printk("spi0    : first read of SSI registers at 0x%lx ...\n",
-		       (unsigned long)in->base);
-		rp1_spi_hw_probe(imu.bus);
-	}
-	printk("spi0    : %s @ 0x%lx, IDR 0x%08x, SSI_VERSION 0x%08x\n",
-	       in->ready ? "ready" : "NOT ready", (unsigned long)in->base, in->idr, in->version);
-	printk("          CTRLR0 probe 0x%08x -> frame size at bit %u, TX FIFO depth %u\n",
-	       in->ctrlr0_probe, in->dfs_shift, in->fifo_depth);
+	rp1_spi_print_info(imu.bus, "spi0");
 }
 
 int imu_probe(void)

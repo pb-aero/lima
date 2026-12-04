@@ -11,8 +11,9 @@
  *   - controller mode, 8-bit frames, MSB first, single line, modes 0-3
  *   - chip select must be a GPIO: the SSI deasserts its own CS whenever the TX
  *     FIFO empties, which a one-byte-at-a-time loop does between every byte
- *   - one byte in flight at a time; every register access is a PCIe round trip,
- *     so this is slow but simple. Fine at the 1 MHz used for bring-up.
+ *   - up to FIFO-depth bytes in flight; every register access is a PCIe round
+ *     trip, so the loop does one write and one read per byte and nothing else
+ *   - optional minimum CS-high gap between transfers (cs-inactive-delay-us)
  *   - every FIFO wait has a timeout, so a dead controller returns -ETIMEDOUT
  *     instead of hanging. (A wrong base address can still fault the CPU; that
  *     is not catchable here.)
@@ -75,12 +76,15 @@ struct rp1_spi_config {
 	const struct pinctrl_dev_config *pcfg;
 	struct gpio_dt_spec cs[MAX_CS];
 	uint8_t num_cs;
+	uint32_t cs_inactive_us; /* minimum CS-high time between transfers */
 };
 
 struct rp1_spi_data {
 	DEVICE_MMIO_RAM;
 	struct k_mutex lock;
 	uint8_t dfs_shift; /* 0 (DFS in [3:0]) or 16 (DFS_32 in [20:16]) */
+	uint32_t cs_released_cyc;
+	bool cs_released_valid;
 	struct rp1_spi_info info;
 };
 
@@ -193,6 +197,28 @@ static int wait_bits(const struct device *dev, uint32_t reg, uint32_t mask, bool
 	return ok ? 0 : -ETIMEDOUT;
 }
 
+/*
+ * Enforce the controller's minimum CS-high time between transfers. Measured on
+ * the Pi 5 + W25N01GV flying-lead rig (linux/aerovault-spi/RESULTS-2026-09-16.md):
+ * back-to-back short transactions read BUSY wrong and lost every other page
+ * until Linux got spi-cs-inactive-delay-ns = 300 us. Timestamping the release
+ * and waiting only for the remainder costs nothing when transfers are sparse.
+ */
+static void cs_gap_wait(const struct device *dev)
+{
+	const struct rp1_spi_config *dcfg = dev->config;
+	struct rp1_spi_data *data = dev->data;
+
+	if (dcfg->cs_inactive_us == 0 || !data->cs_released_valid) {
+		return;
+	}
+	uint32_t since = k_cyc_to_us_ceil32(k_cycle_get_32() - data->cs_released_cyc);
+
+	if (since < dcfg->cs_inactive_us) {
+		k_busy_wait(dcfg->cs_inactive_us - since);
+	}
+}
+
 static int rp1_spi_transceive(const struct device *dev, const struct spi_config *cfg,
 			      const struct spi_buf_set *tx_bufs, const struct spi_buf_set *rx_bufs)
 {
@@ -213,37 +239,53 @@ static int rp1_spi_transceive(const struct device *dev, const struct spi_config 
 		(void)rd(dev, DW_DR);
 	}
 
-	size_t total = MAX(set_len(tx_bufs), set_len(rx_bufs));
+	const size_t total = MAX(set_len(tx_bufs), set_len(rx_bufs));
+	/*
+	 * Bytes in flight (written to TX, not yet read from RX) never exceed the FIFO
+	 * depth, so neither FIFO can overflow and TX needs no fullness check: one
+	 * PCIe write per byte, one PCIe read per byte, plus one RXFLR read per batch.
+	 */
+	const size_t window = MAX(data->info.fifo_depth, 1);
+	size_t sent = 0, got = 0;
 
 	cursor_init(&tx, tx_bufs);
 	cursor_init(&rx, rx_bufs);
 
+	cs_gap_wait(dev);
 	gpio_pin_set_dt(&cfg->cs.gpio, 1);
 	if (cfg->cs.delay) {
 		k_busy_wait(cfg->cs.delay);
 	}
 
-	for (size_t i = 0; i < total; i++) {
-		const uint8_t *tp = cursor_next(&tx);
-		uint8_t *rp = cursor_next(&rx);
+	uint32_t last_progress = k_cycle_get_32();
 
-		err = wait_bits(dev, DW_SR, SR_TFNF, true);
-		if (err) {
-			break;
+	while (got < total) {
+		while (sent < total && (sent - got) < window) {
+			const uint8_t *tp = cursor_next(&tx);
+
+			wr(dev, DW_DR, tp ? *tp : 0x00);
+			sent++;
 		}
-		wr(dev, DW_DR, tp ? *tp : 0x00);
 
-		bool got = WAIT_FOR(rd(dev, DW_RXFLR) != 0, POLL_TIMEOUT_US, k_busy_wait(1));
+		uint32_t n = rd(dev, DW_RXFLR);
 
-		if (!got) {
-			err = -ETIMEDOUT;
-			break;
+		if (n == 0) {
+			if (k_cyc_to_us_floor32(k_cycle_get_32() - last_progress) > POLL_TIMEOUT_US) {
+				err = -ETIMEDOUT;
+				break;
+			}
+			continue;
 		}
-		uint8_t b = (uint8_t)rd(dev, DW_DR);
+		while (n-- && got < total) {
+			uint8_t b = (uint8_t)rd(dev, DW_DR);
+			uint8_t *rp = cursor_next(&rx);
 
-		if (rp) {
-			*rp = b;
+			if (rp) {
+				*rp = b;
+			}
+			got++;
 		}
+		last_progress = k_cycle_get_32();
 	}
 
 	if (!err) {
@@ -255,9 +297,12 @@ static int rp1_spi_transceive(const struct device *dev, const struct spi_config 
 	}
 	if (!(cfg->operation & SPI_HOLD_ON_CS) || err) {
 		gpio_pin_set_dt(&cfg->cs.gpio, 0);
+		data->cs_released_cyc = k_cycle_get_32();
+		data->cs_released_valid = true;
 	}
 
 	data->info.transfers++;
+	data->info.bytes += got;
 	if (err) {
 		data->info.timeouts++;
 	}
@@ -340,6 +385,23 @@ void rp1_spi_hw_probe(const struct device *dev)
 	data->info.probed = true;
 }
 
+void rp1_spi_print_info(const struct device *dev, const char *label)
+{
+	struct rp1_spi_data *data = dev->data;
+	const struct rp1_spi_info *in = &data->info;
+
+	if (!in->probed) {
+		/* If the console stops right here, the SSI register read stalled. */
+		printk("%-8s: first read of SSI registers at 0x%lx ...\n", label,
+		       (unsigned long)in->base);
+		rp1_spi_hw_probe(dev);
+	}
+	printk("%-8s: %s @ 0x%lx, IDR 0x%08x, SSI_VERSION 0x%08x\n", label,
+	       in->ready ? "ready" : "NOT ready", (unsigned long)in->base, in->idr, in->version);
+	printk("          CTRLR0 probe 0x%08x -> frame size at bit %u, TX FIFO depth %u\n",
+	       in->ctrlr0_probe, in->dfs_shift, in->fifo_depth);
+}
+
 static int rp1_spi_init(const struct device *dev)
 {
 	const struct rp1_spi_config *dcfg = dev->config;
@@ -382,6 +444,7 @@ static int rp1_spi_init(const struct device *dev)
 		.pcfg = PINCTRL_DT_INST_DEV_CONFIG_GET(n),                                         \
 		.cs = {DT_INST_FOREACH_PROP_ELEM(n, cs_gpios, RP1_CS_ELEM)},                       \
 		.num_cs = DT_INST_PROP_LEN(n, cs_gpios),                                           \
+		.cs_inactive_us = DT_INST_PROP(n, cs_inactive_delay_us),                           \
 	};                                                                                         \
 	static struct rp1_spi_data rp1_spi_data_##n;                                               \
 	DEVICE_DT_INST_DEFINE(n, rp1_spi_init, NULL, &rp1_spi_data_##n, &rp1_spi_cfg_##n,          \

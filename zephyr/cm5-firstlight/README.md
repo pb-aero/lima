@@ -1,10 +1,10 @@
 # CM5 first light — Zephyr on a spare Compute Module 5
 
-**Status: built, NOT yet run on hardware** (2026-12-03, LIMA). Zephyr v4.5.0, SDK 1.0.1, board
+**Status: built, NOT yet run on hardware** (2026-12-03, AeroVault added 2026-12-04, LIMA). Zephyr v4.5.0, SDK 1.0.1, board
 `rpi_5` (BCM2712 — the CM5's SoC). Purpose: the cheapest test of whether Zephyr is a usable base for
 an AeroNode port — does it boot on a CM5, is RP1 (the I/O chip behind PCIe) reachable, which drivers
-come up — and then the first AeroNode peripheral: the **ICM-45686 IMU on RP1 SPI0** (same bus, CS and
-SPI mode as AeroNode's `spidev0.0` under Linux).
+come up — and then the first AeroNode peripherals: the **ICM-45686 IMU on RP1 SPI0** (AeroNode's
+`spidev0.0`) and the **W25N01GV AeroVault NAND on RP1 SPI3** (AeroNode's `spidev3.0`).
 
 > **Use a spare CM5 on a CM5 IO board — not BB1/BB2.** Writing the boot partition replaces the
 > module's OS. On the AeroNode carrier GPIO14/15 are the GPS UART, so this console would collide
@@ -58,6 +58,7 @@ On the Mac: `screen /dev/tty.usbserial-* 115200` (quit: Ctrl-A then K).
 4. **`device list`** — note which devices are READY. This is the real inventory for an AeroNode port.
 5. `kernel threads`, `kernel uptime` — scheduler sanity.
 6. **ICM-45686 on RP1 SPI0** — see the next section.
+7. **W25N01GV AeroVault on RP1 SPI3** — see the section after that.
 
 **If nothing appears on GPIO14/15:** the firmware's own `uart_2ndstage` messages go to the debug UART,
 not GPIO14/15, so silence there before Zephyr starts is normal. If Zephyr's banner never comes, change
@@ -73,7 +74,7 @@ for the same reason). So this app carries its own **polled** driver.
 
 | File | What |
 |---|---|
-| `drivers/spi_rp1_poll.c` | Polled DW SSI driver, compatible `aerosense,rp1-spi-poll`. Controller mode, 8-bit, MSB-first, SPI modes 0–3, one byte in flight, GPIO chip-select, 2 ms timeout on every FIFO wait. |
+| `drivers/spi_rp1_poll.c` | Polled DW SSI driver, compatible `aerosense,rp1-spi-poll`. Controller mode, 8-bit, MSB-first, SPI modes 0–3, up to FIFO-depth bytes in flight, GPIO chip-select, optional CS-high gap between transfers, 2 ms no-progress timeout. |
 | `dts/bindings/aerosense,rp1-spi-poll.yaml` | Its binding, plus `vendor-prefixes.txt` for `aerosense`. |
 | `app.overlay` | Adds RP1 SPI0 at `0x1f_0005_0000`, pinmux for GPIO9/10/11, CS on GPIO8, and the ICM-45686 at CS0, 1 MHz. Applies to both images. |
 | `src/imu.c` | Register-level probe ladder, plus an `imu` shell command. |
@@ -158,15 +159,142 @@ The shell is on the same console:
   been run. That's the next step once the raw ladder passes. Note that the stock driver soft-resets
   and checks the chip during boot, so with it on, the SSI is touched before `main()`.
 
-What this driver doesn't do yet: interrupts, DMA, more than one byte in flight (each register access
-is a PCIe round trip, so it's slow but fine at 1 MHz; AeroNode runs the IMU at 4/10 MHz under
-Linux), or hardware CS.
+What this driver doesn't do yet: interrupts, DMA, or hardware CS. Each register access is a PCIe
+round trip, so the transfer loop keeps up to FIFO-depth bytes in flight and does one write and one
+read per byte, plus one FIFO-level read per batch. Throughput hasn't been measured. AeroNode runs the
+IMU at 4/10 MHz under Linux.
+
+## W25N01GV AeroVault on RP1 SPI3
+
+**There's no new NAND driver here.** Zephyr v4.5 ships one: `drivers/flash/spi_nand.c`, compatible
+`jedec,spi-nand`. It handles reset, JEDEC ID, the ONFI parameter page, block unlock, ECC status on
+every read, and a bad-block table. Its `mikroe_flash_5_click` shield describes this exact part. This
+app runs that driver over the polled RP1 SPI driver, on SPI3: the bus AeroNode's vault uses
+(`hwdef.dat`: `spidev3.0`, `dtoverlay=spi3-1cs`).
+
+> Correction (2026-12-04): an earlier LIMA memory note said Zephyr had *no* SPI NAND driver. That
+> was wrong for v4.5, and the note has been corrected.
+
+`src/vault.c` adds three things around the driver:
+
+1. **A raw-SPI preflight**, so a dead or wrong part is named precisely: JEDEC ID, then the three
+   status registers, then the `BUF` read-mode bit.
+2. **Deferred init.** The node carries `zephyr,deferred-init`, so the driver doesn't run at boot. It
+   runs when the probe calls `device_init()`, after the banner and after the preflight. Its init
+   scans all 1024 blocks for bad-block markers, and a dead part can't stall boot.
+3. **Read-only reporting, plus one opt-in destructive self-test.** The self-test refuses any block
+   that isn't completely erased, so it can't overwrite AeroVault flight data.
+
+### Settings carried over from the 2026-09-16 Linux session (`linux/aerovault-spi/RESULTS-2026-09-16.md`)
+
+**1 MHz SCLK, a 300 µs minimum CS-high gap between transfers, and 1 µs CS setup/hold.** On the Pi 5
+with this part on flying leads, that was the only setting that survived a full 16 MiB
+write/verify without consuming spare blocks:
+
+| Setting | What happened |
+|---|---|
+| 25 MHz / 20 µs | Corrupted data |
+| 10 MHz / 100 µs | Passed the checksum while marking 9 of the 18 spare blocks bad |
+| 1 MHz / 300 µs | Survived, no spare blocks consumed |
+
+Zephyr's `spi-device` binding has setup/hold delays but no inactive gap, so the gap is a property
+of this app's SPI controller binding (`cs-inactive-delay-us`, SPI3 only; the IMU bus has none). The
+driver timestamps each CS release and waits only for whatever is left of the gap at the next
+assert. On a real carrier PCB the numbers can probably come up, but only after an acceptance run.
+Every write test passed 64 pages, including the settings that turned out to be destructive.
+
+### Wiring a W25N01GV (e.g. Flash 5 Click, the `IG` part measured on 2026-09-16) to the CM5 IO board
+
+| Signal | W25N01GV | Header pin | GPIO | RP1 function (ALT8) |
+|---|---|---|---|---|
+| CS | /CS | 7 | 4 | SPI3_CSn[0] (driven as GPIO) |
+| MISO | DO | 29 | 5 | SPI3_SIO[1] |
+| MOSI | DI | 31 | 6 | SPI3_SIO[0] |
+| SCLK | CLK | 26 | 7 | SPI3_SCLK |
+| 3.3 V | VCC | 1 or 17 | — | |
+| GND | GND | 30 or 34 | — | |
+
+`/WP` and `/HOLD` need no wiring in single-bit SPI with WP-E=0 (the power-up default). Use short
+leads with a ground beside the signals: on 2026-09-16 the harness itself was the first fault.
+
+### What to look for
+
+```
+--- W25N01GV AeroVault on RP1 SPI3 ---
+spi3    : first read of SSI registers at 0x1f0005c000 ...
+spi3    : ready @ 0x1f0005c000, IDR ..., SSI_VERSION ...
+jedec   : ef aa 21 (want ef aa 21) -> Winbond W25N01GV
+status  : boot  SR-1(A0) 0x7c (all locked)  SR-2(B0) 0x18 [BUF=1 ECC-E=1 OTP-E=0] ...
+nand    : device_init (reset, ONFI page, unlock, bad-block scan of 1024 blocks) ...
+nand    : ready in N ms, 128 MiB, 2048-byte pages, 128-KiB blocks
+status  : after SR-1(A0) 0x00 (unlocked)  SR-2(B0) 0x18 [BUF=1 ...] ...
+bad     : N of 1024 blocks ...
+read    : block B page 0 in N us (N KiB/s); sectors: erased erased erased erased
+vault   : PASS
+```
+
+The `boot` status line matches what Linux read from the Flash 5 Click on 2026-09-16: SR-1 0x7C,
+SR-2 0x18. The `read` line says whether page 0 of the first good block holds AeroVault sectors
+(they start with sync `EB 90`), is erased, or holds other data.
+
+| Where it stops / what it says | Means |
+|---|---|
+| Stops after `first read of SSI registers` | SPI3 didn't answer the CPU: address, clock or reset. Same reading as SPI0's. |
+| `jedec ff ff ff` | MISO is idle high (the pull-up), so nothing is answering. Check power, CS on pin 7, MISO on pin 29. |
+| `jedec 00 00 00` | MISO is stuck low. Check SCLK on pin 26. On 2026-09-16 this was a broken harness wire. |
+| `BUF=0` at boot | IT-type part (continuous-read mode). The probe sets BUF=1, because Zephyr's driver sends column addresses. |
+| `device_init -28` (`-ENOSPC`) | The driver found no valid ONFI parameter page. |
+| `BUF=0 or OTP-E=1 after init` | Reads and the bad-block table are suspect. Stop. |
+| `read ... -77` (`-EBADMSG`) | Uncorrectable ECC on that page. |
+
+Shell commands:
+
+| Command | What it does |
+|---|---|
+| `vault info` | Controller ID, transfer/byte/timeout counters, live status registers, bad-block list |
+| `vault scan` | Classifies page 0 of every good block as AeroVault / erased / other; shows where the ring is |
+| `vault dump <page> [offset] [len]` | Hexdumps part of a page |
+| `vault selftest <block> [count] yes` | **Destructive.** See below. |
+
+The self-test works block by block. It refuses any block that's bad or not erased in every page,
+then for each remaining block:
+
+1. erases it, and checks every page reads 0xFF (09-16 scar: an erase that reported success but left
+   data behind);
+2. programs all 64 pages with a pattern unique to each page and block;
+3. reads them back, counting wrong pages and how many are odd-numbered (09-16 scar: every odd page
+   silently skipped);
+4. erases the block again.
+
+It prints erase time, program and read KiB/s, and the bad-block count before and after. It's a smoke
+test. The acceptance test is thousands of pages with bad-block accounting either side, and Zephyr's
+driver doesn't mark blocks bad by itself, so watch for `-EIO`.
+
+### Assumptions (open until the board answers)
+
+- `[fetched]` **SPI3 address and pins.** RP1 SPI3 is at RP1 `0x4005c000` (Linux `rp1.dtsi`), mapped
+  to CPU `0x1f0005c000` by the same `[assumed]` mapping as SPI0. The pin functions come from the RP1
+  peripherals datasheet's GPIO function table (ALT8: GPIO4 CSn0, 5 SIO1, 6 SIO0, 7 SCLK). Linux
+  `pinctrl-rp1.c` agrees on ALT8. Zephyr's `rp1-pinctrl.h` has no SPI3 macros, so the overlay uses
+  raw `RP1_PINMUX(n, RP1_FUNC_ALT8)`.
+- `[assumed]` **AeroNode carrier CS.** The AeroNode carrier uses GPIO4 for the vault's CS, as the
+  datasheet's CSn0 does. Not read off its schematic. Irrelevant on a CM5 IO board.
+- `[assumed]` **ONFI parameter page.** The W25N01GV answers Zephyr's ONFI parameter-page read (OTP
+  page 1). The upstream Flash 5 Click shield implies it does. If not, init fails with `-ENOSPC` and
+  says so.
+- `[assumed]` **BUF across the driver's reset.** `BUF` survives the driver's `FFh` reset. It's the
+  default on IG parts anyway. The probe re-reads it after init rather than trusting it.
+- **AeroVault format.** Only the sync word is recognised. The full sector header and CRC32
+  definition live in `vault2.py`, which isn't in this repo. Porting the ring writer and reader is
+  the next step, and needs that file.
 
 ## What this does NOT test
 
 - More than one core (`CONFIG_MP_MAX_NUM_CPUS=1`) or more than 512 KiB RAM — the upstream board defaults.
-- I2C, I2S, PWM, Ethernet, NVMe — **no Zephyr drivers listed for these on rpi_5**. SPI0 is covered
-  below by an out-of-tree polled driver.
+- I2C, I2S, PWM, Ethernet, NVMe — **no Zephyr drivers listed for these on rpi_5**. SPI0 and SPI3
+  are covered above by an out-of-tree polled driver.
+- The AeroVault ring itself (writer, landing lock, reader). Only the NAND underneath it is brought
+  up here.
 - Signed boot / A/B. MCUboot doesn't target Cortex-A; on the CM5 the equivalent is the Pi firmware's
   signed boot plus `autoboot.txt` `tryboot_a_b`. Not set up here.
 
@@ -174,15 +302,28 @@ Linux), or hardware CS.
 
 Needs `~/zephyrproject` (Zephyr v4.5.0 via `west init --mr v4.5.0`, venv on **Python 3.12+** — 3.10 fails
 with `relative_to() ... 'walk_up'`) and `~/zephyr-sdk-1.0.1` with the `aarch64-zephyr-elf` toolchain
-(`./setup.sh -t aarch64-zephyr-elf -c`). Then `./make-card.sh`. No `west update` needed for this app.
+(`./setup.sh -t aarch64-zephyr-elf -c`). Then `./make-card.sh`. No `west update` needed for this app
+(the NAND driver is in the Zephyr tree; `hal_tdk` only matters for the stock IMU driver trial).
 
-Built images (2026-12-03, with the SPI0/IMU probe): `zephyr.bin` sha256 `3c81ac0a…`, `zephyr-uart10.bin`
-`d6e07e0b…`. Both are AArch64, loaded at 0x200000, with zero compiler warnings from this app's code.
+Built images (2026-12-04, with the SPI0/IMU and SPI3/AeroVault probes): `zephyr.bin` sha256
+`c4d1cdf8…`, `zephyr-uart10.bin` `82e2a303…`. Both are AArch64, loaded at 0x200000, with zero compiler
+warnings from this app's code. The one warning is upstream: `spi_nand.c:970` passes a `size_t` to
+`%d` in a log message.
+
 Static checks on the swd build:
 
-- The generated `zephyr.dts` has the SPI0 node, pinmux `0x140/0x160/0x120` (GPIO10/11/9, ALT0), and
-  `gpio0_0` okay.
-- `west build -t initlevels` gives RP1 pinctrl → PCIe → `gpio_rp1_init` → `rp1_spi_init`.
-- The compiled `rp1_spi_cfg_0` holds base `0x1f00050000`, size `0x130`, clock 200 000 000, and CS =
-  gpio0_0 pin 8 active-low.
-- The compiled `imu` spec holds 1 MHz, 8-bit, mode 0, GPIO CS.
+- The generated `zephyr.dts` has:
+  - the SPI0 node, with pinmux `0x140/0x160/0x120` (GPIO10/11/9, ALT0);
+  - the SPI3 node, with pinmux `0xc8/0xe8/0xa8` (GPIO6/7/5, ALT8) and `cs-inactive-delay-us = 300`;
+  - the vault node, with `zephyr,deferred-init`;
+  - `gpio0_0` okay.
+- `west build -t initlevels` gives RP1 pinctrl → PCIe → `gpio_rp1_init` → `rp1_spi_init` ×2 →
+  `spi_nand_init`. The last one is skipped at run time: its device struct carries
+  `DEVICE_FLAG_INIT_DEFERRED` (flags = 0x01 in the image), which `kernel/init.c` checks.
+- The compiled `rp1_spi_cfg_0` (SPI0) holds base `0x1f00050000`, CS = gpio0_0 pin 8, gap 0.
+- The compiled `rp1_spi_cfg_1` (SPI3) holds base `0x1f0005c000`, CS = gpio0_0 pin 4, gap 300 µs.
+  Both use clock 200 000 000.
+- The compiled `imu`, `raw` (vault) and `spi_nand_0_config` SPI specs hold 1 MHz, 8-bit and mode 0,
+  on the right controller. The vault's specs also carry a 1 µs CS delay.
+- Trial build with `-DCONFIG_SENSOR=y`: the stock ICM-45686 driver links with SPI RTIO alongside the
+  NAND driver, with no app warnings.
