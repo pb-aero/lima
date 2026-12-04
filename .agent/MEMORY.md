@@ -2227,3 +2227,25 @@ value you changed** before believing a rebuild tested it. Same family as §3 "ow
   Kconfig. RP1 UARTs have no IRQs in bcm2712.dtsi → poll; a 16-byte FIFO at 230400 fills in ~0.7 ms.
 - A fake port's "next read is non-blocking" flag must be set only when that read will happen (read_now skips the read
   when in_waiting is 0) — a leaked flag silently skipped 50 ms of fake time.
+
+## `[measured]` 2026-12-04 — BB1 GPS interference check over the direct cable (Peter: "can you see any interference on the gps?")
+BB1 on the Mac's USB Ethernet (en8): reach it at its ULA `node@fdbf:e1d0:e7be:74bc:57ab:fcc9:dc7b:e2e6` or bb1.local (both
+answer; the Mac has no 192.168.144.x address). Identity proven by host key + hostname + Wi-Fi MAC 2c:cf:67:d4:8c:ff — **BB2 is a
+disk clone of BB1, so the host key ALONE does not tell them apart; check the MAC.** Wi-Fi was down, so **BB1's clock read 26 Aug
+2026** (no time source on the cable): every log line it writes then carries that date.
+- **After a power cycle the DAN-F10N answers at 38400, not 230400**, so a poll at 230400 gets NOTHING (first run: 0 messages).
+  `/home/node/gnss_rf_run.sh [baud]` (stops ArduPlane, runs the poller, trap restarts it) now takes the baud.
+- New read-only poller `linux/aeronode-cm5-image/scripts/ubx_rf.py` (polls MON-RF, MON-SPAN, NAV-SAT, NAV-PVT; no position).
+  **MON-SPAN IS supported on F10 SPG 6.00** (answers the 27 Nov `[assumed]`): two blocks, L1 centre 1579.5 MHz and L5 centre
+  1189.5 MHz, span 64 MHz, 250 kHz bins, PGA 24 dB. Data: `linux/aeronode-cm5-image/rf/bb1_gps_spectrum_2026-12-04.csv`,
+  spur finder `rf/spurs.py` (each bin against its ±2 MHz neighbours, so the band filter's own shape is not a "peak").
+- Indoors, 0 satellites tracked, so **nothing about C/N0 or the weak-L1 question could be measured** — the spectrum only.
+- MON-RF: jammingState **unknown** on both blocks (= the interference monitor is off/unreported, NOT "no jamming"),
+  jamInd 13–17 (low: no strong CW), noisePerMS L1 85–86 / L5 45–53, **agcCnt 4464 (54.5 %) identical on both blocks in all 12
+  reads** — same "constant AGC" pattern as BB2's 6.8 % logs; distrust until a changing input moves it.
+- Narrow spurs (over neighbours): **L5 block 1187.75 MHz +15.9 dB** (the same ~1188 MHz spike ALFA saw on BB2 → board-made, not
+  the room), 1199.75 +10.6, 1215.75 +7.6, 1174.75 +6.3; **L1 block 1599.75 +10.5, 1565.75 +10.3, 1549.75 +4.3**. Nothing narrow
+  at L1 1575.42 itself. Every peak sits on a .75 bin: either the true lines are at whole MHz with a −0.25 MHz bin-convention
+  offset `[assumed]`, which fits two clock families: **25 MHz × 47/48/62/64 = 1175/1200/1550/1600** (Ethernet PHY clock?
+  the cable was in) and **54 MHz × 22/29 = 1188/1566** (CM5 crystal?) — both `[assumed]`, 1216 unexplained.
+  Test it by A/B, not by arithmetic: Ethernet unplugged, PCIe/Hailo off, outdoors with satellites.
