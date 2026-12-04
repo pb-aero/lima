@@ -414,6 +414,26 @@ through this C reader on the Mac. `[measured]` on the F06 flight-2 dumps from DE
 What this doesn't show: the C writer reproducing the boxes' bytes from their inputs. Those inputs
 aren't in a dump.
 
+## VGSA callouts (`src/vgsa.c`) — ported, host-tested, not yet wired
+
+[src/vgsa.c](src/vgsa.c) is a pure-C port of the cue box's VGSA layer: aeronode `scripts/cues/vgsa_callouts.py` +
+`stall_recovery.py` @ `9cb11b7`. It covers:
+- the ±5° law and its repeat gap;
+- the 20 ms attitude smoother;
+- the one-voice arbiter, with DSMA first;
+- the NO_DATA / SIGNAL_LOST / GROUND gates;
+- the stall-recovery hold;
+- DSMA's ABOUT TO STALL beep and its ladder plumbing.
+
+`[measured]` 40 of 40 scenarios give byte-identical traces to the Python, smoothed attitude bit for bit, and
+10 of 10 negative controls are caught. Details and how to run it are in [tests/vgsa/README.md](tests/vgsa/README.md).
+
+It's compiled into the app but nothing calls it yet. There's no attitude source and no audio path on `rpi_5`.
+DELTA's DSMA ladder and margin maths aren't here, because aerosim isn't readable to pb-aero.
+
+`vgsa.c` is built with `-ffp-contract=off -fno-builtin-sin -fno-builtin-cos` (see `CMakeLists.txt`). Without
+them, GCC's fused multiply-add and clang's `sincos` merge both change the smoothed attitude's last bits.
+
 ## What this does NOT test
 
 - More than one core (`CONFIG_MP_MAX_NUM_CPUS=1`) or more than 512 KiB RAM — the upstream board defaults.

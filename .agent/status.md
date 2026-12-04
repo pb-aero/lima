@@ -10,6 +10,17 @@ verified on the real button), `led-gps-status` (red blip = no fix, green blip = 
 Mic recording disabled. Open: Wi-Fi to BB1 drops packets at times (cause not found); built-in browser pane can't
 open ws://:9001 so Live tiles can't be checked from here; ~1.38 A charge ceiling left as is (Peter).
 
+## Zephyr on the CM5 (`zephyr/cm5-firstlight/`) — 2026-12-04
+
+Everything here is **built and host-tested on the Mac, never run on a CM5** (Peter declined the spare-CM5 run 2026-12-04).
+- AeroVault v2: sector parse, ring writer/reader = vault2.py byte for byte (`tests/aerovault_ring`); both F06 f02 dumps
+  decode = vault2.read_ring record for record (`RESULTS-F06-2026-12-04.md`).
+- **VGSA** (`src/vgsa.c`): port of aeronode `vgsa_callouts.py` + `stall_recovery.py` @9cb11b7 — law, 20 ms smoother,
+  voice arbiter, gates, stall-recovery hold, DSMA beep + ladder plumbing. 40/40 scenarios byte-identical, 10/10
+  mutants caught (`tests/vgsa/README.md`). In the app build, not called (no attitude source, no audio on rpi_5).
+- **Next candidates (Peter's call):** DSMA margin maths — blocked, aerosim not readable to pb-aero (ask Chris);
+  ArduPilot EKF3 + AP_DAL as a library — first step a size-map build for rpi_5.
+
 **Updated:** 2026-08-21
 
 ## Where things stand

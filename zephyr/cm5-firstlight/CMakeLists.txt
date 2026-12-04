@@ -9,6 +9,11 @@ target_sources(app PRIVATE
   src/vault_ring.c         # `ring` shell: the v2 writer/reader on the NAND
   src/aerovault_ring.c     # pure-C port of vault2.py (host-tested: tests/aerovault_ring)
   drivers/spi_rp1_poll.c   # out-of-tree polled RP1 SPI (DW APB SSI) driver
+  src/vgsa.c               # pure-C port of vgsa_callouts.py + stall_recovery.py (host-tested: tests/vgsa)
 )
+# vgsa.c must round like the Python it was ported from: no fused multiply-add, and no sin+cos merged into one
+# sincos call (clang does that at -O2 and its sincos rounds differently — measured, tests/vgsa/README.md).
+set_source_files_properties(src/vgsa.c PROPERTIES COMPILE_OPTIONS
+  "-ffp-contract=off;-fno-builtin-sin;-fno-builtin-cos")
 # spi_rtio.h (generic RTIO fallback) is private to Zephyr's drivers/spi.
 target_include_directories(app PRIVATE ${ZEPHYR_BASE}/drivers/spi)

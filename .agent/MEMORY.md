@@ -2153,3 +2153,25 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   download returns base64 into context — useless for MB-scale files. 2026-12-04: both f02 dumps decoded through the
   C reader = vault2.read_ring record for record, and = the GOLF paper's numbers
   (`zephyr/cm5-firstlight/tests/aerovault_ring/RESULTS-F06-2026-12-04.md`).
+
+## Scar — porting float maths for bit parity: the compiler rewrites it twice (2026-12-04, VGSA port)
+
+Porting `vgsa_callouts.py`'s 20 ms quaternion smoother to C (`zephyr/cm5-firstlight/src/vgsa.c`) for a byte-identical
+trace. Two silent rewrites broke bit parity, each in the last ULP:
+- **clang -O2 merges `sin(x)` + `cos(x)` into `__sincos_stret`, which rounds differently** from separate sin/cos in the
+  same macOS libm `[measured: 2-ULP diff in q.z, all 6 first scenarios]`. Fix `-fno-builtin-sin -fno-builtin-cos`.
+- **GCC defaults to `-ffp-contract=fast`** (fuses `a*b+c` into `fmadd`) and IGNORES `#pragma STDC FP_CONTRACT`
+  (warns -Wunknown-pragmas). On vgsa.c that is 17 fmadds `[measured, aarch64-zephyr-elf-gcc 14.3]`. Fix
+  `-ffp-contract=off` per file (`set_source_files_properties(... COMPILE_OPTIONS ...)`); check with objdump, and
+  positive-control the objdump grep by building once with contraction on.
+- Also: picolibc strict C17 has no `M_PI` (use `3.141592653589793` = math.pi bit for bit); `INFINITY` is float and
+  trips `-Wdouble-promotion` in Zephyr's flags — the Mac build caught neither; **cross-build before claiming "builds"**.
+- CPython ≥3.12 `sum()` is compensated (Neumaier); port plain sums only against 3.10/3.11 and say so.
+
+## Scar — my own negative-control script counted setup errors as "caught" (2026-12-04)
+
+`tests/vgsa/negctl.sh` v1 said "caught" whenever run.sh didn't print ALL PASS. In a shell without `AERONODE` exported,
+run.sh exited on the missing variable and **all 10 mutants read "caught"**; two other mutants were really compile
+errors (-Werror unused variable). The instrument failed toward the answer I wanted (§3). Fix: caught only on a real
+`MISMATCH` line; anything else is ERROR = missed; the script itself requires AERONODE. Same root: run.sh's
+`diff | head` under `set -e -o pipefail` aborted at the first mismatch, hiding the count — `|| true`.
