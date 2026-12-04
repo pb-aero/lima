@@ -22,10 +22,11 @@
  *   assumes: its reads send a column address); BUF=0 is continuous-read mode
  *   (IT parts' default), where the column address is ignored.
  *
- * AeroVault v2 layout (F06 aerovault paper): 2 KiB pages of four 512-byte
- * sectors; each sector starts with sync EB 90 and ends with a CRC32. This file
- * only recognises the sync; the exact header/CRC definition lives in vault2.py,
- * which is not in this repo.
+ * AeroVault v2 layout: src/aerovault_fmt.h, taken from ChrisAerosense/aeronode
+ * scripts/vault2/vault2.py (sync EB 90, seq, base time, first-record offset,
+ * 492-byte body, zlib CRC32 over bytes 0..507), host-tested in
+ * tests/aerovault_fmt/. Sectors are judged exactly as the boxes judge them:
+ * survey() per block, sector_header() (sync + CRC) per sector, find_head().
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -38,8 +39,10 @@
 #include <zephyr/drivers/spi.h>
 #include <zephyr/shell/shell.h>
 #include <zephyr/sys/printk.h>
+#include <zephyr/sys/crc.h>
 
 #include "vault.h"
+#include "aerovault_fmt.h"
 #include "../drivers/spi_rp1_poll.h"
 
 #define VAULT_NODE DT_NODELABEL(vault)
@@ -49,7 +52,6 @@
 #define FLASH_SIZE     DT_PROP(VAULT_NODE, size_bytes)
 #define PAGES_PER_BLK  (BLOCK_SIZE / PAGE_SIZE)
 #define NUM_BLOCKS     (FLASH_SIZE / BLOCK_SIZE)
-#define SECTOR_SIZE    512
 
 #define CMD_READ_ID    0x9F
 #define CMD_GET_FEAT   0x0F
@@ -145,19 +147,12 @@ static uint32_t count_bad(bool list)
 	return n;
 }
 
-enum sector_kind { SECT_ERASED, SECT_VAULT, SECT_OTHER };
+static const char *const sect_name[] = {"erased", "v2-ok", "v2-BAD-CRC", "other"};
+static const char *const blk_name[] = {"erased", "v2", "other"};
 
-static enum sector_kind classify(const uint8_t *s)
+static enum av_kind parse_sector(const uint8_t *sec, struct av_hdr *h)
 {
-	if (s[0] == 0xEB && s[1] == 0x90) {
-		return SECT_VAULT;
-	}
-	for (int i = 0; i < SECTOR_SIZE; i++) {
-		if (s[i] != 0xFF) {
-			return SECT_OTHER;
-		}
-	}
-	return SECT_ERASED;
+	return av_parse(sec, h, crc32_ieee);
 }
 
 static bool all_ff(const uint8_t *p, size_t n)
@@ -272,12 +267,27 @@ int vault_probe(void)
 		       err == -EBADMSG ? " (uncorrectable ECC)" : "");
 		return err;
 	}
-	static const char *const kind[] = {"erased", "AeroVault", "other"};
+	struct av_hdr h0 = {0};
+	bool have_h0 = false;
+	enum av_kind k[AV_SECTORS_PER_PAGE];
 
-	printk("read    : block %u page 0 in %u us (%u KiB/s); sectors: %s %s %s %s\n", blk, rd_us,
-	       rd_us ? (uint32_t)((uint64_t)PAGE_SIZE * 1000000 / rd_us / 1024) : 0,
-	       kind[classify(&page_a[0])], kind[classify(&page_a[512])],
-	       kind[classify(&page_a[1024])], kind[classify(&page_a[1536])]);
+	for (int i = 0; i < AV_SECTORS_PER_PAGE; i++) {
+		struct av_hdr h;
+
+		k[i] = parse_sector(&page_a[i * AV_SECTOR], &h);
+		if (k[i] == AV_VALID && !have_h0) {
+			h0 = h;
+			have_h0 = true;
+		}
+	}
+	printk("read    : block %u page 0 in %u us (%u KiB/s); block is %s; sectors: %s %s %s %s\n",
+	       blk, rd_us, rd_us ? (uint32_t)((uint64_t)PAGE_SIZE * 1000000 / rd_us / 1024) : 0,
+	       blk_name[av_survey_page(page_a)], sect_name[k[0]], sect_name[k[1]], sect_name[k[2]],
+	       sect_name[k[3]]);
+	if (have_h0) {
+		printk("          first valid sector: seq %u, base %lld us, first-record offset %u\n",
+		       h0.seq, (long long)h0.base_us, h0.first);
+	}
 
 	vault_ok = true;
 	return 0;
@@ -319,10 +329,18 @@ static int cmd_probe(const struct shell *sh, size_t argc, char **argv)
 	return vault_probe();
 }
 
-/* Page 0, sector by sector, of every good block: where is the AeroVault ring? */
+/*
+ * The boxes' own start-up view of the chip, read-only:
+ *   vault2_service.survey(): each good block's first page -> erased / v2 / other;
+ *   vault2.find_head():      newest valid sector (sync + CRC) over those first pages,
+ *                            then every page of that block -> top seq; the writer
+ *                            would resume at the next good block with seq top + 2.
+ */
 static int cmd_scan(const struct shell *sh, size_t argc, char **argv)
 {
-	uint32_t n[3] = {0}, bad = 0, err_n = 0, first_v = UINT32_MAX, last_v = 0;
+	uint32_t n[3] = {0}, bad = 0, err_n = 0, crc_bad = 0, valid = 0;
+	uint32_t best_seq = 0, best_blk = UINT32_MAX;
+	int64_t best_base = 0;
 	uint32_t t0 = k_cycle_get_32();
 
 	ARG_UNUSED(argc);
@@ -336,24 +354,60 @@ static int cmd_scan(const struct shell *sh, size_t argc, char **argv)
 			bad++;
 			continue;
 		}
-		if (flash_read(nand, (off_t)b * BLOCK_SIZE, page_a, SECTOR_SIZE) != 0) {
+		if (flash_read(nand, (off_t)b * BLOCK_SIZE, page_a, PAGE_SIZE) != 0) {
 			err_n++;
 			continue;
 		}
-		enum sector_kind k = classify(page_a);
+		n[av_survey_page(page_a)]++;
+		for (int i = 0; i < AV_SECTORS_PER_PAGE; i++) {
+			struct av_hdr h;
+			enum av_kind k = parse_sector(&page_a[i * AV_SECTOR], &h);
 
-		n[k]++;
-		if (k == SECT_VAULT) {
-			first_v = MIN(first_v, b);
-			last_v = b;
+			if (k == AV_BAD_CRC) {
+				crc_bad++;
+			} else if (k == AV_VALID) {
+				valid++;
+				if (best_blk == UINT32_MAX || h.seq > best_seq) {
+					best_seq = h.seq;
+					best_blk = b;
+					best_base = h.base_us;
+				}
+			}
 		}
 	}
-	shell_print(sh, "page 0 of %u blocks in %u ms: AeroVault %u, erased %u, other %u, "
-		    "bad %u, read errors %u", NUM_BLOCKS, us_since(t0) / 1000, n[SECT_VAULT],
-		    n[SECT_ERASED], n[SECT_OTHER], bad, err_n);
-	if (n[SECT_VAULT]) {
-		shell_print(sh, "AeroVault sectors start pages in blocks %u..%u", first_v, last_v);
+	shell_print(sh, "survey (first page of %u blocks, %u ms): v2 %u, erased %u, other %u, bad %u, "
+		    "read errors %u", NUM_BLOCKS, us_since(t0) / 1000, n[AV_BLK_V2], n[AV_BLK_ERASED],
+		    n[AV_BLK_OTHER], bad, err_n);
+	shell_print(sh, "first-page sectors: %u valid, %u failing CRC (torn or damaged)", valid,
+		    crc_bad);
+	if (best_blk == UINT32_MAX) {
+		shell_print(sh, "head: no valid v2 sector -> an empty ring (writer starts at 0, seq 0)");
+		return 0;
 	}
+
+	/* find_head stage 2: every page of the newest block, until the first erased page. */
+	uint32_t top = best_seq;
+
+	for (uint32_t pg = 1; pg < PAGES_PER_BLK; pg++) {
+		if (flash_read(nand, (off_t)best_blk * BLOCK_SIZE + pg * PAGE_SIZE, page_a,
+			       PAGE_SIZE) != 0) {
+			err_n++;
+			continue;
+		}
+		if (av_all_ff(page_a, PAGE_SIZE)) {
+			break;
+		}
+		for (int i = 0; i < AV_SECTORS_PER_PAGE; i++) {
+			struct av_hdr h;
+
+			if (parse_sector(&page_a[i * AV_SECTOR], &h) == AV_VALID && h.seq > top) {
+				top = h.seq;
+			}
+		}
+	}
+	shell_print(sh, "head: newest block %u (its first sector: seq %u, base %lld us); top seq %u; "
+		    "a v2 writer would resume at the next good block with seq %u",
+		    best_blk, best_seq, (long long)best_base, top, top + 2);
 	return 0;
 }
 
@@ -504,7 +558,7 @@ static int cmd_selftest(const struct shell *sh, size_t argc, char **argv)
 SHELL_STATIC_SUBCMD_SET_CREATE(vault_cmds,
 	SHELL_CMD(info, NULL, "SPI3 controller, status registers, bad blocks", cmd_info),
 	SHELL_CMD(probe, NULL, "Run the boot ladder (if the NAND driver isn't up yet)", cmd_probe),
-	SHELL_CMD(scan, NULL, "Classify page 0 of every block: AeroVault / erased / other",
+	SHELL_CMD(scan, NULL, "The boxes' survey + find_head, read-only: v2/erased/other, CRC, head",
 		  cmd_scan),
 	SHELL_CMD_ARG(dump, NULL, "Hexdump a page: dump <page> [offset] [len]", cmd_dump, 2, 2),
 	SHELL_CMD_ARG(selftest, NULL,

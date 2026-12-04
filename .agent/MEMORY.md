@@ -2124,5 +2124,16 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   Kept the 09-16 Linux scar settings: **1 MHz + 300 us CS-high gap** (new `cs-inactive-delay-us` on our SPI
   binding; Zephyr has setup/hold only). NAND node is `zephyr,deferred-init` → kernel skips it at boot via
   `DEVICE_FLAG_INIT_DEFERRED` (still listed by `-t initlevels`! verify the flag byte, not the listing).
-  Picolibc: EBADMSG = 77, not Linux's 74. AeroVault sector layout/CRC lives in `vault2.py`, NOT in any local
-  repo — needed before porting the ring.
+  Picolibc: EBADMSG = 77, not Linux's 74. ~~AeroVault sector layout/CRC lives in `vault2.py`, NOT in any local
+  repo~~ — FOUND 2026-12-04, see next entry.
+- **AeroVault v2 source = `ChrisAerosense/aeronode` `scripts/vault2/`** (Chris's private lane repo; pb-aero's key
+  reads it — clone read-only to scratch, NEVER write/push). `Aerosense-Aviation/aeronode` (proposed prod repo,
+  25 Nov) = "Repository not found" for pb-aero `[measured 2026-12-04]`. vault2.py last changed `614d0a7` (28 Nov)
+  → identical to what F06 flew. Distilled spec: `docs/aerovault-v2-format.md` (recheck `git log 614d0a7..HEAD --
+  scripts/vault2/` before trusting it). Key facts: 512-B sector `<2sIqH` (sync EB90, seq u32, base i64 µs
+  monotonic, first u16, body 492), **CRC = zlib.crc32(0..507) LE @508 = Zephyr `crc32_ieee`** `[measured: host
+  test]`; records `<BHh` (type, len, dt×100 µs), header never straddles; boxes run **page_mode via Linux MtdNand**
+  (whole-page, once per erase) — Zephyr spi_nand is also whole-page → compatible. Ring: erase this block + next on
+  entry; resume = next good block, seq top+2. Box vault SCLK: DEV-B 20 MHz, BB2 5 MHz (our 1 MHz/300 µs is the
+  flying-lead rig's scar, not the boxes'). Pure-C reader `zephyr/cm5-firstlight/src/aerovault_fmt.h`, test
+  `tests/aerovault_fmt/run.sh`.

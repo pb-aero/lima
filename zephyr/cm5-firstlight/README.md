@@ -229,13 +229,22 @@ nand    : device_init (reset, ONFI page, unlock, bad-block scan of 1024 blocks) 
 nand    : ready in N ms, 128 MiB, 2048-byte pages, 128-KiB blocks
 status  : after SR-1(A0) 0x00 (unlocked)  SR-2(B0) 0x18 [BUF=1 ...] ...
 bad     : N of 1024 blocks ...
-read    : block B page 0 in N us (N KiB/s); sectors: erased erased erased erased
+read    : block B page 0 in N us (N KiB/s); block is erased; sectors: erased erased erased erased
 vault   : PASS
 ```
 
 The `boot` status line matches what Linux read from the Flash 5 Click on 2026-09-16: SR-1 0x7C,
-SR-2 0x18. The `read` line says whether page 0 of the first good block holds AeroVault sectors
-(they start with sync `EB 90`), is erased, or holds other data.
+SR-2 0x18. The `read` line judges page 0 of the first good block the way the boxes do
+(format: [docs/aerovault-v2-format.md](../../docs/aerovault-v2-format.md)).
+
+- **The block** is called `erased`, `v2` or `other`, by `vault2_service.survey()`'s rule.
+- **Each of the four sectors** is called:
+  - `v2-ok` (sync `EB 90` and the CRC32 at byte 508 both hold);
+  - `v2-BAD-CRC` (sync but the CRC fails: torn or damaged);
+  - `erased`;
+  - `other`.
+- **If a sector is valid**, a second line gives its `seq`, `base` (µs, the box's monotonic clock) and
+  first-record offset.
 
 | Where it stops / what it says | Means |
 |---|---|
@@ -252,7 +261,7 @@ Shell commands:
 | Command | What it does |
 |---|---|
 | `vault info` | Controller ID, transfer/byte/timeout counters, live status registers, bad-block list |
-| `vault scan` | Classifies page 0 of every good block as AeroVault / erased / other; shows where the ring is |
+| `vault scan` | Read-only. Runs the boxes' `survey` (v2 / erased / other / bad blocks), then `find_head`: CRC-checks every first-page sector, finds the newest block, reads it to its first erased page for the top `seq`, and prints where a v2 writer would resume (`seq` top + 2) |
 | `vault dump <page> [offset] [len]` | Hexdumps part of a page |
 | `vault selftest <block> [count] yes` | **Destructive.** See below. |
 
@@ -284,17 +293,27 @@ driver doesn't mark blocks bad by itself, so watch for `-EIO`.
   says so.
 - `[assumed]` **BUF across the driver's reset.** `BUF` survives the driver's `FFh` reset. It's the
   default on IG parts anyway. The probe re-reads it after init rather than trusting it.
-- **AeroVault format.** Only the sync word is recognised. The full sector header and CRC32
-  definition live in `vault2.py`, which isn't in this repo. Porting the ring writer and reader is
-  the next step, and needs that file.
+- **AeroVault format: parsed, not yet checked on a real dump.** The sector header and CRC32 come
+  from `vault2.py` in `ChrisAerosense/aeronode`, read at `450cc88` (unchanged since `614d0a7`,
+  28 Nov, so it's what F06 flew). They're distilled in
+  [docs/aerovault-v2-format.md](../../docs/aerovault-v2-format.md) and coded in the pure-C
+  `src/aerovault_fmt.h`.
+  - **Host test:** `tests/aerovault_fmt/run.sh`. `[measured]` ALL PASS: 17 sectors, 6 survey
+    pages, and Zephyr's `crc32_ieee` equal to `zlib.crc32` on 12 lengths.
+  - **Negative controls:** a CRC over 507 bytes, and a `base` assembled with the wrong shift. Both
+    were caught.
+  - **The vectors** are built with `vault2.py`'s own packing lines, not by running `vault2.py`. Not
+    yet run against a sector a box wrote.
 
 ## What this does NOT test
 
 - More than one core (`CONFIG_MP_MAX_NUM_CPUS=1`) or more than 512 KiB RAM — the upstream board defaults.
 - I2C, I2S, PWM, Ethernet, NVMe — **no Zephyr drivers listed for these on rpi_5**. SPI0 and SPI3
   are covered above by an out-of-tree polled driver.
-- The AeroVault ring itself (writer, landing lock, reader). Only the NAND underneath it is brought
-  up here.
+- The AeroVault ring itself (record packing, erase-ahead writer, landing lock, record decoder).
+  Here, only the NAND is brought up, plus the read-only sector parse and `find_head`. Zephyr's
+  `jedec,spi-nand` driver programs whole pages only, as Linux's does. So a Zephyr writer can use
+  `vault2.py`'s `page_mode` unchanged.
 - Signed boot / A/B. MCUboot doesn't target Cortex-A; on the CM5 the equivalent is the Pi firmware's
   signed boot plus `autoboot.txt` `tryboot_a_b`. Not set up here.
 
@@ -305,8 +324,8 @@ with `relative_to() ... 'walk_up'`) and `~/zephyr-sdk-1.0.1` with the `aarch64-z
 (`./setup.sh -t aarch64-zephyr-elf -c`). Then `./make-card.sh`. No `west update` needed for this app
 (the NAND driver is in the Zephyr tree; `hal_tdk` only matters for the stock IMU driver trial).
 
-Built images (2026-12-04, with the SPI0/IMU and SPI3/AeroVault probes): `zephyr.bin` sha256
-`c4d1cdf8…`, `zephyr-uart10.bin` `82e2a303…`. Both are AArch64, loaded at 0x200000, with zero compiler
+Built images (2026-12-04, with the SPI0/IMU and SPI3/AeroVault probes and the CRC-checked v2
+parse): `zephyr.bin` sha256 `2dfdf2a4…`, `zephyr-uart10.bin` `eb48b30d…`. Both are AArch64, loaded at 0x200000, with zero compiler
 warnings from this app's code. The one warning is upstream: `spi_nand.c:970` passes a `size_t` to
 `%d` in a log message.
 
