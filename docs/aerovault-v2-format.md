@@ -65,7 +65,7 @@ record's time is `base + dt × 100 µs`, and the payload follows.
 | Type | Name | Payload |
 |---:|---|---|
 | 1 | LAYOUT | JSON: the decoder description. Written at start and every 10 min. Carries `"format": "aerovault-v2-proto"`, `sector`, `dt_unit_s`, the row schemas, `stream_type`, audio and IMU layouts. |
-| 2 | CLOCK | `"<qq"`: two `i64`, tying the monotonic clock to realtime/UTC once a second. Which field is which is `[not read — check vault2_service.py before relying on it]`. |
+| 2 | CLOCK | `"<qq"`: (monotonic µs, UTC µs), both `int(t × 1e6)`, once a second (`vault2_service.clock_feed`) |
 | 3 | EVENT | JSON |
 | 4 | SEAL | JSON |
 | 5 | LOCK | JSON (the landing lock) |
@@ -153,7 +153,18 @@ The service refuses to start:
   resume at.
 - Zephyr's `jedec,spi-nand` driver also writes **whole pages only**, the same constraint as Linux's.
   So a Zephyr writer can use `page_mode` unchanged.
+- **The ring writer itself**, added 2026-12-04, is `src/aerovault_ring.c`: a C port of the
+  `page_mode` `Writer` (`add`/`_program`/`flush`/`open_age`), `find_head` and `read_ring`'s record
+  walk. It's on the CM5 as the `ring head|rec|read` shell commands.
+  - **Parity test** (`tests/aerovault_ring/run.sh`): it runs the same writer-loop scenarios through
+    `vault2.py`'s own `Writer`/`SimNand`. `[measured]` the chip images, operation order, restart
+    heads and decoded records are identical in all 6 scenarios (wraps, bad blocks, restarts, a torn
+    page, late rows). 6 of 6 negative controls were caught.
+  - **One finding from the port:** where `vault2.py` computes `dt` from float seconds, the result on
+    an exact 50 µs half tick is float noise. An integer half-to-even rule disagrees on about half of
+    them `[measured]`. So the port does the same double arithmetic to write identical bytes. The
+    reader is unaffected: the disagreement is one 100 µs tick on one record's time.
 
-**Residual.** The test vectors reproduce `vault2.py`'s two packing lines; they don't run `vault2.py`
-itself. A stronger check is to run `vault scan` against a real F06 dump, or to decode a dump on the
-Mac through this C reader. Both are open.
+**Residual.** The parity is against `vault2.py` driven by test scenarios. Neither the parser nor the
+writer has yet met a sector a box wrote, or real CM5 silicon. Running `ring read` (or the C reader on
+the Mac) over an F06 dump, and `ring rec` on a spare CM5, would close that.

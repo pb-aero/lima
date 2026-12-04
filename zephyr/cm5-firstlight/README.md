@@ -1,6 +1,7 @@
 # CM5 first light — Zephyr on a spare Compute Module 5
 
-**Status: built, NOT yet run on hardware** (2026-12-03, AeroVault added 2026-12-04, LIMA). Zephyr v4.5.0, SDK 1.0.1, board
+**Status: built, NOT yet run on hardware** (2026-12-03; AeroVault NAND and the v2 ring writer added
+2026-12-04, LIMA). Zephyr v4.5.0, SDK 1.0.1, board
 `rpi_5` (BCM2712 — the CM5's SoC). Purpose: the cheapest test of whether Zephyr is a usable base for
 an AeroNode port — does it boot on a CM5, is RP1 (the I/O chip behind PCIe) reachable, which drivers
 come up — and then the first AeroNode peripherals: the **ICM-45686 IMU on RP1 SPI0** (AeroNode's
@@ -305,15 +306,117 @@ driver doesn't mark blocks bad by itself, so watch for `-EIO`.
   - **The vectors** are built with `vault2.py`'s own packing lines, not by running `vault2.py`. Not
     yet run against a sector a box wrote.
 
+## AeroVault v2 ring writer (`ring`)
+
+**Status: host-tested byte-for-byte against `vault2.py`; built; not yet run on a CM5** (2026-12-04).
+
+[src/aerovault_ring.c](src/aerovault_ring.c) is a pure-C port of `vault2.py`'s `page_mode` ring,
+from `ChrisAerosense/aeronode` at `450cc88`. That's the only mode the boxes run, and the only one
+Zephyr's whole-page `jedec,spi-nand` driver allows. It covers:
+
+- **`Writer.add`:** the record header never straddles two sectors; the payload may continue into
+  the next sector; a `dt` outside the `i16` range forces a "time" flush.
+- **`_program`:** erase the block on entry, and the block after it.
+- **`flush`:** pad the part-built page, then move the head to the next page.
+- **`open_age`:** the service's 250 ms age rule.
+- **`find_head`** (resume at the next good block, `seq` top + 2).
+- **`read_ring`'s record walk.**
+
+[src/vault_ring.c](src/vault_ring.c) puts it on the NAND driver and adds the `ring` shell command.
+`vault scan` now runs the same code over the whole chip.
+
+| Command | What it does |
+|---|---|
+| `ring head [lo:hi]` | Read-only. `survey` + `find_head` for a region (default: the whole chip): where a writer would resume |
+| `ring rec <lo:hi> <seconds> [append] yes` | **Writes the region** (details below) |
+| `ring read [lo:hi]` | Read-only. Walks the ring in order from the block after the head, decodes every record, and prints counts per type, seq holes, records cut by a hole, IMU sample-index gaps, the time span, and the first 12 EVENTs |
+
+**What `ring rec` records.** It drives the writer the way `vault2_service`'s `writer_loop` does:
+- a LAYOUT record (built by `vault2.layout_payload()` itself; see below);
+- a `v2_start` EVENT that says whether the IMU is live or synthetic;
+- IMU at 100 Hz, in 20 ms records of `<IHH>` + 6 × `int16` (from the ICM-45686 if `imu probe`
+  passed, otherwise a synthetic 1 g + wiggle);
+- the 250 ms age flush;
+- a `v2_stop` EVENT and a flush at the end.
+
+At this low data rate the age rule closes a part-filled page every 250 ms, so a 4-block region
+wraps in about a minute. That's useful for testing the wrap.
+
+**What `ring rec` refuses** (`vault2_service.cmd_run`'s refusals):
+- a region with fewer than 4 good blocks;
+- any read error during the survey;
+- any block that is neither erased nor v2 (a `vault selftest` pattern counts as "other");
+- an earlier v2 run, unless `append` is given.
+
+**Write guard.** Every program goes through `av_guard`, which copies `MtdNand`'s two refusals: no
+program into a block this run didn't erase, and no page programmed twice.
+
+**Not recorded:** CLOCK records. The boxes tie the monotonic clock to UTC once a second; the CM5
+here has no UTC source.
+
+**Time arithmetic.** `vault2.py` keeps time in float seconds. The port takes integer µs but does
+the same double arithmetic for `dt`, the sector base and the age rule, so it writes the same bytes.
+An integer half-to-even `dt` would disagree with `vault2.py` on about half of all exact 50 µs half
+ticks (`[measured]`: 50,446 of 101,025). This needs the FPU (`CONFIG_FPU=y`, the rpi_5 default).
+In the swd build, `py_dt` compiles to `scvtf`/`fdiv`/`fsub`/`fdiv`/`frintx`: no fused
+multiply-add, and round-to-nearest-even.
+
+### Host tests (Mac)
+
+Run the parity test with `AERONODE=<read-only clone of ChrisAerosense/aeronode>`. It takes
+`vault2.py` from the clone at the pinned commit with `git show`, and writes nothing there.
+
+```bash
+AERONODE=~/path/to/aeronode-clone ./tests/aerovault_ring/run.sh
+```
+
+[tests/aerovault_ring/run.sh](tests/aerovault_ring/run.sh) runs the same scenario through
+`vault2.py`'s own `Writer` on its `SimNand` and through the C port on a RAM chip. Both chips enforce
+`SimNand`/`MtdNand`'s rules. A scenario is what `writer_loop` does to a writer:
+- IMU, audio-sized, row, EVENT and LAYOUT records with realistic arrival lags;
+- late rows (the "time" flush) and future-stamped events;
+- the 250 ms age rule, and SEAL flushes;
+- restarts that lose the RAM tail, and a torn page.
+
+There are 6 scenarios: `clean` (no wrap; every record must come back), `torn` (restarts and a tear
+left on the chip) and `full` (wraps round a 25-good-block region with bad blocks), each with
+2 seeds. `[measured]` 2026-12-04: **ALL PASS**. In every scenario these are identical:
+1. the chip image, byte for byte (2–6 MiB);
+2. the chip operations in order (up to 4,923 erases and page programs);
+3. every restart head;
+4. `vault2.read_ring` of both images;
+5. the C reader, sorted by seq, against `read_ring`;
+6. the on-target ring walk (address order from the head) against `read_ring`.
+
+In `clean`, all ~2,430 records come back in order with equal payloads, and times within 50 µs.
+In `torn`, the CRC-failing sector, 3 seq holes and 3 records cut by a hole are reported the same
+way by `vault2.py` and by both C readers. The same run also checks that the compiled
+[src/aerovault_layout.h](src/aerovault_layout.h) equals `vault2.layout_payload()` today
+(1,756 bytes), so a change to `SCHEMAS` upstream fails the test.
+
+[tests/aerovault_ring/negctl.sh](tests/aerovault_ring/negctl.sh) breaks the port one rule at a
+time. `[measured]` 6 of 6 caught:
+- no erase-ahead (the operations differ);
+- a header allowed to straddle (the image differs);
+- resume at top + 1 (the image differs);
+- an integer `dt` (the image differs);
+- a flush that leaves the head mid-page (the guard refuses a page programmed twice);
+- a walk that starts at the newest block (the walk differs).
+
+The parity is with `vault2.py` driven by this harness's scenarios, not with a sector a box wrote.
+F06 dumps decoded through `ring read`'s code would close that.
+
 ## What this does NOT test
 
 - More than one core (`CONFIG_MP_MAX_NUM_CPUS=1`) or more than 512 KiB RAM — the upstream board defaults.
 - I2C, I2S, PWM, Ethernet, NVMe — **no Zephyr drivers listed for these on rpi_5**. SPI0 and SPI3
   are covered above by an out-of-tree polled driver.
-- The AeroVault ring itself (record packing, erase-ahead writer, landing lock, record decoder).
-  Here, only the NAND is brought up, plus the read-only sector parse and `find_head`. Zephyr's
-  `jedec,spi-nand` driver programs whole pages only, as Linux's does. So a Zephyr writer can use
-  `vault2.py`'s `page_mode` unchanged.
+- The ring on real silicon. `ring rec` and `ring read` have only been built; the parity tests run on
+  the Mac. Program and erase times at 1 MHz (about 17 ms per 2 KiB page, by arithmetic) make the
+  100 Hz loop sample late during chip operations; `ring rec` prints how late.
+- The landing lock, SEAL on a power-fail warning, audio, MAVLink rows and CLOCK: the feeds around
+  the writer, not the writer itself. Runtime bad-block handling: like `vault2.py`, an erase or
+  program error stops the writer rather than retiring the block.
 - Signed boot / A/B. MCUboot doesn't target Cortex-A; on the CM5 the equivalent is the Pi firmware's
   signed boot plus `autoboot.txt` `tryboot_a_b`. Not set up here.
 
@@ -324,10 +427,12 @@ with `relative_to() ... 'walk_up'`) and `~/zephyr-sdk-1.0.1` with the `aarch64-z
 (`./setup.sh -t aarch64-zephyr-elf -c`). Then `./make-card.sh`. No `west update` needed for this app
 (the NAND driver is in the Zephyr tree; `hal_tdk` only matters for the stock IMU driver trial).
 
-Built images (2026-12-04, with the SPI0/IMU and SPI3/AeroVault probes and the CRC-checked v2
-parse): `zephyr.bin` sha256 `2dfdf2a4…`, `zephyr-uart10.bin` `eb48b30d…`. Both are AArch64, loaded at 0x200000, with zero compiler
-warnings from this app's code. The one warning is upstream: `spi_nand.c:970` passes a `size_t` to
-`%d` in a log message.
+Built images (2026-12-04, with the SPI0/IMU and SPI3/AeroVault probes and the v2 ring writer):
+`zephyr.bin` sha256 `f44b35c4…`, `zephyr-uart10.bin` `f4cc44c9…`. Both are AArch64, loaded at
+0x200000, using 276 of 512 KiB RAM. There are zero compiler warnings from this app's code. The
+warnings that remain are upstream:
+- `spi_nand.c:970` passes a `size_t` to `%d` in a log message;
+- `drivers/pcie/host/shell.c:222,235` discard a `const`.
 
 Static checks on the swd build:
 

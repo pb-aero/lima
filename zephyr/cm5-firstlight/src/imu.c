@@ -174,6 +174,24 @@ int imu_probe(void)
 	return imu_sample_print();
 }
 
+int imu_read_raw(int16_t v[6])
+{
+	uint8_t raw[12];
+	int err;
+
+	if (!imu_ok) {
+		return -ENODEV;
+	}
+	err = reg_read(REG_DATA, raw, sizeof(raw)); /* ax ay az gx gy gz, as the vault's IMU record */
+	if (err) {
+		return err;
+	}
+	for (int i = 0; i < 6; i++) {
+		v[i] = (int16_t)sys_get_le16(&raw[2 * i]);
+	}
+	return 0;
+}
+
 int imu_sample_print(void)
 {
 	uint8_t raw[14];

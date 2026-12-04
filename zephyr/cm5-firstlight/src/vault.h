@@ -9,4 +9,13 @@
  */
 int vault_probe(void);
 
+#include <stdbool.h>
+#include <stdint.h>
+#include <zephyr/device.h>
+
+/* For src/vault_ring.c: the NAND once the ladder passed, and the driver's bad-block table. */
+bool vault_up(void);
+const struct device *vault_dev(void);
+bool vault_block_is_bad(uint32_t block);
+
 #endif

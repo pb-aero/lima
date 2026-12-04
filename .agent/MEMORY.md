@@ -2137,3 +2137,11 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   entry; resume = next good block, seq top+2. Box vault SCLK: DEV-B 20 MHz, BB2 5 MHz (our 1 MHz/300 µs is the
   flying-lead rig's scar, not the boxes'). Pure-C reader `zephyr/cm5-firstlight/src/aerovault_fmt.h`, test
   `tests/aerovault_fmt/run.sh`.
+- **AeroVault v2 ring writer ported to C (2026-12-04): `zephyr/cm5-firstlight/src/aerovault_ring.c`** (page_mode
+  Writer + find_head + read_ring walk; `ring head|rec|read` shell). **Byte-identical to vault2.py** on 6 scenarios
+  (images, op order, heads, records) `[measured: tests/aerovault_ring/run.sh, AERONODE=<clone>]`; negctl 6/6. SCAR:
+  **vault2.py's dt = round(float secs / 100e-6) is float noise on exact 50 µs half ticks** — an integer
+  half-to-even port disagreed on ~50% of them and broke byte parity; the port copies the double arithmetic (FPU on
+  rpi_5). General lesson: to port Python byte-exact, port its float ops, not their "intent". Parity harness tip:
+  scenarios must end with the Stop flush or the RAM tail looks like a lost record (both sides). The blob-less
+  scratch clone has no checkout — read files with `git show <sha>:path`. Not run on CM5 silicon yet.

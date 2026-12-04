@@ -42,6 +42,7 @@
 #include <zephyr/sys/crc.h>
 
 #include "vault.h"
+#include "vault_ring.h"
 #include "aerovault_fmt.h"
 #include "../drivers/spi_rp1_poll.h"
 
@@ -293,6 +294,21 @@ int vault_probe(void)
 	return 0;
 }
 
+bool vault_up(void)
+{
+	return vault_ok;
+}
+
+const struct device *vault_dev(void)
+{
+	return nand;
+}
+
+bool vault_block_is_bad(uint32_t block)
+{
+	return block_is_bad(block);
+}
+
 /* ---- shell ---- */
 
 static int cmd_info(const struct shell *sh, size_t argc, char **argv)
@@ -330,85 +346,15 @@ static int cmd_probe(const struct shell *sh, size_t argc, char **argv)
 }
 
 /*
- * The boxes' own start-up view of the chip, read-only:
- *   vault2_service.survey(): each good block's first page -> erased / v2 / other;
- *   vault2.find_head():      newest valid sector (sync + CRC) over those first pages,
- *                            then every page of that block -> top seq; the writer
- *                            would resume at the next good block with seq top + 2.
+ * The boxes' own start-up view of the whole chip, read-only: survey + find_head,
+ * now through the same host-tested code the ring writer uses (src/aerovault_ring.c,
+ * via vault_ring.c). `ring head <lo>:<hi>` does the same for one region.
  */
 static int cmd_scan(const struct shell *sh, size_t argc, char **argv)
 {
-	uint32_t n[3] = {0}, bad = 0, err_n = 0, crc_bad = 0, valid = 0;
-	uint32_t best_seq = 0, best_blk = UINT32_MAX;
-	int64_t best_base = 0;
-	uint32_t t0 = k_cycle_get_32();
-
 	ARG_UNUSED(argc);
 	ARG_UNUSED(argv);
-	if (!vault_ok) {
-		shell_error(sh, "vault not up");
-		return -ENODEV;
-	}
-	for (uint32_t b = 0; b < NUM_BLOCKS; b++) {
-		if (block_is_bad(b)) {
-			bad++;
-			continue;
-		}
-		if (flash_read(nand, (off_t)b * BLOCK_SIZE, page_a, PAGE_SIZE) != 0) {
-			err_n++;
-			continue;
-		}
-		n[av_survey_page(page_a)]++;
-		for (int i = 0; i < AV_SECTORS_PER_PAGE; i++) {
-			struct av_hdr h;
-			enum av_kind k = parse_sector(&page_a[i * AV_SECTOR], &h);
-
-			if (k == AV_BAD_CRC) {
-				crc_bad++;
-			} else if (k == AV_VALID) {
-				valid++;
-				if (best_blk == UINT32_MAX || h.seq > best_seq) {
-					best_seq = h.seq;
-					best_blk = b;
-					best_base = h.base_us;
-				}
-			}
-		}
-	}
-	shell_print(sh, "survey (first page of %u blocks, %u ms): v2 %u, erased %u, other %u, bad %u, "
-		    "read errors %u", NUM_BLOCKS, us_since(t0) / 1000, n[AV_BLK_V2], n[AV_BLK_ERASED],
-		    n[AV_BLK_OTHER], bad, err_n);
-	shell_print(sh, "first-page sectors: %u valid, %u failing CRC (torn or damaged)", valid,
-		    crc_bad);
-	if (best_blk == UINT32_MAX) {
-		shell_print(sh, "head: no valid v2 sector -> an empty ring (writer starts at 0, seq 0)");
-		return 0;
-	}
-
-	/* find_head stage 2: every page of the newest block, until the first erased page. */
-	uint32_t top = best_seq;
-
-	for (uint32_t pg = 1; pg < PAGES_PER_BLK; pg++) {
-		if (flash_read(nand, (off_t)best_blk * BLOCK_SIZE + pg * PAGE_SIZE, page_a,
-			       PAGE_SIZE) != 0) {
-			err_n++;
-			continue;
-		}
-		if (av_all_ff(page_a, PAGE_SIZE)) {
-			break;
-		}
-		for (int i = 0; i < AV_SECTORS_PER_PAGE; i++) {
-			struct av_hdr h;
-
-			if (parse_sector(&page_a[i * AV_SECTOR], &h) == AV_VALID && h.seq > top) {
-				top = h.seq;
-			}
-		}
-	}
-	shell_print(sh, "head: newest block %u (its first sector: seq %u, base %lld us); top seq %u; "
-		    "a v2 writer would resume at the next good block with seq %u",
-		    best_blk, best_seq, (long long)best_base, top, top + 2);
-	return 0;
+	return vault_ring_head(sh, 0, NUM_BLOCKS);
 }
 
 static int cmd_dump(const struct shell *sh, size_t argc, char **argv)
