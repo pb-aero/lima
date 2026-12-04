@@ -2145,3 +2145,11 @@ a standalone AHRS/wind on the Thingy's IMU — that re-creates the 6X EKF (BB2's
   rpi_5). General lesson: to port Python byte-exact, port its float ops, not their "intent". Parity harness tip:
   scenarios must end with the Stop flush or the RAM tail looks like a lost record (both sides). The blob-less
   scratch clone has no checkout — read files with `git show <sha>:path`. Not run on CM5 silicon yet.
+- **F06 vault dumps live on the company shared drive** (folder `aerovault_dumps` under F06_raw_pulls / F06_Flight*;
+  DEV-B f02 file id `1AbmOeZlnhZ5DxtNIckYEwM9ALUHsZhCU`, BB2 f02 `1qCvE11pDVF8BDIY9gvMMAY3rWC1uKv99`, `.sha256`
+  beside each). Not on this Mac by default; no Drive mount. Download route that worked: browser pane signed in,
+  `navigate` to `https://drive.usercontent.google.com/download?id=<id>&export=download&confirm=t` → lands in
+  ~/Downloads (`drive.google.com/uc?...` worked for small files, not for the 74 MB one). The Drive connector's
+  download returns base64 into context — useless for MB-scale files. 2026-12-04: both f02 dumps decoded through the
+  C reader = vault2.read_ring record for record, and = the GOLF paper's numbers
+  (`zephyr/cm5-firstlight/tests/aerovault_ring/RESULTS-F06-2026-12-04.md`).

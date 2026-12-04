@@ -403,8 +403,16 @@ time. `[measured]` 6 of 6 caught:
 - a flush that leaves the head mid-page (the guard refuses a page programmed twice);
 - a walk that starts at the newest block (the walk differs).
 
-The parity is with `vault2.py` driven by this harness's scenarios, not with a sector a box wrote.
-F06 dumps decoded through `ring read`'s code would close that.
+**Real box data** ([tests/aerovault_ring/RESULTS-F06-2026-12-04.md](tests/aerovault_ring/RESULTS-F06-2026-12-04.md)).
+[decode_dump.sh](tests/aerovault_ring/decode_dump.sh) reads a `vault2_service.py dump` file
+through this C reader on the Mac. `[measured]` on the F06 flight-2 dumps from DEV-B and BB2:
+- 238,282 and 302,675 records, identical record for record to `vault2.read_ring`, both seq-sorted
+  and by the `ring read` walk;
+- 0 CRC failures;
+- the skipped sequence numbers, CLOCK offsets and ring use all match the GOLF F06 aerovault paper.
+
+What this doesn't show: the C writer reproducing the boxes' bytes from their inputs. Those inputs
+aren't in a dump.
 
 ## What this does NOT test
 

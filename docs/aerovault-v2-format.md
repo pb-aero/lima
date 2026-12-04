@@ -165,6 +165,11 @@ The service refuses to start:
     them `[measured]`. So the port does the same double arithmetic to write identical bytes. The
     reader is unaffected: the disagreement is one 100 µs tick on one record's time.
 
-**Residual.** The parity is against `vault2.py` driven by test scenarios. Neither the parser nor the
-writer has yet met a sector a box wrote, or real CM5 silicon. Running `ring read` (or the C reader on
-the Mac) over an F06 dump, and `ring rec` on a spare CM5, would close that.
+- **Real dumps, 2026-12-04.** The F06 flight-2 dumps from DEV-B and BB2 decode through the C reader
+  record for record identically to `vault2.read_ring`: 238,282 and 302,675 records, 0 CRC failures.
+  The sector counts, skipped seq numbers, CLOCK offsets and ring use match the GOLF paper
+  `[measured]` (`zephyr/cm5-firstlight/tests/aerovault_ring/RESULTS-F06-2026-12-04.md`).
+
+**Residual.** The writer's byte parity is against `vault2.py` driven by test scenarios; the boxes'
+inputs aren't in a dump. Nothing has run on CM5 silicon yet. `ring rec` and `ring read` on a spare
+CM5 would close that.
