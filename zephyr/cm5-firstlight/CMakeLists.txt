@@ -10,10 +10,14 @@ target_sources(app PRIVATE
   src/aerovault_ring.c     # pure-C port of vault2.py (host-tested: tests/aerovault_ring)
   drivers/spi_rp1_poll.c   # out-of-tree polled RP1 SPI (DW APB SSI) driver
   src/vgsa.c               # pure-C port of vgsa_callouts.py + stall_recovery.py (host-tested: tests/vgsa)
+  src/f10.c                # pure-C port of f10_reader.py, BB2's own GPS (host-tested: tests/f10)
+  src/gps.c                # `gps` shell: f10.c on the chosen aerosense,gps-uart (polled RP1 UART)
 )
 # vgsa.c must round like the Python it was ported from: no fused multiply-add, and no sin+cos merged into one
 # sincos call (clang does that at -O2 and its sincos rounds differently — measured, tests/vgsa/README.md).
 set_source_files_properties(src/vgsa.c PROPERTIES COMPILE_OPTIONS
   "-ffp-contract=off;-fno-builtin-sin;-fno-builtin-cos")
+# f10.c too: its UTC and unit conversions must not be fused into FMAs (the Python rounds each step).
+set_source_files_properties(src/f10.c PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 # spi_rtio.h (generic RTIO fallback) is private to Zephyr's drivers/spi.
 target_include_directories(app PRIVATE ${ZEPHYR_BASE}/drivers/spi)

@@ -2212,3 +2212,18 @@ value you changed** before believing a rebuild tested it. Same family as §3 "ow
   my GPS type and HAL_MOUNT_ENABLED below them were silently ignored — the build "succeeded" either way. Check
   the effect in the binary (nm) or at run time (param read), not the define.
 - Whole ArduPlane on Zephyr uses ~45 KB heap with EKF3 running; the fork's "EKF3 needs 6–10 MB" is folklore.
+- **Parity against deployed Python: import it and fake only the world** (f10, 2026-12-04): run the module's own
+  `main()` with fake `serial`/`paho` modules in `sys.modules`, a fake `time` on the module, patched `signal`, and
+  `__defaults__` rewritten where a default arg bound `time.time` or a home path at def time. Never re-implement the
+  reference's glue. Keep the fake's test paths out of `~` (save_coarse_pos defaults to `~/.config/...`).
+- **Coverage counts find generator bugs the parity can't**: my NAV-PVT payloads were 78 B (the reader rightly ignores
+  < 92) and my fake interleaved bytes mid-frame — both passed parity (both sides agree on garbage). Print per-path
+  counts from the reference's trace and look at them before trusting a PASS; then mutants: 3 of 19 first passed, each
+  a scenario gap (lengths 1025–2000 never drawn, time+position never both sent, a round fake clock hiding round(,6)).
+- **picolibc `%.17g` is shortest-round-trip, not 17 digits** (`24.4` where glibc/macOS/Python print
+  `24.399999999999999`). Same double; compare floats by bits across libcs. `%.1f`/`%.0f` and snprintf+strtod
+  rounding did match Python's round() on aarch64 picolibc (tests/f10/qemu.sh).
+- Zephyr v4.5: `CONFIG_RING_BUFFER=y` is DEPRECATED (it restores the legacy API); the slim `sys/ring_buffer.h` needs no
+  Kconfig. RP1 UARTs have no IRQs in bcm2712.dtsi → poll; a 16-byte FIFO at 230400 fills in ~0.7 ms.
+- A fake port's "next read is non-blocking" flag must be set only when that read will happen (read_now skips the read
+  when in_waiting is 0) — a leaked flag silently skipped 50 ms of fake time.

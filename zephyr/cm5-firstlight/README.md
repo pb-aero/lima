@@ -434,6 +434,48 @@ DELTA's DSMA ladder and margin maths aren't here, because aerosim isn't readable
 `vgsa.c` is built with `-ffp-contract=off -fno-builtin-sin -fno-builtin-cos` (see `CMakeLists.txt`). Without
 them, GCC's fused multiply-add and clang's `sincos` merge both change the smoothed attitude's last bits.
 
+## Own GPS (`gps`) — BB2's DAN-F10N reader, ported and host-tested; not run on a CM5
+
+[src/f10.c](src/f10.c) is a pure-C port of BB2's own-GPS service, aeronode `scripts/sensors/f10_reader.py` @
+`450cc88`: the u-blox DAN-F10N's UBX at 230400 baud in, `own_gps` and `own_gps_rf` rows out. It covers:
+- the framer and its resync;
+- NAV-PVT joined with its NAV-DOP;
+- the MON-RF + NAV-SAT poll every 2 s;
+- the cold restart of a receiver that hears nothing;
+- the MGA warm start and the MGA-DBD database dumps;
+- every printed line.
+
+[src/gps.c](src/gps.c) runs it on the RP1 UART chosen as `aerosense,gps-uart`.
+
+`[measured]` On the Mac, the C and aeronode's own `main()` (imported, with a fake serial port, clock, MQTT and
+SIGTERM) give byte-identical traces in 80 of 80 scenarios. 19 of 19 mutants are caught. On `qemu_cortex_a53`
+(picolibc, aarch64) 6 of 6 scenarios match: every line byte for byte, the row floats bit for bit. Details:
+[tests/f10/README.md](tests/f10/README.md). No real F10 bytes have been through it: aeronode holds no UBX recording.
+
+**Wiring.** RP1's UARTs have no interrupts in Zephyr's `bcm2712.dtsi`, so a thread at the top preemptible priority
+polls the FIFO every ~0.2 ms into a 16 KiB ring. A second thread runs the reader on the ring, with 50 ms reads as
+on BB2.
+
+| image | console | own GPS |
+|---|---|---|
+| `zephyr.bin` (`rpi_5/bcm2712/swd`) | RP1 UART0, GPIO14/15 | RP1 UART4, **GPIO12 (pin 32) TX → F10 RX, GPIO13 (pin 33) RX ← F10 TX**, for a bench F10 on a CM5 IO board (`app.overlay`) |
+| `zephyr-uart10.bin` (`rpi_5/bcm2712`) | BCM2712 debug UART | RP1 UART0, **GPIO14 (pin 8) TX / GPIO15 (pin 10) RX**, as the AeroNode carrier wires it (`gps-on-gpio14.overlay`) |
+
+Shell: `gps start` (the reader with `--db ''`), `gps stop` (as SIGTERM), `gps stat`, `gps last`, `gps watch on|off`.
+
+Not here yet:
+- The warm-start database. There's no store for it on Zephyr, so this runs as `f10_reader.py --db ''` does: no
+  restore and no dumps.
+- A time source. Until the first fix with a fully resolved UTC, wall time is uptime. After it, wall time is uptime
+  plus that fix's UTC minus its arrival time [assumed: good to the PVT's output latency; not measured].
+- Anything that reads the rows. They only print (`gps watch`) and stay in `gps last`.
+
+All of the following is unverified on hardware:
+- the PL011 FIFO depth (16 bytes [assumed]);
+- the poller keeping up at 230400;
+- the 50 MHz RP1 UART clock giving 230,326 baud (−0.03 %, by arithmetic);
+- the pinmux.
+
 ## What this does NOT test
 
 - More than one core (`CONFIG_MP_MAX_NUM_CPUS=1`) or more than 512 KiB RAM — the upstream board defaults.
@@ -455,10 +497,11 @@ with `relative_to() ... 'walk_up'`) and `~/zephyr-sdk-1.0.1` with the `aarch64-z
 (`./setup.sh -t aarch64-zephyr-elf -c`). Then `./make-card.sh`. No `west update` needed for this app
 (the NAND driver is in the Zephyr tree; `hal_tdk` only matters for the stock IMU driver trial).
 
-Built images (2026-12-04, with the SPI0/IMU and SPI3/AeroVault probes and the v2 ring writer):
-`zephyr.bin` sha256 `f44b35c4…`, `zephyr-uart10.bin` `f4cc44c9…`. Both are AArch64, loaded at
-0x200000, using 276 of 512 KiB RAM. There are zero compiler warnings from this app's code. The
-warnings that remain are upstream:
+Built images (2026-12-04, with the SPI0/IMU and SPI3/AeroVault probes, the v2 ring writer, VGSA and the own-GPS
+reader): `zephyr.bin` sha256 `2477912…`, `zephyr-uart10.bin` `2bba6da…`. Both are AArch64, loaded at 0x200000,
+using 416 of 512 KiB RAM. The GPS reader's share is about 125 KiB: the reader state (62 KiB, 48 KiB of it the dump
+buffer), the row formatter's key table (27 KiB), the ring (16 KiB) and its two stacks (10 KiB). There are zero
+compiler warnings from this app's code. The warnings that remain are upstream:
 - `spi_nand.c:970` passes a `size_t` to `%d` in a log message;
 - `drivers/pcie/host/shell.c:222,235` discard a `const`.
 

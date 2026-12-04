@@ -132,3 +132,40 @@
 		};
 	};
 };
+
+/*
+ * Own GPS (u-blox DAN-F10N, UBX at 230400) for src/gps.c, named by chosen aerosense,gps-uart.
+ *
+ * AeroNode (BB2) has it on GPIO14/15 = RP1 UART0 = /dev/ttyAMA0. On the swd build that UART is this app's console,
+ * so here, for a bench F10 on a CM5 IO board, it is RP1 UART4 on GPIO12 (pin 32, CM5 TX -> F10 RX) and GPIO13
+ * (pin 33, CM5 RX <- F10 TX): free of the IMU (GPIO8-11) and the NAND (GPIO4-7). RP1 ALT2 = UART4 on GPIO12/13
+ * (rp1-pinctrl.h RP1_UART4_TX_P12 / RP1_UART4_RX_P13). The carrier build (console on the debug UART) moves it to
+ * GPIO14/15 with gps-on-gpio14.overlay.
+ */
+&rp1_pinctrl {
+	rp1_uart4_gps: rp1_uart4_gps {
+		group1 {
+			pinmux = <RP1_UART4_TX_P12>;
+		};
+
+		group2 {
+			pinmux = <RP1_UART4_RX_P13>;
+			input-enable;
+			input-schmitt-enable;
+			bias-pull-up;
+		};
+	};
+};
+
+&rp1_uart4 {
+	status = "okay";
+	current-speed = <230400>;
+	pinctrl-0 = <&rp1_uart4_gps>;
+	pinctrl-names = "default";
+};
+
+/ {
+	chosen {
+		aerosense,gps-uart = &rp1_uart4;
+	};
+};

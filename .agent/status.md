@@ -25,7 +25,14 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   in `zephyr/ap-hal-zephyr-cm5/`. **Builds** for rpi_5 (1.6 MB code, 2.2 MB static; RAM region widened to 64 MiB, unverified
   on hardware) and **runs in QEMU A53**: boots, MAVLink, EKF3 active with a MAVLink-fed GPS, 45 KB heap in use.
   6 fixes in `fork-fixes.patch` (incl. mock IMU never fed raw samples, TLS off so errno faulted). Never on a CM5.
-- **Next candidates (Peter's call):** DSMA margin maths — blocked, aerosim not readable to pb-aero (ask Chris).
+- **Own GPS** (`src/f10.c` + `src/gps.c`): port of aeronode `scripts/sensors/f10_reader.py` @450cc88 (BB2's
+  DAN-F10N, UBX 230400) — framer, PVT+DOP join, MON-RF/NAV-SAT, stuck cold restart, MGA warm start + DBD dumps, every
+  print. Parity runs the Python's own main() under a fake F10: 80/80 host scenarios byte-identical, 19/19 mutants,
+  6/6 on QEMU A53 picolibc (`tests/f10/README.md`). `gps` shell on RP1 UART4 GPIO12/13 (swd image) or UART0 GPIO14/15
+  (uart10 image, as the carrier). Runs as `--db ''` (no DBD store on Zephyr yet). No real F10 bytes tested (no capture
+  in aeronode); never on a CM5. Finding for aeronode: a leap-second NAV-PVT (sec 60) kills f10_reader (datetime raises).
+- **Next candidates (Peter's call):** DSMA margin maths — blocked, aerosim not readable to pb-aero (ask Chris). GPS:
+  a raw UBX capture from BB2's ttyAMA0 to test against; a DBD store (NAND); feeding own_gps to EKF3.
 
 **Updated:** 2026-08-21
 

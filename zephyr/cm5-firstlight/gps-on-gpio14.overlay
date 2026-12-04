@@ -1,0 +1,38 @@
+/*
+ * The own GPS on GPIO14 (pin 8, CM5 TX -> F10 RX) / GPIO15 (pin 10, CM5 RX <- F10 TX) = RP1 UART0, where the
+ * AeroNode carrier wires the DAN-F10N (/dev/ttyAMA0 on BB2). Only for a build whose console is NOT RP1 UART0, i.e.
+ * rpi_5/bcm2712 (console on the BCM2712 debug UART): make-card.sh adds it to that build.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+&rp1_pinctrl {
+	rp1_uart0_gps: rp1_uart0_gps {
+		group1 {
+			pinmux = <RP1_UART0_TX_P14>;
+		};
+
+		group2 {
+			pinmux = <RP1_UART0_RX_P15>;
+			input-enable;
+			input-schmitt-enable;
+			bias-pull-up;
+		};
+	};
+};
+
+&rp1_uart0 {
+	status = "okay";
+	current-speed = <230400>;
+	pinctrl-0 = <&rp1_uart0_gps>;
+	pinctrl-names = "default";
+};
+
+&rp1_uart4 {
+	status = "disabled";
+};
+
+/ {
+	chosen {
+		aerosense,gps-uart = &rp1_uart0;
+	};
+};

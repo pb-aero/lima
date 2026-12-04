@@ -23,16 +23,19 @@ DTBS="bcm2712-rpi-cm5-cm5io.dtb bcm2712-rpi-cm5l-cm5io.dtb bcm2712-rpi-5-b.dtb"
 . "$WS/.venv/bin/activate"
 export ZEPHYR_BASE="$WS/zephyr"
 
-build() { # $1 board target, $2 build dir
-  west build -p always -b "$1" -d "$2" "$HERE" >"$2.log" 2>&1 \
-    || { echo "BUILD FAILED: $1 (see $2.log)"; tail -20 "$2.log"; exit 1; }
+build() { # $1 board target, $2 build dir, then extra CMake args
+  local board="$1" dir="$2"; shift 2
+  west build -p always -b "$board" -d "$dir" "$HERE" -- ${@+"$@"} >"$dir.log" 2>&1 \
+    || { echo "BUILD FAILED: $board (see $dir.log)"; tail -20 "$dir.log"; exit 1; }
 }
 
 mkdir -p "$BUILD" "$CARD"
-# Console on RP1 UART0 = GPIO14 (TX) / GPIO15 (RX), pins 8/10 of the 40-pin header.
+# Console on RP1 UART0 = GPIO14 (TX) / GPIO15 (RX), pins 8/10 of the 40-pin header; own GPS on RP1 UART4,
+# GPIO12/13 (app.overlay).
 build rpi_5/bcm2712/swd "$BUILD/rp1_uart0"
 # Console on the BCM2712 debug UART (uart10) — the Pi 5's 3-pin JST port.
-build rpi_5/bcm2712     "$BUILD/uart10"
+# Own GPS on GPIO14/15 (RP1 UART0), as the AeroNode carrier wires it.
+build rpi_5/bcm2712     "$BUILD/uart10" -DEXTRA_DTC_OVERLAY_FILE="$HERE/gps-on-gpio14.overlay"
 
 cp "$BUILD/rp1_uart0/zephyr/zephyr.bin" "$CARD/zephyr.bin"
 cp "$BUILD/uart10/zephyr/zephyr.bin"    "$CARD/zephyr-uart10.bin"
