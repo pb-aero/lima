@@ -2175,3 +2175,31 @@ run.sh exited on the missing variable and **all 10 mutants read "caught"**; two 
 errors (-Werror unused variable). The instrument failed toward the answer I wanted (§3). Fix: caught only on a real
 `MISMATCH` line; anything else is ERROR = missed; the script itself requires AERONODE. Same root: run.sh's
 `diff | head` under `set -e -o pipefail` aborted at the first mismatch, hiding the count — `|| true`.
+
+## Scar — a failed `waf configure` left the build running on the old cache (2026-12-04)
+
+Building the AP_HAL_Zephyr fork, `./waf configure` failed (SDK bin not on PATH: no `aarch64-zephyr-elf-ar`) and the
+next `./waf plane` silently re-used the previous configure's cache, so the "fix" I had just made (full-path
+`CROSS_COMPILE`) never reached CMake and the same error came back. waf does not refuse to build after a failed
+configure. **Gate the build on configure's exit status and grep the cache (`build/c4che/<board>_cache.py`) for the
+value you changed** before believing a rebuild tested it. Same family as §3 "own your instruments".
+
+## Zephyr + ArduPilot (2026-12-04)
+
+- **EKF3 as a library works:** NavEKF3 + AP_DAL on `HAL_BOARD_EMPTY`, fed Replay's DAL frames, needs no HAL port
+  (`zephyr/ekf3-sizecheck/`). One core = 7.8 KB heap, 2 KB stack. The fork's "EKF3 needs 6–10 MB heap" is the whole
+  vehicle, not the filter.
+- EKF3 will not start a core without a GPS lag report (`RGPH`/`RGPI`, even a no-fix GPS), nor with the
+  AP_DAL_Standalone example's empty `setup_object_defaults` (EK3_ENABLE stays 0).
+- QEMU `-icount shift=4` time is synthetic (16 ns/instruction): never quote its µs as target speed.
+- QEMU launched by `west build -t run` from a background shell sat at 0 % CPU with no output; running
+  `qemu-system-aarch64 ... < /dev/null > file` directly works.
+- AP_HAL_Zephyr fork: the command is `./waf plane` (its README's `./waf arduplane` is not a waf command);
+  `CROSS_COMPILE` must be the **full path** prefix (Zephyr's cross-compile toolchain finds gcc only by it) AND the
+  SDK bin must be on PATH (waf looks for `-ar`); waf needs `empy==3.3.4`, `pexpect`, `future`, `lxml` in the
+  Python it runs under.
+- AP_HAL_Zephyr on aarch64: Zephyr's common-libc malloc arena defaults to **16 KiB on MMU targets** (the fork's BVF
+  has no MMU and gets all RAM); ArduPilot allocates via libc calloc, so set `CONFIG_COMMON_LIBC_MALLOC_ARENA_SIZE`.
+  picolibc's errno is TLS on aarch64, so ArduPilot's own `int errno;` lines clash. The fork's waf final-link hook never
+  fires for `./waf plane`; run `cmake --build build/<b>/zephyr_build --target all`. Details:
+  `zephyr/ap-hal-zephyr-cm5/README.md`.

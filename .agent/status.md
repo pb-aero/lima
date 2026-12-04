@@ -18,8 +18,13 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
 - **VGSA** (`src/vgsa.c`): port of aeronode `vgsa_callouts.py` + `stall_recovery.py` @9cb11b7 — law, 20 ms smoother,
   voice arbiter, gates, stall-recovery hold, DSMA beep + ladder plumbing. 40/40 scenarios byte-identical, 10/10
   mutants caught (`tests/vgsa/README.md`). In the app build, not called (no attitude source, no audio on rpi_5).
-- **Next candidates (Peter's call):** DSMA margin maths — blocked, aerosim not readable to pb-aero (ask Chris);
-  ArduPilot EKF3 + AP_DAL as a library — first step a size-map build for rpi_5.
+- **EKF3 as a library** (`zephyr/ekf3-sizecheck/`): NavEKF3 + AP_DAL on HAL_BOARD_EMPTY, fed Replay's DAL frames.
+  rpi_5 image 408/512 KB; in QEMU it initialises and holds the fed tilt (±, negative control). 1 core = 7.8 KB heap,
+  2 KB stack. `RESULTS-2026-12-04.md`. Open: a constant −0.12° roll offset, cause untraced.
+- **AP_HAL_Zephyr fork** (marcoantonio-ferrera/ardupilot @8cd3488, full ArduPlane on Zephyr): LIMA's CM5 board files
+  in `zephyr/ap-hal-zephyr-cm5/`. **Builds and links** for rpi_5 (1.6 MB code, 2.3 MB static, RAM region widened to
+  64 MiB, unverified on hardware) with 5 fixes in `fork-fixes.patch`; never booted. Route comparison in that README.
+- **Next candidates (Peter's call):** DSMA margin maths — blocked, aerosim not readable to pb-aero (ask Chris).
 
 **Updated:** 2026-08-21
 

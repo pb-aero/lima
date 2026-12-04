@@ -1,0 +1,13 @@
+/* ArduPilot peripheral map for rpi_5/bcm2712/swd (CM5 / Pi 5). */
+/ {
+	aliases {
+		ardupilot-serial0 = &rp1_uart0;
+	};
+};
+
+/* Zephyr's rpi_5 maps 512 KiB at 0x200000. The board has GBs of DRAM there; give the
+ * image 64 MiB so the HAL's heap fits. Not yet tried on hardware — the firmware's
+ * reserved regions above the load address must be checked first. */
+&sram0 {
+	reg = <0x0 0x200000 0x4000000>;
+};

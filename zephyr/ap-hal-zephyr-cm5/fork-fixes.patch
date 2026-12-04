@@ -1,0 +1,124 @@
+diff --git a/libraries/AP_Filesystem/AP_Filesystem.cpp b/libraries/AP_Filesystem/AP_Filesystem.cpp
+index 65e3986ddf..36c72cb857 100644
+--- a/libraries/AP_Filesystem/AP_Filesystem.cpp
++++ b/libraries/AP_Filesystem/AP_Filesystem.cpp
+@@ -40,8 +40,10 @@ static AP_Filesystem_FlashMemory_LittleFS fs_local;
+ static AP_Filesystem_Posix fs_local;
+ #else
+ static AP_Filesystem_Backend fs_local;
++#if CONFIG_HAL_BOARD != HAL_BOARD_ZEPHYR  // Zephyr: picolibc defines a TLS errno
+ int errno;
+ #endif
++#endif
+ 
+ #if AP_FILESYSTEM_ROMFS_ENABLED
+ #include "AP_Filesystem_ROMFS.h"
+diff --git a/libraries/AP_Filesystem/AP_Filesystem_Mission.cpp b/libraries/AP_Filesystem/AP_Filesystem_Mission.cpp
+index 62c9df8127..cfcf0fc98c 100644
+--- a/libraries/AP_Filesystem/AP_Filesystem_Mission.cpp
++++ b/libraries/AP_Filesystem/AP_Filesystem_Mission.cpp
+@@ -32,7 +32,7 @@
+ extern const AP_HAL::HAL& hal;
+ 
+ // QURT HAL already has a declaration of errno in errno.h
+-#if CONFIG_HAL_BOARD != HAL_BOARD_QURT
++#if CONFIG_HAL_BOARD != HAL_BOARD_QURT && CONFIG_HAL_BOARD != HAL_BOARD_ZEPHYR  // Zephyr: picolibc declares a TLS errno
+ extern int errno;
+ #endif
+ 
+diff --git a/libraries/AP_Filesystem/AP_Filesystem_Param.cpp b/libraries/AP_Filesystem/AP_Filesystem_Param.cpp
+index e043cb2633..cc7d19ed8c 100644
+--- a/libraries/AP_Filesystem/AP_Filesystem_Param.cpp
++++ b/libraries/AP_Filesystem/AP_Filesystem_Param.cpp
+@@ -31,7 +31,7 @@
+ extern const AP_HAL::HAL& hal;
+ 
+ // QURT HAL already has a declaration of errno in errno.h
+-#if CONFIG_HAL_BOARD != HAL_BOARD_QURT
++#if CONFIG_HAL_BOARD != HAL_BOARD_QURT && CONFIG_HAL_BOARD != HAL_BOARD_ZEPHYR  // Zephyr: picolibc declares a TLS errno
+ extern int errno;
+ #endif
+ 
+diff --git a/libraries/AP_HAL_Zephyr/MockINS.cpp b/libraries/AP_HAL_Zephyr/MockINS.cpp
+index 386134ddd4..0fb172f361 100755
+--- a/libraries/AP_HAL_Zephyr/MockINS.cpp
++++ b/libraries/AP_HAL_Zephyr/MockINS.cpp
+@@ -5,10 +5,10 @@
+ #include <AP_HAL/AP_HAL.h>
+ 
+ // BUS_TYPE_UNKNOWN so the mock can't collide with any real sensor ID
+-static constexpr uint32_t MOCK_GYRO_ID  =
+-    AP_HAL::Device::make_bus_id(AP_HAL::Device::BUS_TYPE_UNKNOWN, 0, 0x01, DEVTYPE_GYR_MPU9250);
+-static constexpr uint32_t MOCK_ACCEL_ID =
+-    AP_HAL::Device::make_bus_id(AP_HAL::Device::BUS_TYPE_UNKNOWN, 0, 0x01, DEVTYPE_ACC_MPU9250);
++static const uint32_t MOCK_GYRO_ID  =
++    AP_HAL::Device::make_bus_id(AP_HAL::Device::BUS_TYPE_UNKNOWN, 0, 0x01, AP_InertialSensor_Backend::DEVTYPE_GYR_MPU9250);
++static const uint32_t MOCK_ACCEL_ID =
++    AP_HAL::Device::make_bus_id(AP_HAL::Device::BUS_TYPE_UNKNOWN, 0, 0x01, AP_InertialSensor_Backend::DEVTYPE_ACC_MPU9250);
+ 
+ AP_InertialSensor_Zephyr_Mock::AP_InertialSensor_Zephyr_Mock(AP_InertialSensor &ins)
+     : AP_InertialSensor_Backend(ins)
+diff --git a/libraries/AP_HAL_Zephyr/RCInput.cpp b/libraries/AP_HAL_Zephyr/RCInput.cpp
+index cbf40aee4a..918dabf38e 100755
+--- a/libraries/AP_HAL_Zephyr/RCInput.cpp
++++ b/libraries/AP_HAL_Zephyr/RCInput.cpp
+@@ -101,7 +101,8 @@ void RCInput::_uart_isr(const struct device *dev, void *user_data)
+ {
+     RCInput *self = static_cast<RCInput *>(user_data);
+     const uint32_t baud = self ? self->_current_baud : 115200u;
+-    while (uart_irq_update(dev) && uart_irq_rx_ready(dev)) {
++    uart_irq_update(dev);   /* returns void in Zephyr v4.5.0; call once per ISR */
++    while (uart_irq_rx_ready(dev)) {
+         uint8_t byte;
+         if (uart_fifo_read(dev, &byte, 1) == 1) {
+             AP::RC().process_byte(byte, baud);
+diff --git a/libraries/AP_HAL_Zephyr/Util.cpp b/libraries/AP_HAL_Zephyr/Util.cpp
+index baac288891..fa5ab7b4be 100755
+--- a/libraries/AP_HAL_Zephyr/Util.cpp
++++ b/libraries/AP_HAL_Zephyr/Util.cpp
+@@ -1,4 +1,8 @@
+ #include "Util.h"
++#if defined(CONFIG_COMMON_LIBC_MALLOC) && defined(CONFIG_SYS_HEAP_RUNTIME_STATS)
++#include <zephyr/sys/mem_stats.h>
++extern "C" int malloc_runtime_stats_get(struct sys_memory_stats *stats);
++#endif
+ 
+ #include <malloc.h>
+ 
+@@ -30,11 +34,20 @@ void Util::commandline_arguments(uint8_t &argc, char *const *&argv)
+ // give it a real free-heap figure so it proceeds to actually allocate.
+ uint32_t Util::available_memory()
+ {
++#if defined(CONFIG_COMMON_LIBC_MALLOC) && defined(CONFIG_SYS_HEAP_RUNTIME_STATS)
++    // Zephyr's common libc owns malloc here (picolibc's mallinfo() would drag in a second malloc)
++    struct sys_memory_stats st;
++    if (malloc_runtime_stats_get(&st) == 0) {
++        return (uint32_t)st.free_bytes;
++    }
++    return 0;
++#else
+     struct mallinfo mi = mallinfo();
+     if (mi.fordblks > 0) {
+         return (uint32_t)mi.fordblks;
+     }
+     return CONFIG_HEAP_MEM_POOL_SIZE;
++#endif
+ }
+ 
+ AP_HAL::Util::safety_state Util::safety_switch_state(void)
+diff --git a/libraries/AP_HAL_Zephyr/include/ap_hal_zephyr_compat.h b/libraries/AP_HAL_Zephyr/include/ap_hal_zephyr_compat.h
+index 4caa305b2a..3285dd3744 100755
+--- a/libraries/AP_HAL_Zephyr/include/ap_hal_zephyr_compat.h
++++ b/libraries/AP_HAL_Zephyr/include/ap_hal_zephyr_compat.h
+@@ -10,9 +10,9 @@
+ 
+ #include <strings.h>
+ 
+-// picolibc doesn't ship memmem()
+-#ifdef __PICOLIBC__
++// picolibc picolibc 1.8.10 (Zephyr SDK 1.0.1) declares memmem() under __GNU_VISIBLE; only shim it when absent
+ #include <string.h>
++#if defined(__PICOLIBC__) && !__GNU_VISIBLE
+ static inline void *memmem(const void *haystack, size_t hlen,
+                             const void *needle,   size_t nlen)
+ {
