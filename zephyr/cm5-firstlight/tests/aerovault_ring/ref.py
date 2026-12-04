@@ -269,6 +269,41 @@ if __name__ == "__main__":
         sys.exit(1 if check(sys.argv[2], sys.argv[3], sys.argv[4]) else 0)
     elif cmd == "dt":
         dt_rounding()
+    elif cmd == "dump":              # ref.py dump <vault2_dir> <dump> <outdir>: vault2.read_ring over a box's dump
+        V = load_v2(sys.argv[2])
+        import vault2_nand as N  # noqa: E402
+        import json
+        with open(sys.argv[3], "rb") as fh:          # vault2_decode.load_dump's reading of the format
+            head = json.loads(fh.readline())
+            pages = {}
+            while True:
+                h = fh.read(4)
+                if len(h) < 4:
+                    break
+                data = fh.read(head.get("page", N.PAGE))
+                if len(data) < N.PAGE:
+                    break
+                pages[struct.unpack("<I", h)[0]] = data
+        r = V.read_ring(N.DumpNand(pages, head["blocks"], head.get("bad", ())))
+        lines = rec_lines(r["records"])
+        open(f"{sys.argv[4]}/py_dump.txt", "w").write("\n".join(lines) + ("\n" if lines else ""))
+        print(f"  vault2.read_ring: {len(lines)} records; good sectors {r['good_sectors']}, bad {r['bad_sectors']}, "
+              f"dropped_partial {r['dropped_partial']}, seq {r['seq_first']}..{r['seq_last']}")
+    elif cmd == "mkdump":            # ref.py mkdump <chip image> <scenario> <out>: an image as vault2_service.py dump writes it
+        blocks, lo, hi, bad, _ = parse(sys.argv[3])
+        img = open(sys.argv[2], "rb").read()
+        import json
+        with open(sys.argv[4], "wb") as f:
+            f.write((json.dumps({"format": "vault2-dump-1", "host": "harness", "blocks": blocks, "bad": bad,
+                                 "region": [lo, hi], "page": 2048}) + "\n").encode())
+            for b in range(lo, hi):
+                if b in bad:
+                    continue
+                for p in range(b * 64, (b + 1) * 64):
+                    d = img[p * 2048:(p + 1) * 2048]
+                    if d == b"\xFF" * 2048:
+                        break
+                    f.write(struct.pack("<I", p) + d)
     elif cmd == "layout":            # ref.py layout <vault2_dir> <bytes the C string compiled to>
         V = load_v2(sys.argv[2])
         sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
