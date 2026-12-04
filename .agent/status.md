@@ -22,8 +22,9 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   rpi_5 image 408/512 KB; in QEMU it initialises and holds the fed tilt (±, negative control). 1 core = 7.8 KB heap,
   2 KB stack. `RESULTS-2026-12-04.md`. Open: a constant −0.12° roll offset, cause untraced.
 - **AP_HAL_Zephyr fork** (marcoantonio-ferrera/ardupilot @8cd3488, full ArduPlane on Zephyr): LIMA's CM5 board files
-  in `zephyr/ap-hal-zephyr-cm5/`. **Builds and links** for rpi_5 (1.6 MB code, 2.3 MB static, RAM region widened to
-  64 MiB, unverified on hardware) with 5 fixes in `fork-fixes.patch`; never booted. Route comparison in that README.
+  in `zephyr/ap-hal-zephyr-cm5/`. **Builds** for rpi_5 (1.6 MB code, 2.2 MB static; RAM region widened to 64 MiB, unverified
+  on hardware) and **runs in QEMU A53**: boots, MAVLink, EKF3 active with a MAVLink-fed GPS, 45 KB heap in use.
+  6 fixes in `fork-fixes.patch` (incl. mock IMU never fed raw samples, TLS off so errno faulted). Never on a CM5.
 - **Next candidates (Peter's call):** DSMA margin maths — blocked, aerosim not readable to pb-aero (ask Chris).
 
 **Updated:** 2026-08-21

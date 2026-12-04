@@ -2203,3 +2203,12 @@ value you changed** before believing a rebuild tested it. Same family as §3 "ow
   picolibc's errno is TLS on aarch64, so ArduPilot's own `int errno;` lines clash. The fork's waf final-link hook never
   fires for `./waf plane`; run `cmake --build build/<b>/zephyr_build --target all`. Details:
   `zephyr/ap-hal-zephyr-cm5/README.md`.
+- **AP_HAL_Zephyr runs on aarch64 in QEMU** (2026-12-04). Run-time traps found: the mock IMU never called
+  `_notify_new_*_raw_sample` (boot spins in gyro cal); picolibc errno is TLS but the `cross-compile` toolchain
+  variant leaves Zephyr TLS off → data abort at 0x10 on first errno (set
+  `CONFIG_TOOLCHAIN_CROSS_COMPILE_SUPPORTS_THREAD_LOCAL_STORAGE=y` + `CONFIG_THREAD_LOCAL_STORAGE=y`); a plane's EKF3
+  never starts without a 3D GPS fix (`assume_zero_sideslip`) — feed one via `GPS1_TYPE=14` + `GPS_INPUT`.
+- **hwdef.h defaults must precede its AP includes** (AP_Math/AP_Mission pull AP_HAL_Boards.h, which fixes them):
+  my GPS type and HAL_MOUNT_ENABLED below them were silently ignored — the build "succeeded" either way. Check
+  the effect in the binary (nm) or at run time (param read), not the define.
+- Whole ArduPlane on Zephyr uses ~45 KB heap with EKF3 running; the fork's "EKF3 needs 6–10 MB" is folklore.

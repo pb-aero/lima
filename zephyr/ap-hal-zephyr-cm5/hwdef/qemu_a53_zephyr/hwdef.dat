@@ -1,0 +1,3 @@
+# QEMU virt, Cortex-A53 — AP_HAL_Zephyr boot test for the aarch64 build (LIMA). Same hwdef.h as cm5_zephyr.
+define HAL_BOARD_NAME "QEMU-A53-Zephyr"
+define ZEPHYR_BOARD  qemu_cortex_a53

@@ -1,0 +1,6 @@
+/* QEMU virt has one PL011: console and SERIAL0 (MAVLink) share it, as on the BVF. RAM: the board's 128 MiB. */
+/ {
+	aliases {
+		ardupilot-serial0 = &uart0;
+	};
+};

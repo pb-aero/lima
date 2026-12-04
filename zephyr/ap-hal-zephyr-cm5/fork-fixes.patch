@@ -40,10 +40,10 @@ index e043cb2633..cc7d19ed8c 100644
  #endif
  
 diff --git a/libraries/AP_HAL_Zephyr/MockINS.cpp b/libraries/AP_HAL_Zephyr/MockINS.cpp
-index 386134ddd4..0fb172f361 100755
+index 386134ddd4..dc0765a7c9 100755
 --- a/libraries/AP_HAL_Zephyr/MockINS.cpp
 +++ b/libraries/AP_HAL_Zephyr/MockINS.cpp
-@@ -5,10 +5,10 @@
+@@ -5,15 +5,16 @@
  #include <AP_HAL/AP_HAL.h>
  
  // BUS_TYPE_UNKNOWN so the mock can't collide with any real sensor ID
@@ -58,6 +58,64 @@ index 386134ddd4..0fb172f361 100755
  
  AP_InertialSensor_Zephyr_Mock::AP_InertialSensor_Zephyr_Mock(AP_InertialSensor &ins)
      : AP_InertialSensor_Backend(ins)
+     , _accel_instance(0)
+     , _gyro_instance(0)
++    , _next_sample_us(0)
+ {
+ }
+ 
+@@ -35,10 +36,31 @@ AP_InertialSensor_Backend *AP_InertialSensor_Zephyr_Mock::probe(AP_InertialSenso
+     return backend;
+ }
+ 
++// AP_InertialSensor::wait_for_sample() only sees a backend that calls _notify_new_*_raw_sample() (that is what
++// sets _new_gyro_data / _new_accel_data); with update() publishing alone, startup spins in gyro calibration
++// forever. So emit raw samples at the registered 1 kHz, paced by the clock, with the same notify calls as AP_InertialSensor_NONE.
++void AP_InertialSensor_Zephyr_Mock::accumulate()
++{
++    const uint64_t now = AP_HAL::micros64();
++    if (_next_sample_us == 0 || now - _next_sample_us > 100000) {
++        _next_sample_us = now;   // first call, or a long stall: do not replay a burst
++    }
++    while (_next_sample_us <= now) {
++        Vector3f accel(0.0f, 0.0f, -GRAVITY_MSS);   // level and still
++        Vector3f gyro;
++        _rotate_and_correct_accel(_accel_instance, accel);
++        _notify_new_accel_raw_sample(_accel_instance, accel, _next_sample_us);
++        _rotate_and_correct_gyro(_gyro_instance, gyro);
++        _notify_new_gyro_raw_sample(_gyro_instance, gyro, _next_sample_us);
++        _next_sample_us += 1000;
++    }
++}
++
+ bool AP_InertialSensor_Zephyr_Mock::update()
+ {
+-    _publish_accel(_accel_instance, Vector3f(0.0f, 0.0f, -GRAVITY_MSS));
+-    _publish_gyro(_gyro_instance, Vector3f(0.0f, 0.0f, 0.0f));
++    accumulate();
++    update_accel(_accel_instance);
++    update_gyro(_gyro_instance);
+     return true;
+ }
+ 
+diff --git a/libraries/AP_HAL_Zephyr/MockINS.h b/libraries/AP_HAL_Zephyr/MockINS.h
+index 176cfe1408..e98ccf5935 100755
+--- a/libraries/AP_HAL_Zephyr/MockINS.h
++++ b/libraries/AP_HAL_Zephyr/MockINS.h
+@@ -15,11 +15,12 @@ public:
+     static AP_InertialSensor_Backend *probe(AP_InertialSensor &ins);
+ 
+     bool update() override;
+-    void accumulate() override {}
++    void accumulate() override;
+ 
+ private:
+     uint8_t _accel_instance;
+     uint8_t _gyro_instance;
++    uint64_t _next_sample_us;   // raw-sample clock: wait_for_sample() needs _notify_new_*_raw_sample()
+ };
+ 
+ #endif
 diff --git a/libraries/AP_HAL_Zephyr/RCInput.cpp b/libraries/AP_HAL_Zephyr/RCInput.cpp
 index cbf40aee4a..918dabf38e 100755
 --- a/libraries/AP_HAL_Zephyr/RCInput.cpp
