@@ -2267,8 +2267,8 @@ disk clone of BB1, so the host key ALONE does not tell them apart; check the MAC
 ## `[measured]` 2026-12-05 — CPU LOAD KILLS ~8 dB OF GPS SIGNAL on BB1 (Peter: "under cpu load the signals got significantly worse")
 A/B/A outdoors (`scripts/gnss_load_ab.sh` on BB1: idle scan, 4 × `sha256sum /dev/zero` for 20 s + scan, idle scan; load always
 killed by trap; 1500 MHz, never throttled, 47 → 54 °C). No Hailo on BB1's PCIe (lspci shows only RP1), so the Hailo/U3 load is NOT it.
-- **C/N0 top 34/35 idle → 25 under load → back to 35.** Same satellites, paired: L1 drops 7–11 dB (median ~8.5), **L5 drops
-  4.5–9 dB (median ~8)** — both bands alike. hAcc 8–12 m → 14 m. Fix held (3D, 14 SV).
+- **C/N0 top 34/35 idle → 25 under load → back to 35.** Same satellites, paired: L1 drops 7–9 dB (median 8.5; GPS24 only 2.5, weak at idle), **L5 drops
+  4.5–8.5 dB (median 7)** [corrected 2026-12-05: was "4.5–9, ~8"; load minus mean of the two idle scans] — both bands alike. hAcc 8–12 m → 14 m. Fix held (3D, 14 SV).
 - MON-RF under load: L1 noisePerMS 80–86 → **107–116**, L1 AGC 54.5 → 43.1 %, **L1 PGA 24 → 19 dB**, L5 PGA → 22, AGC 50 %;
   jamInd FELL (15–23 → 9–10): broadband, not CW. All back to idle values afterwards.
 - MON-SPAN with the PGA subtracted `[assumed comparable]`: **L1 in-band +6 dB, L1 out-of-band +4 dB, L5 in-band +3…6 dB** under
