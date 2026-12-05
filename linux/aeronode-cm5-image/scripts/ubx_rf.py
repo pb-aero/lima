@@ -44,8 +44,11 @@ def frame(cls, mid, payload=b""):
     return b"\xb5\x62" + body + bytes([a, b])
 
 
-POLLS = [frame(0x0A, 0x38), frame(0x0A, 0x31), frame(0x01, 0x35), frame(0x01, 0x07)]
+POLLS = [frame(0x0A, 0x38), frame(0x0A, 0x31), frame(0x01, 0x35), frame(0x01, 0x07), frame(0x01, 0x43)]
 rf_rows, span_rows, sat_last, pvt_last, seen = [], [], None, None, {}
+sig_last = None
+# UBX-NAV-SIG sigIds on the L5/E5a/B2a band (u-blox interface description); everything else tracked here is L1/E1/B1.
+L5_SIG = {0: {6, 7}, 2: {3, 4}, 3: {7, 8}, 5: {8, 9}, 7: {0}}
 
 
 def handle(cls, mid, p):
@@ -74,6 +77,17 @@ def handle(cls, mid, p):
             fl = struct.unpack_from("<I", p, o + 8)[0]
             per.setdefault(GNSS.get(p[o], p[o]), []).append((p[o + 2], bool(fl & 0x08)))
         sat_last = per
+    elif (cls, mid) == (0x01, 0x43) and len(p) >= 8:
+        global sig_last
+        sigs = []
+        for k in range(p[1]):
+            o = 8 + 16 * k
+            if o + 16 > len(p):
+                break
+            gid, sid, cno, q = p[o], p[o + 2], p[o + 6], p[o + 7]
+            band = "L5" if sid in L5_SIG.get(gid, set()) else "L1"
+            sigs.append((GNSS.get(gid, gid), p[o + 1], band, cno, q))
+        sig_last = sigs
     elif (cls, mid) == (0x01, 0x07) and len(p) >= 92:
         pvt_last = (p[20], p[23], struct.unpack_from("<I", p, 40)[0] / 1000)   # fixType, numSV, hAcc m
 
@@ -146,3 +160,16 @@ if sat_last:
     print(f"NAV-SAT  {len(allc)} tracked, {used} used; top C/N0 {allc[:8]}")
     for g, v in sorted(sat_last.items()):
         print(f"  {g:5s} {len(v):2d} sv  C/N0 {sorted((c for c, _ in v), reverse=True)}")
+if sig_last is not None:
+    print(f"NAV-SIG  {len(sig_last)} signals (C/N0 dB-Hz per signal; qualityInd >= 4 = code locked)")
+    for band in ("L1", "L5"):
+        rows = [s for s in sig_last if s[2] == band]
+        locked = sorted((s[3] for s in rows if s[4] >= 4), reverse=True)
+        print(f"  {band}: {len(rows)} signals, {len(locked)} locked; C/N0 locked {locked}")
+    both = {}
+    for g, sv, band, cno, q in sig_last:
+        if q >= 4:
+            both.setdefault((g, sv), {})[band] = cno
+    pairs = [(k, v["L1"], v["L5"]) for k, v in sorted(both.items()) if "L1" in v and "L5" in v]
+    for (g, sv), c1, c5 in pairs:
+        print(f"    {g:4s} {sv:3d}  L1 {c1:2d}  L5 {c5:2d}  (L5 - L1 {c5 - c1:+d} dB)")

@@ -2249,3 +2249,17 @@ disk clone of BB1, so the host key ALONE does not tell them apart; check the MAC
   offset `[assumed]`, which fits two clock families: **25 MHz × 47/48/62/64 = 1175/1200/1550/1600** (Ethernet PHY clock?
   the cable was in) and **54 MHz × 22/29 = 1188/1566** (CM5 crystal?) — both `[assumed]`, 1216 unexplained.
   Test it by A/B, not by arithmetic: Ethernet unplugged, PCIe/Hailo off, outdoors with satellites.
+
+## `[measured]` 2026-12-05 — BB1 GPS OUTDOORS (Peter outside, BB1 still on the Mac's Ethernet cable; sky view not described)
+- Receiver again at **38400** after boot (230400 silent; the wrapper now retries 38400 automatically when 230400 is empty).
+- Fix: 3D, 9 then 16 SV, hAcc 12.9 then 10.3 m. **Strongest C/N0 33–34 dB-Hz** on every constellation (GPS 33, GAL 33,
+  BDS 33) — open sky usually puts the best satellites in the mid-40s `[assumed]`, so still ~10–15 dB low, as on 27 Nov.
+- **NAV-SIG (added to ubx_rf.py today): L1 and L5 are EQUALLY weak.** Locked: L1 17 signals top 33, L5 13 signals top 32;
+  13 satellites with both: L5 − L1 median −1 dB (range −13…+4). The only in-band spur is in L5 (1174.75 MHz), none in L1,
+  yet L1 is just as low → **the narrow spurs are probably NOT the cause of the weak signal** `[inferred]`; suspects shift to
+  what hits both bands alike: the on-board antenna's gain/placement/ground, or broadband noise.
+- Spectrum outdoors: the same spurs at the same frequencies (1187.75 +18.5, 1199.75 +14.1, 1174.75 +11.5, 1215.75 +7.1;
+  L1 1565.75 +12.8 at the SAME absolute level 34.4 as indoors) → board-made, confirmed. 1599.75 weaker (+4.9 vs +10.5).
+  L5 PGA went 24 → 27 dB outdoors and L5 AGC 4464 → 5022, so **the AGC field does move** (L1 stayed 4464 both days);
+  spectrum values are after the PGA, so subtract it before comparing levels across scans.
+- Data: `rf/bb1_gps_spectrum_2026-12-05_outdoor.csv`. jamInd 18–19, jammingState still "unknown" (monitor off).
