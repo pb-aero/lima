@@ -2321,3 +2321,10 @@ reports it isn't USB-communications-capable (or the PD flow resets), so macOS de
 BB1/CM5 is the "SouthChip" PD sink isn't established. Workaround to test: connect through a path with no PD (USB-A
 port + A-to-C cable, e.g. on the hub). `ioreg -r -c AppleHPMInterfaceType10` is the instrument for "why does the
 Mac drop a USB-C device"; the macOS unified log isn't readable from this shell (`log show` returns nothing).
+**`[measured]` CONFIRMED, same day: over USB-A (Peter's hub, A-to-C cable, so no PD) BB1 enumerates and stays.**
+"BB1 ECM@02140000" stays listed, the Mac gets `en9` 10.12.194.5 by DHCP from BB1, ping 10.12.194.1 is about 1.1 ms,
+and SSH works. **10.12.194.1 is rpi-usb-gadget's fixed address, shared by every Pi gadget**, so known_hosts may hold
+another Pi's key ("Host key verification failed"). The key there was BB1's (SHA256:B60POIg6…+Lms); connect with
+`ssh -o HostKeyAlias=bb1.local node@10.12.194.1`, and don't `ssh-keygen -R`. Direct USB-C to the Mac still fails
+(the PD de-provisioning above). The ECM-only gadget is runtime only; after a reboot g_ether (RNDIS+ECM) returns,
+untested over USB-A.
