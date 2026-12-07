@@ -2388,3 +2388,7 @@ bb_check (in /home/node/aeronode/scripts/bb): 12 pass, 2 warn, 4 fail. Baro FAIL
 **AeroIMU (SPI0 WHO_AM_I 0x00 ×5) and AeroVault (SPI3 JEDEC 00 00 00) don't answer.** A raw spidev read gave the same.
 Most likely the two flexes (J11, J12) aren't moved to BB3 yet [assumed]. Ethernet J7: a Pixhawk 6X is sending to
 192.168.144.1:14550.
+**Update (13:18, flexes fitted):** Peter plugged AeroIMU (J11) and AeroVault (J12) into BB3. AeroIMU WHO_AM_I 0xE9 ×3,
+|a| 1.009 g (z −1.008), gyro ≤0.2 dps, 29.9 °C, PASS. AeroVault JEDEC EF AA 21 ×3, PASS, read only. I2C unchanged
+(2d 34 46 48 6b 77). bb_check 14 pass / 2 warn / 2 fail. The fails are baro (script expects a BMP390 at 0x76; the real part is
+the BMP581 at 0x46) and the MMC5983MA at 0x30 (silent on both boards).
