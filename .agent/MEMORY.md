@@ -2328,3 +2328,11 @@ another Pi's key ("Host key verification failed"). The key there was BB1's (SHA2
 `ssh -o HostKeyAlias=bb1.local node@10.12.194.1`, and don't `ssh-keygen -R`. Direct USB-C to the Mac still fails
 (the PD de-provisioning above). The ECM-only gadget is runtime only; after a reboot g_ether (RNDIS+ECM) returns,
 untested over USB-A.
+**`[measured]` Stock setup verified after a reboot, same day.** After a reboot, rpi-usb-gadget's g_ether (2 configs)
+enumerates over USB-A and **stays**; macOS picks the ECM config (`AppleUserECM` DriverKit), so RNDIS was never the
+problem. **Boot race:** with BB1 booting while plugged in, the Mac's DHCP fires (~11:27:47) before BB1's
+NetworkManager has switched usb0 to shared mode and started dnsmasq (~11:27:54), so the Mac sits on 169.254.x
+and doesn't retry for minutes. A replug fixes it, or from BB1:
+`echo disconnect > /sys/class/udc/*/soft_connect; sleep 2; echo connect > …` → en10 10.12.194.11, ping ~0.9 ms, SSH OK.
+Plugging in after BB1 has booted has no race. g_ether's MACs are random on each boot (the modprobe conf sets no
+host_addr), so the Mac's interface name may change (en9 → en10).
