@@ -2350,3 +2350,12 @@ FAT 537 MB + Linux 30.7 GB**. Confirmed as BB1 from bootfs (`root=PARTUUID=53a71
 `dwc2,dr_mode=peripheral` lines). Read only, then `diskutil eject disk4`. macOS auto-mounts bootfs read-write, so
 never let Finder "Initialize" the ext4 partition. Gotcha: an `ssh … poweroff` to a box already in rpiboot hangs
 for 2 min (no network); check the USB tree first.
+
+**`[measured]` 2026-12-07 — AeroIMU + AeroVault reconnected (Peter), bb_check 14 pass / 2 warn / 2 fail.**
+AeroIMU ICM-45686 on SPI0 PASS: |a| 0.993 g, z −0.992 (upside down vs 11-17's +1.001), gyro ≤0.5 dps, 27.4 °C.
+AeroVault on SPI3 PASS: JEDEC EF AA 21 (W25N01GV), read only. **Neither is on I2C**, so an I2C scan can't find them.
+I2C-1, 3 scans identical: **2d 34 48 6b 77**. **REGRESSION: the BMP581 at 0x46 (CHIP_ID 0x50 on 11-17) no longer
+answers** (0x46/0x47/0x76 reads fail), and the MMC5983MA at 0x30 is still silent (known since 11-17). bb_check's
+baro FAIL is partly its own 0x76 assumption, but 0x46 is genuinely gone. Cause unknown; a desk can't measure it.
+ArduPlane was active but held no spidev/i2c fds, so bb_check's IMU power toggle didn't disturb it. Clock: system
+time 2026-08-26 at that boot (no NTP yet, RTC also wrong). Charger: VBUS absent, on battery.
