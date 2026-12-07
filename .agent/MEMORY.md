@@ -2336,3 +2336,8 @@ and doesn't retry for minutes. A replug fixes it, or from BB1:
 `echo disconnect > /sys/class/udc/*/soft_connect; sleep 2; echo connect > …` → en10 10.12.194.11, ping ~0.9 ms, SSH OK.
 Plugging in after BB1 has booted has no race. g_ether's MACs are random on each boot (the modprobe conf sets no
 host_addr), so the Mac's interface name may change (en9 → en10).
+
+**`[measured]` 2026-12-07 — BB1's BLUE LED WORKS NOW (Peter: "Saw blue").** Blue-only via LP5815 0x2D, 5 s at
+DC 50h (~8 mA) then 5 s at C8h (~20 mA), FLAG 40h = 01h (POR only). This supersedes the 2026-11-17 "BLUE DOES NOT".
+What changed in between isn't recorded (rework, reseat, or the LED edge damage the schematic warns about); ask Peter
+if it matters. Test procedure: stop `led-gps-status` (system unit) first, because it owns the LED, then restart it.
