@@ -2310,3 +2310,14 @@ Peter's explicit OK.** Fallback suspect: g_ether's RNDIS-first config on macOS (
 (AUTO_INDET_EN off), replug: the Mac still listed "Raspberry Pi USB Gadget" at 11:18:04 and dropped it by 11:18:05,
 the same as with detection on. Restored REG11=0x50 and the logger is active again. Next suspect: macOS + g_ether's
 RNDIS-first composite → try a configfs ECM-only (or NCM) gadget.
+**`[measured]` RNDIS ruled out too, and the real cause found on the Mac side (same day).** A runtime ECM-only
+configfs gadget (`/sys/kernel/config/usb_gadget/bb1ecm`, 1d6b:0104, "BB1 ECM"; g_ether unloaded; a reboot brings
+g_ether back) dropped the same way: listed 11:24:40, gone 11:24:41. Then **macOS's port controller state**
+(`ioreg -r -c AppleHPMInterfaceType10 -l`): BB1's port `Port-USB-C@3` is ConnectionActive=Yes, but
+**TransportsProvisioned/Active = ("CC") only, with no USB2**, while the hub on Port@2 has ("CC","USB2"). The partner
+answers USB PD as **SOPMfgString "SouthChip"** (SOP PID 0x1076), ConnectionCount 50. So the Mac drops the data
+transport after the PD exchange, not because of the gadget or the charger. `[assumed]` mechanism: the PD sink
+reports it isn't USB-communications-capable (or the PD flow resets), so macOS de-provisions USB2. Which part on
+BB1/CM5 is the "SouthChip" PD sink isn't established. Workaround to test: connect through a path with no PD (USB-A
+port + A-to-C cable, e.g. on the hub). `ioreg -r -c AppleHPMInterfaceType10` is the instrument for "why does the
+Mac drop a USB-C device"; the macOS unified log isn't readable from this shell (`log show` returns nothing).
