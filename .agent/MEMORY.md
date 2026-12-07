@@ -2287,3 +2287,12 @@ USB3_0 unconnected. On the box (`[measured]` same day): `config.txt [cm5] dtover
 gadget; `rpi-usb-gadget` 1.0.6 installed, service disabled. So a Mac on J1 sees nothing because both ends are hosts.
 Gadget mode = dr_mode=peripheral (or otg) + rpi-usb-gadget + reboot. `[assumed]` the charger's BC1.2 detection on the
 shared D± at plug-in doesn't upset enumeration — untested; if it does, R4/R6 are the place to cut it.
+
+**`[measured]` 2026-12-07 — BB1 switched to USB gadget mode (Peter: "Yes, switch it").** Backup
+`/boot/firmware/config.txt.bak-usbhost-20261207`; the `[cm5] dtoverlay=dwc2,dr_mode=host` line is commented out and
+`sudo rpi-usb-gadget on` appended `dtoverlay=dwc2,dr_mode=peripheral` under the last `[all]` + `g_ether` in
+modules-load; `rpi-usb-gadget-ics` enabled (usb0 shared 10.12.194.1/28). After reboot: UDC `1000480000.usb` present,
+g_ether bound — but state **`not attached`** with BB1's J1 "direct to the Mac". Charger at the same moment:
+VBUS_PRESENT=1, PG=1, VBUS ≈5.16 V, **BC1.2 result "unknown adapter"** (0x1C=0xEA), not SDP. A real host port on
+D+/D− should classify SDP/CDP, so the D± pair isn't reaching the Mac — first suspect a charge-only cable. Revert:
+copy the backup over config.txt, `sudo rpi-usb-gadget off`, reboot. LAN SSH unaffected throughout.
