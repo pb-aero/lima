@@ -30,8 +30,10 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   GPS_INPUT through a new HAL loopback SERIAL2 (`src/gps_input.c`, `src/gps_feed.c`), f10 lines as STATUSTEXT, fork
   UART polled mode (RP1 UARTs get Zephyr's no-IRQ API: the fork's SERIAL0 was dead on a CM5). Builds for rpi_5
   (1.64 MB code). QEMU: polled SERIAL0 serves MAVLink; f10.c on a generated F10 = ArduPlane GPS1 + EKF3 position,
-  nothing fed from outside. Encoder vs pymavlink 2000/2000 + 12/12 mutants. Patch now 15 files. Not on a CM5; NAND
-  (AeroVault) deferred: needs a decision on what it records and how it's reached without the shell.
+  nothing fed from outside. Encoder vs pymavlink 2000/2000 + 12/12 mutants. Patch now 15 files. Not on a CM5.
+  **Peter ruled 2026-12-07: the CM5's ArduPlane REPLACES the Pixhawk 6X.** So AeroVault in that image records the CM5's
+  own ArduPlane (its MAVLink via the loopback TX -> vault rows), the IMU via a raw-sample hook, CLOCK from the F10, the
+  landing lock ported; audio impossible until an RP1 I2S driver exists; offload no longer over Wi-Fi (flex to Linux).
 - **Own GPS** (`src/f10.c` + `src/gps.c`): port of aeronode `scripts/sensors/f10_reader.py` @450cc88 (BB2's
   DAN-F10N, UBX 230400) — framer, PVT+DOP join, MON-RF/NAV-SAT, stuck cold restart, MGA warm start + DBD dumps, every
   print. Parity runs the Python's own main() under a fake F10: 80/80 host scenarios byte-identical, 19/19 mutants,
