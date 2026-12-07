@@ -10,7 +10,7 @@ verified on the real button), `led-gps-status` (red blip = no fix, green blip = 
 Mic recording disabled. Open: Wi-Fi to BB1 drops packets at times (cause not found); built-in browser pane can't
 open ws://:9001 so Live tiles can't be checked from here; ~1.38 A charge ceiling left as is (Peter).
 
-## Zephyr on the CM5 (`zephyr/cm5-firstlight/`) — 2026-12-04
+## Zephyr on the CM5 (`zephyr/cm5-firstlight/`) — 2026-12-04, fork drivers 2026-12-07
 
 Everything here is **built and host-tested on the Mac, never run on a CM5** (Peter declined the spare-CM5 run 2026-12-04).
 - AeroVault v2: sector parse, ring writer/reader = vault2.py byte for byte (`tests/aerovault_ring`); both F06 f02 dumps
@@ -25,6 +25,13 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   in `zephyr/ap-hal-zephyr-cm5/`. **Builds** for rpi_5 (1.6 MB code, 2.2 MB static; RAM region widened to 64 MiB, unverified
   on hardware) and **runs in QEMU A53**: boots, MAVLink, EKF3 active with a MAVLink-fed GPS, 45 KB heap in use.
   6 fixes in `fork-fixes.patch` (incl. mock IMU never fed raw samples, TLS off so errno faulted). Never on a CM5.
+  **2026-12-07 ("lets go with 2"; GPS route: f10.c feeding ArduPlane): our drivers under it.** CM5 image: ArduPilot's
+  Invensensev3 on our polled RP1 SPI driver (CS fallback added), f10.c owning UART4 and handing each fix in as
+  GPS_INPUT through a new HAL loopback SERIAL2 (`src/gps_input.c`, `src/gps_feed.c`), f10 lines as STATUSTEXT, fork
+  UART polled mode (RP1 UARTs get Zephyr's no-IRQ API: the fork's SERIAL0 was dead on a CM5). Builds for rpi_5
+  (1.64 MB code). QEMU: polled SERIAL0 serves MAVLink; f10.c on a generated F10 = ArduPlane GPS1 + EKF3 position,
+  nothing fed from outside. Encoder vs pymavlink 2000/2000 + 12/12 mutants. Patch now 15 files. Not on a CM5; NAND
+  (AeroVault) deferred: needs a decision on what it records and how it's reached without the shell.
 - **Own GPS** (`src/f10.c` + `src/gps.c`): port of aeronode `scripts/sensors/f10_reader.py` @450cc88 (BB2's
   DAN-F10N, UBX 230400) — framer, PVT+DOP join, MON-RF/NAV-SAT, stuck cold restart, MGA warm start + DBD dumps, every
   print. Parity runs the Python's own main() under a fake F10: 80/80 host scenarios byte-identical, 19/19 mutants,
@@ -32,7 +39,9 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   (uart10 image, as the carrier). Runs as `--db ''` (no DBD store on Zephyr yet). No real F10 bytes tested (no capture
   in aeronode); never on a CM5. Finding for aeronode: a leap-second NAV-PVT (sec 60) kills f10_reader (datetime raises).
 - **Next candidates (Peter's call):** DSMA margin maths — blocked, aerosim not readable to pb-aero (ask Chris). GPS:
-  a raw UBX capture from BB2's ttyAMA0 to test against; a DBD store (NAND); feeding own_gps to EKF3.
+  a raw UBX capture from BB2's ttyAMA0 to test against; a DBD store (NAND). Fork image: AeroVault in it; baro (BMP581);
+  a CM5 bench boot (memory map, FIFO depth, SPI rate, IMU rotation). The fork checkout lives only in an old
+  /private/tmp scratchpad: rebuild from 8cd34889 + fork-fixes.patch + boards/hwdef if it is gone.
 
 **Updated:** 2026-08-21
 

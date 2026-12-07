@@ -2392,3 +2392,21 @@ Most likely the two flexes (J11, J12) aren't moved to BB3 yet [assumed]. Etherne
 |a| 1.009 g (z −1.008), gyro ≤0.2 dps, 29.9 °C, PASS. AeroVault JEDEC EF AA 21 ×3, PASS, read only. I2C unchanged
 (2d 34 46 48 6b 77). bb_check 14 pass / 2 warn / 2 fail. The fails are baro (script expects a BMP390 at 0x76; the real part is
 the BMP581 at 0x46) and the MMC5983MA at 0x30 (silent on both boards).
+
+### 2026-12-07 — Our drivers under the AP_HAL_Zephyr ArduPlane (`zephyr/ap-hal-zephyr-cm5/`) [measured]
+Peter: "lets go with 2", GPS route "f10.c, feeding ArduPlane". CM5 image builds with ArduPilot's Invensensev3 on our
+polled RP1 SPI driver and f10.c → GPS_INPUT → HAL loopback SERIAL2. QEMU runs the GPS chain on a generated F10. Scars:
+- **A PL011 without `interrupts` in DT gets Zephyr's no-IRQ API** (`pl011_driver_api_noirq`), so every `uart_irq_*`
+  call is a silent no-op. The fork's interrupt-only UART driver therefore could neither send nor receive on the CM5's
+  RP1 UARTs. It "worked" only because QEMU's PL011 has an IRQ. Check the driver API a node actually gets, not the
+  Kconfig (`UART_INTERRUPT_DRIVEN=y` was on the whole time).
+- **CMake source properties set in a subdirectory don't reach a target defined in the parent.** Needs
+  `set_source_files_properties(... TARGET_DIRECTORY app ...)`. Found only because a missing `-DGPS_SYNTH` broke the
+  link; the lost `-ffp-contract=off` beside it would have stayed silent.
+- **A mutant whose sed pattern no longer matches is the original code, and reports "MISSED".** After a refactor two
+  mutants went stale. `run.sh` now fails loudly when a mutant leaves the source unchanged. Also: mutants scored
+  against a failing base all look "caught". Fix the base first, then read the mutant table.
+- pymavlink decodes an untrimmed MAVLink 2 payload happily. To check framing, compare bytes with pymavlink's own
+  `pack()`, not just a decode.
+- ArduPilot drops a MAVLink message whose (sysid, compid) equals its own as an echo; inject as compid 220 (GPS).
+  It forwards that component's broadcasts to SERIAL0, so the GCS sees our GPS_INPUT and STATUSTEXT.

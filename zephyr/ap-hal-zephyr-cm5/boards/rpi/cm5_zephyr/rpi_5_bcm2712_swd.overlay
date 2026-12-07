@@ -1,8 +1,77 @@
-/* ArduPilot peripheral map for rpi_5/bcm2712/swd (CM5 / Pi 5). */
+/* ArduPilot peripheral map for rpi_5/bcm2712/swd (CM5 / Pi 5).
+ *
+ *   SERIAL0  RP1 UART0, GPIO14/15 (the debug header): MAVLink, shared with the Zephyr console. No IRQ: polled.
+ *   SPI0     RP1 SPI0, GPIO8 CS / 9 MISO / 10 MOSI / 11 SCLK: the ICM-45686 (ArduPilot's Invensensev3 driver,
+ *            hwdef.h "icm45686" = bus 0, CS 0 = cs-gpios[0]). LIMA's polled driver (cm5-firstlight/drivers).
+ *   own GPS  RP1 UART4, GPIO12 TX / 13 RX at 230400: f10.c (cm5-firstlight/src/gps.c), not an ArduPilot serial.
+ *
+ * Pins, functions and addresses as cm5-firstlight/app.overlay, where they are explained. */
+
+#include <zephyr/dt-bindings/pinctrl/rp1-pinctrl.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
 / {
 	aliases {
 		ardupilot-serial0 = &rp1_uart0;
+		ardupilot-spi0 = &rp1_spi0;
 	};
+
+	chosen {
+		aerosense,gps-uart = &rp1_uart4;
+	};
+};
+
+&rp1_pinctrl {
+	rp1_spi0_default: rp1_spi0_default {
+		group1 {
+			pinmux = <RP1_SPI0_SIO0_P10>, <RP1_SPI0_SCLK_P11>;
+		};
+
+		group2 {
+			pinmux = <RP1_SPI0_SIO1_P9>;
+			input-enable;
+			input-schmitt-enable;
+			bias-pull-up;
+		};
+	};
+
+	rp1_uart4_gps: rp1_uart4_gps {
+		group1 {
+			pinmux = <RP1_UART4_TX_P12>;
+		};
+
+		group2 {
+			pinmux = <RP1_UART4_RX_P13>;
+			input-enable;
+			input-schmitt-enable;
+			bias-pull-up;
+		};
+	};
+};
+
+&gpio0_0 {
+	status = "okay";
+};
+
+&{/axi/pcie@1000120000/rp1} {
+	rp1_spi0: spi@1f00050000 {
+		compatible = "aerosense,rp1-spi-poll";
+		reg = <0x1f 0x50000 0x130>;
+		clock-frequency = <200000000>;
+		pinctrl-0 = <&rp1_spi0_default>;
+		pinctrl-names = "default";
+		cs-gpios = <&gpio0_0 8 GPIO_ACTIVE_LOW>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+	};
+};
+
+&rp1_uart4 {
+	status = "okay";
+	current-speed = <230400>;
+	pinctrl-0 = <&rp1_uart4_gps>;
+	pinctrl-names = "default";
 };
 
 /* Zephyr's rpi_5 maps 512 KiB at 0x200000. The board has GBs of DRAM there; give the

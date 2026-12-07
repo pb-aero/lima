@@ -1,12 +1,14 @@
-// QEMU virt Cortex-A53 boot test for AP_HAL_Zephyr (LIMA): same as cm5_zephyr + a MAVLink GPS.
-// Mock IMU + dummy baro, MAVLink on SERIAL0, no logging and no filesystem.
+// QEMU virt Cortex-A53 test bench for AP_HAL_Zephyr (LIMA): as cm5_zephyr, with the mock IMU for the ICM-45686
+// and a generated F10 (gps_synth.c) under BB2's own-GPS code. MAVLink on SERIAL0, no logging, no filesystem.
 #pragma once
 
 // ── feature defaults. ALL of these must come before the includes further down: AP_Math / AP_Mission pull in
 //    AP_HAL_Boards.h and the *_config.h headers, which fix any default not already defined (measured: a GPS type
 //    and HAL_MOUNT_ENABLED placed after them were silently ignored).
-// QEMU test only: GPS1 fed over MAVLink (GPS_INPUT) by the test script, so Plane's EKF3 gets its 3D fix
+// GPS1 is GPS_INPUT: from f10.c via the loopback SERIAL2 (as the CM5), or from a script on SERIAL0 (qemu/mavgps.py)
 #define HAL_GPS1_TYPE_DEFAULT 14      // AP_GPS::GPS_TYPE_MAV
+#define HAL_ZEPHYR_LOOPBACK_SERIAL 2
+#define DEFAULT_SERIAL2_PROTOCOL SerialProtocol_MAVLink2
 #define HAL_GCS_ENABLED 1
 #define HAL_GYROFFT_ENABLED 0
 #define AP_MATH_ALLOW_DOUBLE_FUNCTIONS 1

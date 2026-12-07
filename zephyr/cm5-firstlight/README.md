@@ -165,6 +165,11 @@ round trip, so the transfer loop keeps up to FIFO-depth bytes in flight and does
 read per byte, plus one FIFO-level read per batch. Throughput hasn't been measured. AeroNode runs the
 IMU at 4/10 MHz under Linux.
 
+Chip select (2026-12-07): when the caller passes no CS GPIO in its `spi_config`, the driver uses its own
+`cs-gpios[cfg->peripheral]`. ArduPilot's AP_HAL_Zephyr builds its `spi_config` that way (zeroed `cs`, the index
+in `.slave`), so the ArduPlane image (`../ap-hal-zephyr-cm5/`) runs its ICM-45686 through this driver unchanged.
+Callers that pass a CS (`spi_dt_spec`, as `imu.c` and the NAND do) behave as before.
+
 ## W25N01GV AeroVault on RP1 SPI3
 
 **There's no new NAND driver here.** Zephyr v4.5 ships one: `drivers/flash/spi_nand.c`, compatible
@@ -463,12 +468,21 @@ on BB2.
 
 Shell: `gps start` (the reader with `--db ''`), `gps stop` (as SIGTERM), `gps stat`, `gps last`, `gps watch on|off`.
 
+**Other images (2026-12-07).** [src/gps.h](src/gps.h) gives `gps_start()` and two hooks with weak defaults:
+`gps_on_fix_hook()` (each fix) and `gps_print_hook()` (each of f10.c's lines; the default prints it). The shell is
+built only with `CONFIG_SHELL`. The ArduPlane image (`../ap-hal-zephyr-cm5/`) builds these files without the shell
+and turns the hooks into MAVLink `GPS_INPUT` and `STATUSTEXT`. Built with `GPS_SYNTH`, gps.c has no UART and reads
+[src/gps_synth.c](src/gps_synth.c), a generated F10 (NAV-PVT at 5 Hz, NAV-SAT at 1 Hz, a fixed 3D fix at 12.3 N
+45.6 E): that is how QEMU runs the chain past the UART. This app's own images are unchanged in behaviour (rebuilt:
+same 3 upstream warnings).
+
 Not here yet:
 - The warm-start database. There's no store for it on Zephyr, so this runs as `f10_reader.py --db ''` does: no
   restore and no dumps.
 - A time source. Until the first fix with a fully resolved UTC, wall time is uptime. After it, wall time is uptime
   plus that fix's UTC minus its arrival time [assumed: good to the PVT's output latency; not measured].
-- Anything that reads the rows. They only print (`gps watch`) and stay in `gps last`.
+- Anything in this app that reads the rows. They only print (`gps watch`) and stay in `gps last`. (The ArduPlane
+  image reads the fixes through the hook.)
 
 All of the following is unverified on hardware:
 - the PL011 FIFO depth (16 bytes [assumed]);

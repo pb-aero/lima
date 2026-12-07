@@ -219,6 +219,26 @@ static void cs_gap_wait(const struct device *dev)
 	}
 }
 
+/*
+ * The chip select to drive: the caller's cs-gpio when it passes one (spi_dt_spec users such as
+ * src/imu.c), else this controller's own cs-gpios entry number cfg->peripheral. ArduPilot's
+ * AP_HAL_Zephyr builds its spi_config by hand with a zeroed cs and the CS index in .slave (a union
+ * with .peripheral; SPIDevice.cpp build_spi_config), so without the fallback its first transfer
+ * would hand gpio_pin_set_dt() a NULL port.
+ */
+static const struct gpio_dt_spec *cs_for(const struct device *dev, const struct spi_config *cfg)
+{
+	const struct rp1_spi_config *dcfg = dev->config;
+
+	if (cfg->cs.gpio.port != NULL) {
+		return &cfg->cs.gpio;
+	}
+	if (cfg->peripheral < dcfg->num_cs) {
+		return &dcfg->cs[cfg->peripheral];
+	}
+	return NULL;
+}
+
 static int rp1_spi_transceive(const struct device *dev, const struct spi_config *cfg,
 			      const struct spi_buf_set *tx_bufs, const struct spi_buf_set *rx_bufs)
 {
@@ -228,6 +248,13 @@ static int rp1_spi_transceive(const struct device *dev, const struct spi_config 
 
 	k_mutex_lock(&data->lock, K_FOREVER);
 	rp1_spi_hw_probe(dev);
+
+	const struct gpio_dt_spec *cs = cs_for(dev, cfg);
+
+	if (cs == NULL) {
+		err = -EINVAL;
+		goto out;
+	}
 
 	err = configure(dev, cfg);
 	if (err) {
@@ -252,7 +279,7 @@ static int rp1_spi_transceive(const struct device *dev, const struct spi_config 
 	cursor_init(&rx, rx_bufs);
 
 	cs_gap_wait(dev);
-	gpio_pin_set_dt(&cfg->cs.gpio, 1);
+	gpio_pin_set_dt(cs, 1);
 	if (cfg->cs.delay) {
 		k_busy_wait(cfg->cs.delay);
 	}
@@ -296,7 +323,7 @@ static int rp1_spi_transceive(const struct device *dev, const struct spi_config 
 		k_busy_wait(cfg->cs.delay);
 	}
 	if (!(cfg->operation & SPI_HOLD_ON_CS) || err) {
-		gpio_pin_set_dt(&cfg->cs.gpio, 0);
+		gpio_pin_set_dt(cs, 0);
 		data->cs_released_cyc = k_cycle_get_32();
 		data->cs_released_valid = true;
 	}
@@ -314,8 +341,10 @@ out:
 
 static int rp1_spi_release(const struct device *dev, const struct spi_config *cfg)
 {
-	if (spi_cs_is_gpio(cfg)) {
-		gpio_pin_set_dt(&cfg->cs.gpio, 0);
+	const struct gpio_dt_spec *cs = cs_for(dev, cfg);
+
+	if (cs != NULL) {
+		gpio_pin_set_dt(cs, 0);
 	}
 	return 0;
 }

@@ -39,6 +39,239 @@ index e043cb2633..cc7d19ed8c 100644
  extern int errno;
  #endif
  
+diff --git a/libraries/AP_HAL_Zephyr/HAL_Zephyr_Class.cpp b/libraries/AP_HAL_Zephyr/HAL_Zephyr_Class.cpp
+index 300100d05f..b44cc41694 100755
+--- a/libraries/AP_HAL_Zephyr/HAL_Zephyr_Class.cpp
++++ b/libraries/AP_HAL_Zephyr/HAL_Zephyr_Class.cpp
+@@ -12,6 +12,7 @@
+ 
+ #include "HAL_Zephyr_Class.h"
+ #include "AP_HAL_Zephyr_Private.h"
++#include "LoopbackUART.h"
+ 
+ using namespace Zephyr;
+ 
+@@ -53,6 +54,16 @@ static UARTDriver serial9Driver(9);
+ static Empty::UARTDriver serial9Driver;
+ #endif
+ 
++// SERIAL<HAL_ZEPHYR_LOOPBACK_SERIAL> becomes an in-memory port fed by board code (LoopbackUART.h)
++#ifdef HAL_ZEPHYR_LOOPBACK_SERIAL
++static_assert(HAL_ZEPHYR_LOOPBACK_SERIAL >= 0 && HAL_ZEPHYR_LOOPBACK_SERIAL <= 9, "SERIAL0..9");
++LoopbackUART zephyr_loopback_uart;
++#define _SER(n, drv) ((HAL_ZEPHYR_LOOPBACK_SERIAL == (n)) ? static_cast<AP_HAL::UARTDriver *>(&zephyr_loopback_uart) \
++                                                          : static_cast<AP_HAL::UARTDriver *>(&(drv)))
++#else
++#define _SER(n, drv) (&(drv))
++#endif
++
+ static I2CDeviceManager i2cDeviceManager;
+ static SPIDeviceManager spiDeviceManager;
+ static Empty::WSPIDeviceManager wspiDeviceManager;
+@@ -69,16 +80,16 @@ static Empty::DSP dspDriver;
+ 
+ HAL_Zephyr::HAL_Zephyr() :
+     AP_HAL::HAL(
+-        &serial0Driver,
+-        &serial1Driver,
+-        &serial2Driver,
+-        &serial3Driver,
+-        &serial4Driver,
+-        &serial5Driver,
+-        &serial6Driver,
+-        &serial7Driver,
+-        &serial8Driver,
+-        &serial9Driver,
++        _SER(0, serial0Driver),
++        _SER(1, serial1Driver),
++        _SER(2, serial2Driver),
++        _SER(3, serial3Driver),
++        _SER(4, serial4Driver),
++        _SER(5, serial5Driver),
++        _SER(6, serial6Driver),
++        _SER(7, serial7Driver),
++        _SER(8, serial8Driver),
++        _SER(9, serial9Driver),
+         &i2cDeviceManager,
+         &spiDeviceManager,
+         &wspiDeviceManager,
+diff --git a/libraries/AP_HAL_Zephyr/Kconfig b/libraries/AP_HAL_Zephyr/Kconfig
+index 7d420af3ef..6d5e93822d 100755
+--- a/libraries/AP_HAL_Zephyr/Kconfig
++++ b/libraries/AP_HAL_Zephyr/Kconfig
+@@ -34,6 +34,27 @@ config AP_HAL_UART_TX_BUF_SIZE
+ 	  Sized for a MAVLink-FTP param.pck burst plus GCS traffic.
+ 	  Reduce on small-RAM targets that don't need FTP.
+ 
++config AP_HAL_UART_FORCE_POLL_MASK
++	int "Bitmask of SERIALn ports forced into polled mode"
++	default 0
++	help
++	  A UART whose devicetree node has no interrupts property is always
++	  polled (Zephyr gives it the no-IRQ API). Bit n forces SERIALn into
++	  polled mode even when it has an IRQ, to exercise the polled path
++	  on a target that has one (QEMU).
++
++config AP_HAL_UART_POLL_PERIOD_US
++	int "Polled-UART service period (microseconds)"
++	default 100
++	help
++	  Sleep between passes of the polling thread. A pass must come round
++	  before the RX FIFO fills: 16 bytes is 1.39 ms at 115200 baud. The
++	  real period is rounded up to the system tick.
++
++config AP_HAL_UART_POLL_FIFO_DEPTH
++	int "Hardware TX FIFO depth assumed by the polled path (bytes)"
++	default 16
++
+ config AP_HAL_UART_SERIAL0_MIN_BAUD
+ 	int "Serial0 minimum baud rate clamp (0 = no clamp)"
+ 	default 0
+diff --git a/libraries/AP_HAL_Zephyr/LoopbackUART.cpp b/libraries/AP_HAL_Zephyr/LoopbackUART.cpp
+new file mode 100644
+index 0000000000..30e958a006
+--- /dev/null
++++ b/libraries/AP_HAL_Zephyr/LoopbackUART.cpp
+@@ -0,0 +1,76 @@
++#include "LoopbackUART.h"
++
++#if CONFIG_HAL_BOARD == HAL_BOARD_ZEPHYR && defined(HAL_ZEPHYR_LOOPBACK_SERIAL)
++
++using namespace Zephyr;
++
++extern LoopbackUART zephyr_loopback_uart;   // HAL_Zephyr_Class.cpp
++
++void LoopbackUART::_begin(uint32_t baud, uint16_t rxSpace, uint16_t txSpace)
++{
++    (void)baud; (void)rxSpace; (void)txSpace;
++    if (_initialized) {
++        return;
++    }
++    k_spinlock_key_t key = k_spin_lock(&_lock);
++    ring_buf_init(&_rx, RX_BUF_SIZE, _rx_buf);
++    _initialized = true;
++    k_spin_unlock(&_lock, key);
++}
++
++size_t LoopbackUART::inject(const uint8_t *buf, size_t len)
++{
++    if (!_initialized || buf == nullptr) {
++        return 0;
++    }
++    k_spinlock_key_t key = k_spin_lock(&_lock);
++    // whole messages or nothing: a torn MAVLink frame would cost the next one too
++    uint32_t put = 0;
++    if (ring_buf_space_get(&_rx) >= len) {
++        put = ring_buf_put(&_rx, buf, (uint32_t)len);
++    }
++    k_spin_unlock(&_lock, key);
++    _rx_total += put;
++    _rx_dropped += (uint32_t)len - put;
++    return put;
++}
++
++uint32_t LoopbackUART::_available()
++{
++    if (!_initialized) {
++        return 0;
++    }
++    k_spinlock_key_t key = k_spin_lock(&_lock);
++    uint32_t n = ring_buf_size_get(&_rx);
++    k_spin_unlock(&_lock, key);
++    return n;
++}
++
++ssize_t LoopbackUART::_read(uint8_t *buffer, uint16_t count)
++{
++    if (!_initialized || buffer == nullptr || count == 0) {
++        return 0;
++    }
++    k_spinlock_key_t key = k_spin_lock(&_lock);
++    uint32_t n = ring_buf_get(&_rx, buffer, count);
++    k_spin_unlock(&_lock, key);
++    return (ssize_t)n;
++}
++
++bool LoopbackUART::_discard_input()
++{
++    if (!_initialized) {
++        return false;
++    }
++    k_spinlock_key_t key = k_spin_lock(&_lock);
++    ring_buf_reset(&_rx);
++    k_spin_unlock(&_lock, key);
++    return true;
++}
++
++extern "C" size_t ap_zephyr_loopback_inject(const uint8_t *buf, size_t len)
++{
++    return zephyr_loopback_uart.inject(buf, len);
++}
++
++#endif
+diff --git a/libraries/AP_HAL_Zephyr/LoopbackUART.h b/libraries/AP_HAL_Zephyr/LoopbackUART.h
+new file mode 100644
+index 0000000000..c5a2ab13ac
+--- /dev/null
++++ b/libraries/AP_HAL_Zephyr/LoopbackUART.h
+@@ -0,0 +1,57 @@
++#pragma once
++
++// An in-memory serial port: what the board's own C code writes with
++// ap_zephyr_loopback_inject() is what ArduPilot reads from SERIAL<HAL_ZEPHYR_LOOPBACK_SERIAL>.
++// Run MAVLink on it and board code can hand ArduPilot messages (e.g. GPS_INPUT from a GPS
++// driver that owns its own UART) through the GCS's own thread. What ArduPilot writes to it
++// is discarded; txspace() is 0, so the GCS generates no telemetry for it.
++
++#include <zephyr/kernel.h>
++#include <zephyr/sys/ring_buffer.h>
++
++#include <AP_HAL/AP_HAL.h>
++#include "AP_HAL_Zephyr.h"
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++// Any thread. Returns the bytes taken: 0 until ArduPilot has opened the port, or when full.
++size_t ap_zephyr_loopback_inject(const uint8_t *buf, size_t len);
++#ifdef __cplusplus
++}
++#endif
++
++namespace Zephyr {
++
++class LoopbackUART : public AP_HAL::UARTDriver {
++public:
++    bool is_initialized() override { return _initialized; }
++    bool tx_pending() override { return false; }
++    uint32_t txspace() override { return 0; }
++    uint32_t get_baud_rate() const override { return 115200; }
++    uint32_t bw_in_bytes_per_second() const override { return 11520; }
++
++    size_t inject(const uint8_t *buf, size_t len);
++
++    uint32_t get_total_rx_bytes() const override { return _rx_total; }
++    uint32_t get_total_dropped_rx_bytes() const override { return _rx_dropped; }
++
++protected:
++    void _begin(uint32_t baud, uint16_t rxSpace, uint16_t txSpace) override;
++    void _end() override { _initialized = false; }
++    void _flush() override {}
++    uint32_t _available() override;
++    ssize_t _read(uint8_t *buffer, uint16_t count) override;
++    size_t _write(const uint8_t *buffer, size_t size) override { return size; }
++    bool _discard_input() override;
++
++private:
++    static constexpr uint32_t RX_BUF_SIZE = 4096;
++    uint8_t _rx_buf[RX_BUF_SIZE];
++    struct ring_buf _rx;
++    struct k_spinlock _lock;
++    volatile bool _initialized = false;
++    uint32_t _rx_total = 0, _rx_dropped = 0;
++};
++
++}
 diff --git a/libraries/AP_HAL_Zephyr/MockINS.cpp b/libraries/AP_HAL_Zephyr/MockINS.cpp
 index 386134ddd4..dc0765a7c9 100755
 --- a/libraries/AP_HAL_Zephyr/MockINS.cpp
@@ -130,6 +363,273 @@ index cbf40aee4a..918dabf38e 100755
          uint8_t byte;
          if (uart_fifo_read(dev, &byte, 1) == 1) {
              AP::RC().process_byte(byte, baud);
+diff --git a/libraries/AP_HAL_Zephyr/UARTDriver.cpp b/libraries/AP_HAL_Zephyr/UARTDriver.cpp
+index 7188e7cdbf..18dc5fe6da 100755
+--- a/libraries/AP_HAL_Zephyr/UARTDriver.cpp
++++ b/libraries/AP_HAL_Zephyr/UARTDriver.cpp
+@@ -7,6 +7,22 @@ extern const AP_HAL::HAL& hal;
+ 
+ using namespace Zephyr;
+ 
++#ifndef CONFIG_AP_HAL_UART_FORCE_POLL_MASK
++#define CONFIG_AP_HAL_UART_FORCE_POLL_MASK 0
++#endif
++#ifndef CONFIG_AP_HAL_UART_POLL_PERIOD_US
++#define CONFIG_AP_HAL_UART_POLL_PERIOD_US 100
++#endif
++#ifndef CONFIG_AP_HAL_UART_POLL_FIFO_DEPTH
++#define CONFIG_AP_HAL_UART_POLL_FIFO_DEPTH 16
++#endif
++
++UARTDriver *UARTDriver::_polled_ports[UARTDriver::MAX_POLLED];
++uint8_t UARTDriver::_n_polled;
++bool UARTDriver::_poll_thread_started;
++K_THREAD_STACK_DEFINE(_uart_poll_stack, 4096);
++static struct k_thread _uart_poll_thread;
++
+ UARTDriver::UARTDriver(uint8_t serial_index) :
+     _device(nullptr),
+     _baudrate(0),
+@@ -27,6 +43,13 @@ void UARTDriver::_resolve_device()
+ #define _SET_IRQN(alias_or_chosen) _irq_num = DT_IRQN(alias_or_chosen)
+ #else
+ #define _SET_IRQN(alias_or_chosen) ((void)0)
++#endif
++    _polled = false;
++#ifdef CONFIG_UART_INTERRUPT_DRIVEN
++#define _SET_POLLED(node) _polled = !DT_NODE_HAS_PROP(node, interrupts) || \
++        ((CONFIG_AP_HAL_UART_FORCE_POLL_MASK >> _serial_index) & 1)
++#else
++#define _SET_POLLED(node) ((void)0)
+ #endif
+ 
+     switch (_serial_index) {
+@@ -35,33 +58,39 @@ void UARTDriver::_resolve_device()
+ #if DT_HAS_ALIAS(ardupilot_serial0)
+         _device  = DEVICE_DT_GET(DT_ALIAS(ardupilot_serial0));
+         _SET_IRQN(DT_ALIAS(ardupilot_serial0));
++        _SET_POLLED(DT_ALIAS(ardupilot_serial0));
+ #elif DT_HAS_CHOSEN(zephyr_console)
+         _device  = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
+         _SET_IRQN(DT_CHOSEN(zephyr_console));
++        _SET_POLLED(DT_CHOSEN(zephyr_console));
+ #endif
+         break;
+     case 1:
+ #if DT_HAS_ALIAS(ardupilot_serial1)
+         _device  = DEVICE_DT_GET(DT_ALIAS(ardupilot_serial1));
+         _SET_IRQN(DT_ALIAS(ardupilot_serial1));
++        _SET_POLLED(DT_ALIAS(ardupilot_serial1));
+ #endif
+         break;
+     case 2:
+ #if DT_HAS_ALIAS(ardupilot_serial2)
+         _device  = DEVICE_DT_GET(DT_ALIAS(ardupilot_serial2));
+         _SET_IRQN(DT_ALIAS(ardupilot_serial2));
++        _SET_POLLED(DT_ALIAS(ardupilot_serial2));
+ #endif
+         break;
+     case 3:
+ #if DT_HAS_ALIAS(ardupilot_serial3)
+         _device  = DEVICE_DT_GET(DT_ALIAS(ardupilot_serial3));
+         _SET_IRQN(DT_ALIAS(ardupilot_serial3));
++        _SET_POLLED(DT_ALIAS(ardupilot_serial3));
+ #endif
+         break;
+     case 4:
+ #if DT_HAS_ALIAS(ardupilot_serial4)
+         _device  = DEVICE_DT_GET(DT_ALIAS(ardupilot_serial4));
+         _SET_IRQN(DT_ALIAS(ardupilot_serial4));
++        _SET_POLLED(DT_ALIAS(ardupilot_serial4));
+ #endif
+         break;
+     default:
+@@ -69,6 +98,7 @@ void UARTDriver::_resolve_device()
+     }
+ 
+ #undef _SET_IRQN
++#undef _SET_POLLED
+ 
+     if (_device != nullptr && !device_is_ready(_device)) {
+         printk("AP_HAL_Zephyr: serial%u device not ready\n",
+@@ -184,15 +214,48 @@ void UARTDriver::_begin(uint32_t baud, uint16_t rxSpace, uint16_t txSpace)
+         return;
+     }
+ 
++    // the poll thread skips a port that is not initialised: clear it before the rings move
++    _initialized = false;
++    compiler_barrier();
+     ring_buf_init(&_rx_ring, RX_BUF_SIZE, _rx_buf_data);
+     ring_buf_init(&_tx_ring, TX_BUF_SIZE, _tx_buf_data);
+ 
+-    if (_device == nullptr) {
++#ifdef CONFIG_UART_INTERRUPT_DRIVEN
++    if (_polled) {
++        if (baud != 0) {
++            struct uart_config cfg;
++            if (uart_config_get(_device, &cfg) == 0 && cfg.baudrate != baud) {
++                cfg.baudrate = baud;
++                uart_configure(_device, &cfg);
++            }
++        }
++        _poll_last_us = k_ticks_to_us_floor64(k_uptime_ticks());
++        _poll_fifo_level = CONFIG_AP_HAL_UART_POLL_FIFO_DEPTH;   // unknown: assume full
++        unsigned int key = irq_lock();
++        if (!_poll_registered && _n_polled < MAX_POLLED) {
++            _polled_ports[_n_polled++] = this;
++            _poll_registered = true;
++        }
++        const bool start = !_poll_thread_started;
++        _poll_thread_started = true;
++        irq_unlock(key);
++        if (!_poll_registered) {
++            printk("AP_HAL_Zephyr: serial%u: no polled slot\n", (unsigned)_serial_index);
++            return;
++        }
++        if (start) {
++            k_thread_create(&_uart_poll_thread, _uart_poll_stack,
++                            K_THREAD_STACK_SIZEOF(_uart_poll_stack),
++                            _poll_thread_entry, nullptr, nullptr, nullptr,
++                            K_PRIO_PREEMPT(0), 0, K_NO_WAIT);
++            k_thread_name_set(&_uart_poll_thread, "uart_poll");
++        }
++        printk("AP_HAL_Zephyr: serial%u polled\n", (unsigned)_serial_index);
++        compiler_barrier();
++        _initialized = true;
+         return;
+     }
+ 
+-#ifdef CONFIG_UART_INTERRUPT_DRIVEN
+-
+     if (baud != 0) {
+         struct uart_config cfg;
+         if (uart_config_get(_device, &cfg) == 0) {
+@@ -224,14 +287,16 @@ void UARTDriver::_begin(uint32_t baud, uint16_t rxSpace, uint16_t txSpace)
+ 
+ void UARTDriver::_end()
+ {
+-    _initialized = false;
+ #ifdef CONFIG_UART_INTERRUPT_DRIVEN
+-    if (_device != nullptr) {
++    if (_device != nullptr && _initialized) {
+         _flush();
+-        uart_irq_rx_disable(_device);
+-        uart_irq_tx_disable(_device);
++        if (!_polled) {
++            uart_irq_rx_disable(_device);
++            uart_irq_tx_disable(_device);
++        }
+     }
+ #endif
++    _initialized = false;
+ }
+ 
+ void UARTDriver::_flush()
+@@ -277,6 +342,10 @@ size_t UARTDriver::_write(const uint8_t *buffer, size_t size)
+     uint32_t written = ring_buf_put(&_tx_ring, buffer, (uint32_t)size);
+     irq_unlock(key);
+ 
++    if (_polled) {
++        return (size_t)written;   // the poll thread drains the ring
++    }
++
+     // !empty (not written>0) so a ring-full write still kicks TX.
+     // irq_enable re-arms PLIC (OpenSBI AMP clears enables at boot).
+     if (!ring_buf_is_empty(&_tx_ring)) {
+@@ -327,3 +396,67 @@ bool UARTDriver::_discard_input()
+     ring_buf_reset(&_rx_ring);
+     return true;
+ }
++
++#ifdef CONFIG_UART_INTERRUPT_DRIVEN
++void UARTDriver::_poll_thread_entry(void *, void *, void *)
++{
++    for (;;) {
++        const uint8_t n = _n_polled;
++        for (uint8_t i = 0; i < n; i++) {
++            _polled_ports[i]->_poll_once();
++        }
++        k_usleep(CONFIG_AP_HAL_UART_POLL_PERIOD_US);
++    }
++}
++
++// One pass for one port. RX: empty the hardware FIFO into the RX ring (a full ring drops,
++// as the ISR path does). TX: uart_poll_out spins while the FIFO is full, so feed it no faster
++// than the line drains it — the FIFO level is estimated from elapsed time and the baud rate
++// (10 bit times per byte); an estimate that runs ahead only costs a short spin, never a loss.
++void UARTDriver::_poll_once()
++{
++    if (!_initialized || _device == nullptr) {
++        return;
++    }
++
++    uint8_t tmp[64];
++    int n = 0;
++    unsigned char ch;
++    while (n < (int)sizeof(tmp) && uart_poll_in(_device, &ch) == 0) {
++        tmp[n++] = ch;
++        if (n == (int)sizeof(tmp)) {
++            unsigned int key = irq_lock();
++            ring_buf_put(&_rx_ring, tmp, (uint32_t)n);
++            irq_unlock(key);
++            n = 0;
++        }
++    }
++    if (n > 0) {
++        unsigned int key = irq_lock();
++        ring_buf_put(&_rx_ring, tmp, (uint32_t)n);
++        irq_unlock(key);
++    }
++
++    const uint64_t now = k_ticks_to_us_floor64(k_uptime_ticks());
++    const uint64_t elapsed = now - _poll_last_us;
++    _poll_last_us = now;
++    const uint32_t baud = (_baudrate != 0) ? _baudrate : 115200U;
++    const uint64_t drained = elapsed * (baud / 10U) / 1000000ULL;
++    _poll_fifo_level = (drained >= _poll_fifo_level) ? 0 : _poll_fifo_level - (uint32_t)drained;
++
++    uint32_t room = CONFIG_AP_HAL_UART_POLL_FIFO_DEPTH - _poll_fifo_level;
++    if (room > sizeof(tmp)) {
++        room = sizeof(tmp);
++    }
++    if (room == 0) {
++        return;
++    }
++    unsigned int key = irq_lock();
++    const uint32_t got = ring_buf_get(&_tx_ring, tmp, room);
++    irq_unlock(key);
++    for (uint32_t i = 0; i < got; i++) {
++        uart_poll_out(_device, tmp[i]);
++    }
++    _poll_fifo_level += got;
++}
++#endif
+diff --git a/libraries/AP_HAL_Zephyr/UARTDriver.h b/libraries/AP_HAL_Zephyr/UARTDriver.h
+index 36e4592951..0cbf43a248 100755
+--- a/libraries/AP_HAL_Zephyr/UARTDriver.h
++++ b/libraries/AP_HAL_Zephyr/UARTDriver.h
+@@ -52,6 +52,21 @@ private:
+     bool     _tx_watchdog_registered;
+ #endif
+ 
++    // Polled mode: for UARTs whose DT node has no interrupts (the RP1 PL011s on the CM5 —
++    // Zephyr gives those the no-IRQ API, so the irq_* calls below are no-ops there), or
++    // ports forced with CONFIG_AP_HAL_UART_FORCE_POLL_MASK (testing). One thread moves
++    // bytes between the hardware and the same rings the ISR path uses.
++    bool      _polled = false;
++    bool      _poll_registered = false;
++    uint64_t  _poll_last_us = 0;
++    uint32_t  _poll_fifo_level = 0;   // estimated bytes still in the TX FIFO
++    void _poll_once();
++    static void _poll_thread_entry(void *, void *, void *);
++    static constexpr uint8_t MAX_POLLED = 8;
++    static UARTDriver *_polled_ports[MAX_POLLED];
++    static uint8_t _n_polled;
++    static bool _poll_thread_started;
++
+     static void _uart_irq_cb(const struct device *dev, void *user_data);
+     void _irq_handler();
+ #ifdef CONFIG_AP_HAL_UART_PLIC_REARM
 diff --git a/libraries/AP_HAL_Zephyr/Util.cpp b/libraries/AP_HAL_Zephyr/Util.cpp
 index baac288891..fa5ab7b4be 100755
 --- a/libraries/AP_HAL_Zephyr/Util.cpp
@@ -164,6 +664,21 @@ index baac288891..fa5ab7b4be 100755
  }
  
  AP_HAL::Util::safety_state Util::safety_switch_state(void)
+diff --git a/libraries/AP_HAL_Zephyr/app/CMakeLists.txt b/libraries/AP_HAL_Zephyr/app/CMakeLists.txt
+index bed1373251..42f76551bf 100755
+--- a/libraries/AP_HAL_Zephyr/app/CMakeLists.txt
++++ b/libraries/AP_HAL_Zephyr/app/CMakeLists.txt
+@@ -17,6 +17,10 @@ if(DEFINED ZEPHYR_BOARD_HAL_DIR AND NOT ZEPHYR_BOARD_HAL_DIR STREQUAL "")
+ endif()
+ set(AP_HAL_ZEPHYR_DIR ${CMAKE_CURRENT_LIST_DIR}/..)
+ list(APPEND DTS_ROOT "${AP_HAL_ZEPHYR_DIR}")
++# a board can add devicetree roots of its own (out-of-tree bindings) before find_package
++if(DEFINED ZEPHYR_BOARD_HAL_DIR AND EXISTS "${ZEPHYR_BOARD_HAL_DIR}/dts_root.cmake")
++    include("${ZEPHYR_BOARD_HAL_DIR}/dts_root.cmake")
++endif()
+ 
+ find_package(Zephyr REQUIRED HINTS ${ZEPHYR_BASE} $ENV{ZEPHYR_BASE})
+ project(ardupilot-zephyr)
 diff --git a/libraries/AP_HAL_Zephyr/include/ap_hal_zephyr_compat.h b/libraries/AP_HAL_Zephyr/include/ap_hal_zephyr_compat.h
 index 4caa305b2a..3285dd3744 100755
 --- a/libraries/AP_HAL_Zephyr/include/ap_hal_zephyr_compat.h

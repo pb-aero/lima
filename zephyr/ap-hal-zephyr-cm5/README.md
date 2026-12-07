@@ -3,12 +3,18 @@
 **Question (Peter, 2026-12-04):** there is a community port of ArduPilot to Zephyr. Can we use it for the CM5? Then
 "build the fork for rpi_5", then "boot it in QEMU".
 
-**Answer:** it builds, boots and runs. With LIMA's board files here plus six fixes across eight files of the fork
-(`fork-fixes.patch`, which applies clean to `8cd34889`) [measured]:
+**Answer:** it builds, boots and runs. With LIMA's board files here plus the fork changes in `fork-fixes.patch`
+(which applies clean to `8cd34889`) [measured]:
 
 - a full ArduPlane links into a Zephyr image for `rpi_5/bcm2712/swd` (CM5 / Pi 5, Cortex-A76);
 - the same code, built for QEMU's Cortex-A53 `virt` machine, **boots and runs**. It serves MAVLink, and once fed a
   GPS fix, EKF3 starts and becomes the active AHRS.
+
+Then (2026-12-07, "lets go with 2"): **our drivers under it.** The CM5 image now uses the real IMU and BB2's own GPS
+code instead of the mocks (§2a): ArduPilot's own ICM-45686 driver on our polled RP1 SPI driver, and f10.c reading
+the F10 and handing every fix to ArduPlane as GPS_INPUT. The fork's UART driver gained a polled mode, without which
+MAVLink on the CM5 could neither send nor receive. In QEMU, f10.c's fixes from a generated F10 become ArduPlane's
+GPS and EKF3's position, with nothing fed from outside [measured]. The NAND (AeroVault) is not in this image yet.
 
 **It has not run on a CM5.** QEMU has no BCM2712 model. The A53 run tests the fork, the aarch64 build and ArduPlane
 itself, not the CM5's peripherals (RP1 UART, its timers, its memory map).
@@ -18,7 +24,8 @@ itself, not the CM5's peripherals (RP1 UART, its timers, its memory map).
 | fork | `github.com/marcoantonio-ferrera/ardupilot`, `master` @ `8cd34889` (2026-06-17), branched from upstream 2026-06-05; 8 commits, one author |
 | Zephyr | v4.5.0 (the fork pins `3c64b79ddb`, which is not in our Zephyr clone; v4.5.0 used instead) |
 | toolchain | Zephyr SDK 1.0.1, GCC 14.3.0 `aarch64-zephyr-elf`, picolibc 1.8.10 |
-| sensors | mock IMU + dummy baro (`CONFIG_AP_HAL_ZEPHYR_MOCK_SENSORS`), no compass. QEMU only: a GPS fed over MAVLink. |
+| sensors, CM5 | ICM-45686 on RP1 SPI0 (ArduPilot's Invensensev3), BB2's own GPS (f10.c) as GPS1, dummy baro, no compass |
+| sensors, QEMU | mock IMU, dummy baro, f10.c on a generated F10 (or a GPS fed over SERIAL0 by `mavgps.py`) |
 
 ## 1. It runs: ArduPlane in QEMU (`qemu_a53_zephyr` board) [measured]
 
@@ -58,14 +65,16 @@ forever. Moving the EK3 sources off GPS doesn't help (tried). The QEMU board the
 
 ## 2. It builds for the CM5 (`cm5_zephyr` board) [measured]
 
+With the real drivers (2026-12-07; the mock-sensor build of 2026-12-04 in brackets):
+
 | | bytes |
 |---|---:|
-| code (`text` + `rodata`) | 1,596,188 (1.6 MB) |
-| static data (`bss`, excluding the heap) | 562,254 |
+| code (`text` + `rodata`) | 1,644,524 (1,596,188) |
+| static data (`bss`, excluding the heap) | 660,851 (562,254): + f10.c's state and 16 KiB ring, the loopback port, the UART rings |
 | malloc arena (`CONFIG_COMMON_LIBC_MALLOC_ARENA_SIZE`) | 33,554,432 set; 45,320 used in QEMU (§1) |
 | main stack | 262,144 |
-| `zephyr.bin` | 1,610,368 |
-| RAM region used | 35,304 KB of the 64 MB the overlay gives it |
+| `zephyr.bin` | 1,659,616 (1,610,368), sha256 `aac903c1…f971` |
+| RAM region used | 35,476 KB (35,304 KB) of the 64 MB the overlay gives it |
 
 EKF3 is inside (158 `NavEKF3_core::` symbols). Mount and terrain are compiled out (0 symbols).
 
@@ -73,22 +82,82 @@ EKF3 is inside (158 `NavEKF3_core::` symbols). Mount and terrain are compiled ou
 code and static data alone are about 2.2 MB. The overlay widens the region to 64 MiB. The CM5 has gigabytes of DRAM
 there, but the Pi firmware's reserved regions above the load address have **not** been checked [open].
 
+## 2a. Our drivers under ArduPlane (2026-12-07)
+
+What runs where on the CM5 image:
+
+| function | how | proof so far |
+|---|---|---|
+| IMU (ICM-45686, RP1 SPI0, CS GPIO8) | ArduPilot's own `AP_InertialSensor_Invensensev3` (it knows the 45686), on the fork's `SPIDevice`, on LIMA's polled RP1 SPI driver (`cm5-firstlight/drivers/spi_rp1_poll.c`). hwdef: `{"icm45686", bus 0, cs 0, 1 MHz, 1 MHz, mode 0}`, `ROTATION_NONE`. cm5-firstlight's own `imu.c` is not used. | links; probe, driver and device-table entry are in the image; DT has `ardupilot-spi0` = the RP1 SPI0 node. **Not run**: QEMU has no RP1. |
+| own GPS (DAN-F10N, RP1 UART4, GPIO12/13, 230400) | cm5-firstlight's `f10.c` + `gps.c` own the UART, as `f10_reader.py` does on BB2. `src/gps_feed.c` turns each fix into a MAVLink `GPS_INPUT` (`src/gps_input.c`) and writes it into the HAL's in-memory **loopback serial port** (SERIAL2, MAVLink2). ArduPilot's GCS reads it there on its own thread; `GPS1_TYPE` 14 (MAV). f10.c's own messages go the same way as `STATUSTEXT`. | encoder host test vs pymavlink; the whole chain in QEMU on a generated F10 (below) |
+| MAVLink (SERIAL0, RP1 UART0) | the fork's UART driver, **polled**: RP1's UARTs have no interrupt in Zephyr's devicetree, so Zephyr gives them its no-IRQ API and every `uart_irq_*` call the fork made was a silent no-op. A thread at the top preemptible priority now moves bytes every 100 µs (10 kHz tick); TX is paced from the baud rate so `uart_poll_out` never spins on a full FIFO. | QEMU with SERIAL0 forced polled: same results as before (below) |
+| NAND (AeroVault) | **not done.** ArduPilot doesn't know AeroVault, the vault shell commands can't come along (the console carries MAVLink), and what the image should record there is undecided. | |
+
+**Why a loopback port, not a direct call.** f10.c runs on its own thread; ArduPilot's GPS state belongs to its
+scheduler. Handing the fix over as a MAVLink message keeps every write to ArduPilot's state on ArduPilot's own
+thread. It is also the message and route BB2's aeronode already uses towards its flight controller. The frames come
+from system 1, component 220 (GPS): never the vehicle's own pair, which ArduPilot's router drops as an echo.
+ArduPilot forwards them to SERIAL0 as well, so a GCS sees the raw `GPS_INPUT`, about 5 per second.
+
+**Results [measured, 2026-12-07]:**
+
+- `tests/gps_input/run.sh`: the encoder against pymavlink. 2,000 random fixes (a quarter within 1.5 s of a GPS week
+  boundary), each frame byte-identical to pymavlink's own `pack()` of an independently computed message; the
+  generated F10's frames decode to its definition; 500 `STATUSTEXT` frames byte-identical. **12 of 12** mutants
+  caught: CRC extra, truncation, week rounding and clamp, fix-type mapping, DOP fallback, lat rounding, field order,
+  STATUSTEXT chunk and length. A first run had two grader bugs: Python's banker's `round` against C's `llround`, and
+  no week-boundary cases. A wrong leap-second count is an equivalent mutant by design: the week is rounded from
+  (GPS time − time of week), so a 1 s error cannot move it.
+- QEMU, SERIAL0 forced into the polled path (`CONFIG_AP_HAL_UART_FORCE_POLL_MASK=1`): `mavcheck.py` 62 heartbeats in
+  60 s, 939 parameters, every stream at 4 Hz; `mavgps.py` (GPS_INPUT sent in over the polled RX) ends with "EKF3 IMU0
+  origin set" and "AHRS: EKF3 active".
+- QEMU, `mavf10.py`: nothing fed from outside. gps.c built with `GPS_SYNTH` reads a generated F10 (3D fix,
+  12 satellites, 12.3 N 45.6 E, 100 m); the rest is the CM5's code.
+
+  ```
+    0.4s STATUSTEXT GPS 1: detected MAV
+    0.7s GPS_RAW_INT fix 3 sats 12 123000000 456000000 alt 100.0 m eph 120
+    8.0s STATUSTEXT [f10] 5.0 fixes/s, bad frames 0; RF: no MON-RF yet
+   12.5s STATUSTEXT EKF3 IMU0 origin set
+   12.5s STATUSTEXT AHRS: EKF3 active
+   12.6s STATUSTEXT Field Elevation Set: 100m
+  last GPS_RAW_INT: 3 123000000 456000000; last GLOBAL_POSITION_INT: 123000000 456000000
+  PASS
+  ```
+
+  Control: the same image before the feed (only the polled UART) reported `PreArm: GPS 1: Bad fix` and never
+  detected a GPS. All five `[f10]` lines in the serial log sit inside `STATUSTEXT` frames, none as raw console text.
+  f10.c's first lines (the reader starts before ArduPilot opens the port) are dropped.
+
+**Open, for the bench:** the RP1 PL011 FIFO depth (16 assumed, as `CONFIG_AP_HAL_UART_POLL_FIFO_DEPTH`); whether
+the polled TX pacing holds 115200 on the real UART; the IMU's mounting rotation; SPI above 1 MHz; RP1 SPI register
+access per byte at ArduPilot's IMU rate (CPU cost unmeasured).
+
 ## 3. Files
 
 - `hwdef/cm5_zephyr/`, `hwdef/qemu_a53_zephyr/`:
   - `hwdef.dat`: board name and Zephyr board target.
-  - `hwdef.h`: the mock sensors, MAVLink on SERIAL0, no logging or filesystem. The QEMU board adds the MAVLink
-    GPS and keeps terrain on, see §5.
+  - `hwdef.h`: CM5: the ICM-45686 SPI entry and probe, the loopback SERIAL2 and `GPS1_TYPE` 14, MAVLink on
+    SERIAL0, no logging or filesystem. QEMU: the mock IMU instead, terrain kept on (§5).
 - `boards/rpi/cm5_zephyr/`:
-  - `CMakeLists.txt`: ABI flags `-mcpu=cortex-a76 -mabi=lp64`.
-  - `.overlay`: SERIAL0 = RP1 UART0 (the debug header), RAM widened to 64 MiB.
-  - `.conf`: Kconfig — C++17, FPU, POSIX API, TLS, malloc arena, mock sensors.
-- `boards/qemu/qemu_a53_zephyr/`: the same for QEMU `virt`. Its one PL011 UART carries both the console and MAVLink,
-  over the board's 128 MiB. `CONFIG_QEMU_ICOUNT=n` gives real time.
+  - `CMakeLists.txt`: ABI flags `-mcpu=cortex-a76 -mabi=lp64`; builds LIMA's `spi_rp1_poll.c`, `f10.c`, `gps.c`,
+    `gps_input.c`, `gps_feed.c` into the app (from `$LIMA_ZEPHYR`, see `lima.cmake`).
+  - `dts_root.cmake`: adds `cm5-firstlight/` as a devicetree root (the RP1 SPI binding), before `find_package`.
+  - `.overlay`: SERIAL0 = RP1 UART0 (the debug header), SPI0 + CS GPIO8 for the IMU, UART4 for the GPS, RAM
+    widened to 64 MiB.
+  - `.conf`: Kconfig — C++17, FPU, POSIX API, TLS, malloc arena, SPI + GPIO, 10 kHz tick (for the polled UART).
+- `boards/qemu/qemu_a53_zephyr/`: the same for QEMU `virt`, with `gps_synth.c` and `GPS_SYNTH` instead of a UART and
+  SERIAL0 forced polled. Its one PL011 carries both the console and MAVLink, over the board's 128 MiB.
+  `CONFIG_QEMU_ICOUNT=n` gives real time.
+- `src/gps_input.c`: an f10.c fix as a MAVLink 2 `GPS_INPUT`; `STATUSTEXT`; the framing. Pure C.
+- `src/gps_feed.c`: the hooks gps.c calls (each fix, each message) into the loopback port; starts the reader at boot.
+- `tests/gps_input/`: `run.sh` — the encoder against pymavlink, then the mutants.
 - `fork-fixes.patch`: `git diff` against the fork at `8cd34889`.
 - `qemu/run.sh`: build, link, boot, check.
 - `qemu/mavcheck.py`: heartbeats, parameters, streams.
-- `qemu/mavgps.py`: feeds a GPS and watches EKF3.
+- `qemu/mavf10.py`: f10.c on the generated F10 as GPS1; passes on the fix and EKF3's position.
+- `qemu/mavgps.py`: feeds a GPS over SERIAL0 and watches EKF3. In the current QEMU image it competes with the f10
+  feed for GPS1.
 
 ## 4. Build and run
 
@@ -103,8 +172,10 @@ git apply <lima>/zephyr/ap-hal-zephyr-cm5/fork-fixes.patch
 ```
 
 ```bash
-export ZEPHYR_BASE=~/zephyrproject/zephyr PATH=$HOME/zephyr-sdk-1.0.1/gnu/aarch64-zephyr-elf/bin:$PATH CROSS_COMPILE=$HOME/zephyr-sdk-1.0.1/gnu/aarch64-zephyr-elf/bin/aarch64-zephyr-elf-
+export LIMA_ZEPHYR=<lima>/zephyr ZEPHYR_BASE=~/zephyrproject/zephyr PATH=$HOME/zephyr-sdk-1.0.1/gnu/aarch64-zephyr-elf/bin:$PATH CROSS_COMPILE=$HOME/zephyr-sdk-1.0.1/gnu/aarch64-zephyr-elf/bin/aarch64-zephyr-elf-
 ```
+
+`LIMA_ZEPHYR` is read on the first configure and then kept in the CMake cache.
 
 ```bash
 ./waf configure --board cm5_zephyr --no-submodule-update && ./waf plane && cmake --build build/cm5_zephyr/zephyr_build --target all
@@ -117,7 +188,7 @@ littlefs, lwip and Micro-XRCE-DDS-Client, at upstream's pins.
 For QEMU, configure `--board qemu_a53_zephyr` once, then:
 
 ```bash
-APZ=<fork checkout> <lima>/zephyr/ap-hal-zephyr-cm5/qemu/run.sh mavgps.py 60
+APZ=<fork checkout> <lima>/zephyr/ap-hal-zephyr-cm5/qemu/run.sh mavf10.py 60
 ```
 
 QEMU's serial port is TCP `127.0.0.1:5760` (MAVLink; every byte is also logged to `qemu/out/serial.log`), and its
@@ -137,6 +208,9 @@ gdb stub is on `127.0.0.1:1234`.
 | `MockINS.cpp` (build) | `AP_InertialSensor_Backend::` on the DEVTYPE constants; `const`, not `constexpr` | the mock path did not compile at `8cd34889` |
 | `MockINS.cpp` (run) | `accumulate()` now emits raw samples at 1 kHz; `update()` publishes via `update_accel/gyro()` | the mock only published filtered values, so `wait_for_sample()` never saw data and boot **spun forever in gyro calibration** (gdb backtrace, 100 % CPU) |
 | `Util.cpp` `available_memory()` | reads Zephyr's `malloc_runtime_stats_get()` | picolibc's `mallinfo()` drags in a second malloc, giving duplicate `malloc` and `free` at link |
+| `UARTDriver.cpp/.h`, `Kconfig` | **polled mode**: a UART whose DT node has no `interrupts` (or one forced with `CONFIG_AP_HAL_UART_FORCE_POLL_MASK`) is serviced by one thread at `K_PRIO_PREEMPT(0)` every `CONFIG_AP_HAL_UART_POLL_PERIOD_US` (100). RX: `uart_poll_in` into the RX ring. TX: the ring into `uart_poll_out`, no faster than the FIFO drains at the baud rate | Zephyr gives a PL011 without IRQs its no-IRQ API (`uart_pl011.c` `pl011_driver_api_noirq`), so the fork's `uart_irq_*` calls did nothing: on the CM5 SERIAL0 would never have sent or received a byte. It only worked in QEMU, whose PL011 has an IRQ. |
+| `LoopbackUART.cpp/.h`, `HAL_Zephyr_Class.cpp` | `HAL_ZEPHYR_LOOPBACK_SERIAL n` makes SERIALn an in-memory port; board C code writes into it with `ap_zephyr_loopback_inject()` | the GPS hand-off (§2a) |
+| `app/CMakeLists.txt` | includes the board's `dts_root.cmake`, if any, before `find_package(Zephyr)` | the RP1 SPI binding lives in LIMA; `DTS_ROOT` must be set before Zephyr is found |
 
 **64-bit ARM (aarch64) specific.** The fork ships one board, BeagleV-Fire (RISC-V U54, no MMU in Zephyr). Its README
 walks through a Cortex-R5F example (BeagleBone AI-64) that is not in the tree. There is no 64-bit ARM target.
@@ -149,6 +223,8 @@ walks through a Cortex-R5F example (BeagleBone AI-64) that is not in the tree. T
 | `hwdef.h` | every feature default goes **before** the AP includes | AP_Math / AP_Mission pull in `AP_HAL_Boards.h` and the `*_config.h` headers, which fix any default not yet defined. Measured: `GPS1_TYPE` stayed 1 and AP_Mount stayed in (49 symbols) while their defines sat lower down. BVF's hwdef.h has the same layout. |
 | `hwdef.h` | mock-sensor includes go after `<zephyr/sys/cbprintf.h>` | AP_Common's template `MAX` breaks cbprintf's `BUILD_ASSERT`. BVF has the same order in its mock path. |
 | `hwdef.h` | dummy baro via `_add_backend(...)` | AP_Baro has no `ADD_BACKEND` macro |
+| board `CMakeLists.txt` | `set_source_files_properties(... TARGET_DIRECTORY app ...)` | the board file is a CMake subdirectory; without `TARGET_DIRECTORY` its source properties never reach the parent's `app` target. Measured: `GPS_SYNTH` was silently missing (link error: `gps_start` undefined) and `-ffp-contract=off` with it. |
+| `spi_rp1_poll.c` (LIMA) | falls back to the controller's `cs-gpios[cfg->peripheral]` when the caller passes no CS GPIO | the fork's `SPIDevice` zeroes `spi_config.cs` and puts the CS index in `.slave` (= `.peripheral`); the driver would have called `gpio_pin_set_dt()` on a NULL port |
 
 **TLS fix, verified where it's used.** The QEMU board keeps terrain **on** so the path that crashed still runs.
 After the fix, gdb on the running image shows:
@@ -166,17 +242,18 @@ So `mkdir` failed and `errno` was read without a fault. The CM5 board turns terr
 | code | 180 KB | 1.6 MB |
 | RAM | 408 KB total; EKF3 itself 7.8 KB heap + 2 KB stack | 2.2 MB static + 45 KB heap in use (+ stacks, UART buffers) |
 | fits stock rpi_5 (512 KiB) | yes | no; the RAM region must be widened (unverified on hardware) |
-| sensors | ours, via DAL frames | needs a Zephyr driver per sensor (I2C/SPI through DT aliases) |
+| sensors | ours, via DAL frames | ArduPilot's own drivers on Zephyr buses (the IMU), or ours handing data in over MAVLink (the GPS) |
 | has run | QEMU A53: holds the fed tilt, negative control | QEMU A53: boots, MAVLink, EKF3 active with a fed GPS |
-| changes to upstream | none (shims live in our app) | 6 fixes (8 files) to a one-person fork, off upstream since 2026-06-05, plus board config |
+| changes to upstream | none (shims live in our app) | 15 files of a one-person fork (off upstream since 2026-06-05), plus board config |
 | upkeep | follows upstream EKF3 directly | tied to the fork's merges, or we carry the patch |
 
 **Reading** (an engineering view, not a ruling): if the CM5's job is the AeroNode functions (VGSA, vault,
 callouts) with an attitude estimate, the library route gives EKF3 at about a tenth of the code and with no fork
 dependency. If the CM5 should be an ArduPilot autopilot, the fork now demonstrably works on aarch64. Still to do:
 
-- check the memory map on a real CM5 and boot it there;
-- write Zephyr drivers for the real IMU, baro, compass and GPS;
+- check the memory map on a real CM5 and boot it there (then the open bench items in §2a);
+- the NAND (AeroVault): what it records, and how it is reached without the shell;
+- baro (BMP581, I2C) and compass: still the dummy baro and none;
 - carry the patch, or upstream it to the fork.
 
 Peter's call.

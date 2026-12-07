@@ -16,27 +16,50 @@
  *     [assumed: not measured]. BB2 has chrony on the GPS instead.
  *   - rows go to the console (`gps watch`) and to the last-row buffer; nothing consumes them yet (EKF3, AeroVault).
  *
- * Shell: gps start | stop | stat | last | watch on|off
+ * Shell: gps start | stop | stat | last | watch on|off (when CONFIG_SHELL is on). gps.h gives gps_start() and the
+ * per-fix hook gps_on_fix_hook() to images without the shell (the ArduPlane build feeds each fix to its GPS_INPUT).
+ *
+ * GPS_SYNTH (a compile definition, QEMU only): no UART; the poller takes its bytes from gps_synth.c, a generated
+ * F10 that sends a fixed 3D fix, so the whole chain past the UART runs where there is no F10.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/uart.h>
+#ifdef CONFIG_SHELL
 #include <zephyr/shell/shell.h>
+#endif
 #include <zephyr/sys/ring_buffer.h>
 #include <zephyr/sys/printk.h>
 #include <string.h>
 #include <stdlib.h>
 
-#include "f10.h"
+#include "gps.h"
 
-#if DT_HAS_CHOSEN(aerosense_gps_uart)
+__weak void gps_on_fix_hook(const struct f10_fix *r)
+{
+	ARG_UNUSED(r);
+}
 
+__weak void gps_print_hook(const char *line)
+{
+	printk("%s\n", line);
+}
+
+#if defined(GPS_SYNTH)
+#include "gps_synth.h"
+#define GPS_BAUD 230400
+#define GPS_NAME "synth"
+#elif DT_HAS_CHOSEN(aerosense_gps_uart)
 #define GPS_NODE DT_CHOSEN(aerosense_gps_uart)
 #define GPS_BAUD DT_PROP(GPS_NODE, current_speed)
+#define GPS_NAME (gps_dev->name)
 
 static const struct device *const gps_dev = DEVICE_DT_GET(GPS_NODE);
+#endif
+
+#if defined(GPS_SYNTH) || DT_HAS_CHOSEN(aerosense_gps_uart)
 
 RING_BUF_DECLARE(gps_ring, 16384);
 static struct k_spinlock ring_lock;
@@ -68,6 +91,11 @@ static void poller(void *a, void *b, void *c)
 			continue;
 		}
 		int n = 0;
+#ifdef GPS_SYNTH
+		n = (int)gps_synth_bytes(buf, sizeof(buf), k_ticks_to_us_floor64(k_uptime_ticks()));
+		if (n) {
+			int e = 0;
+#else
 		unsigned char ch;
 
 		while (n < (int)sizeof(buf) && uart_poll_in(gps_dev, &ch) == 0) {
@@ -75,6 +103,7 @@ static void poller(void *a, void *b, void *c)
 		}
 		if (n) {
 			int e = uart_err_check(gps_dev);
+#endif
 
 			if (e & UART_ERROR_OVERRUN) {
 				G.overruns++;
@@ -122,16 +151,20 @@ static size_t p_read_now(void *c, uint8_t *b, size_t cap) { ARG_UNUSED(c); retur
 static void p_write(void *c, const uint8_t *b, size_t n)
 {
 	ARG_UNUSED(c);
+#ifdef GPS_SYNTH
+	ARG_UNUSED(b); ARG_UNUSED(n);    /* the generated F10 takes no configuration */
+#else
 	for (size_t i = 0; i < n; i++) {
 		uart_poll_out(gps_dev, b[i]);
 	}
+#endif
 }
 
 static double p_mono(void *c) { ARG_UNUSED(c); return now_s(); }
 static double p_wall(void *c) { ARG_UNUSED(c); return now_s() + (G.wall_set ? G.wall_offset : 0.0); }
 static void p_sleep(void *c, double s) { ARG_UNUSED(c); k_usleep((int32_t)(s * 1e6)); }
 static double p_uptime(void *c) { ARG_UNUSED(c); return now_s(); }
-static void p_print(void *c, const char *l) { ARG_UNUSED(c); printk("%s\n", l); }
+static void p_print(void *c, const char *l) { ARG_UNUSED(c); gps_print_hook(l); }
 
 static void p_publish(void *c, const char *l)
 {
@@ -162,6 +195,7 @@ static void p_on_fix(void *c, const struct f10_fix *r)
 		G.wall_offset = r->utc - r->mono;
 		G.wall_set = true;
 	}
+	gps_on_fix_hook(r);
 }
 
 /* ---------------------------------------------------------------- the reader thread */
@@ -173,7 +207,7 @@ static void reader(void *a, void *b, void *c)
 	ARG_UNUSED(a); ARG_UNUSED(b); ARG_UNUSED(c);
 	char name[48];
 
-	snprintk(name, sizeof(name), "%s", gps_dev->name);
+	snprintk(name, sizeof(name), "%s", GPS_NAME);
 	for (;;) {
 		k_sem_take(&gps_go, K_FOREVER);
 		const struct f10_port port = {
@@ -196,21 +230,37 @@ static void reader(void *a, void *b, void *c)
 
 K_THREAD_DEFINE(gps_read_tid, 8192, reader, NULL, NULL, NULL, K_PRIO_PREEMPT(5), 0, 0);
 
+int gps_start(void)
+{
+#ifndef GPS_SYNTH
+	if (!device_is_ready(gps_dev)) {
+		return -ENODEV;
+	}
+#endif
+	if (atomic_get(&G.running)) {
+		return -EALREADY;
+	}
+	k_sem_give(&gps_go);
+	return 0;
+}
+
 /* ---------------------------------------------------------------- shell */
+#ifdef CONFIG_SHELL
 
 static int cmd_start(const struct shell *sh, size_t argc, char **argv)
 {
 	ARG_UNUSED(argc); ARG_UNUSED(argv);
-	if (!device_is_ready(gps_dev)) {
-		shell_error(sh, "%s not ready", gps_dev->name);
-		return -ENODEV;
+	int e = gps_start();
+
+	if (e == -ENODEV) {
+		shell_error(sh, "%s not ready", GPS_NAME);
+		return e;
 	}
-	if (atomic_get(&G.running)) {
+	if (e == -EALREADY) {
 		shell_print(sh, "already running");
 		return 0;
 	}
-	k_sem_give(&gps_go);
-	shell_print(sh, "f10 reader started on %s at %d baud", gps_dev->name, GPS_BAUD);
+	shell_print(sh, "f10 reader started on %s at %d baud", GPS_NAME, GPS_BAUD);
 	return 0;
 }
 
@@ -228,7 +278,7 @@ static int cmd_stop(const struct shell *sh, size_t argc, char **argv)
 static int cmd_stat(const struct shell *sh, size_t argc, char **argv)
 {
 	ARG_UNUSED(argc); ARG_UNUSED(argv);
-	shell_print(sh, "uart     : %s at %d baud, %s", gps_dev->name, GPS_BAUD,
+	shell_print(sh, "uart     : %s at %d baud, %s", GPS_NAME, GPS_BAUD,
 		    atomic_get(&G.running) ? "reader running" : "reader stopped");
 	shell_print(sh, "rx bytes : %llu (ring drops %llu, UART overruns %llu, framing errors %llu)",
 		    (unsigned long long)G.rx_bytes, (unsigned long long)G.ring_drops,
@@ -262,4 +312,5 @@ SHELL_STATIC_SUBCMD_SET_CREATE(gps_cmds,
 	SHELL_SUBCMD_SET_END);
 SHELL_CMD_REGISTER(gps, &gps_cmds, "DAN-F10N own GPS (f10_reader.py port) on the chosen aerosense,gps-uart", NULL);
 
-#endif /* DT_HAS_CHOSEN(aerosense_gps_uart) */
+#endif /* CONFIG_SHELL */
+#endif /* GPS_SYNTH || DT_HAS_CHOSEN(aerosense_gps_uart) */
