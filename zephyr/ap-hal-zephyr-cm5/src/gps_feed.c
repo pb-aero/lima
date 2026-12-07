@@ -23,6 +23,7 @@
 #include "gps_input.h"
 
 size_t ap_zephyr_loopback_inject(const uint8_t *buf, size_t len);   /* AP_HAL_Zephyr LoopbackUART.h */
+void vault_feed_fix(const struct f10_fix *r);                       /* vault_feed.c: UTC for its CLOCK */
 
 static uint8_t seq;
 static uint32_t sent, dropped;
@@ -32,6 +33,7 @@ void gps_on_fix_hook(const struct f10_fix *r)
 	struct gps_input m;
 	uint8_t fr[GPS_INPUT_FRAME_MAX];
 
+	vault_feed_fix(r);
 	gps_input_fields(&m, r);
 	const size_t n = gps_input_frame(fr, &m, seq++, 1, 220);
 

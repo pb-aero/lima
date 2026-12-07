@@ -38,6 +38,11 @@ if cmp -s "$T/aerovault_layout.h" "$SRC/aerovault_layout.h"; then
 else
   echo "LAYOUT: src/aerovault_layout.h is stale or hand-edited; regenerate with gen_layout.py"; fails=$((fails+1))
 fi
+# The ArduPlane image's LAYOUT head (ap-hal-zephyr-cm5 vault_feed.c closes it with run + clock; qemu/vault.sh then checks
+# the whole record with vault2's reader): the same rule.
+python3 -I "$HERE/gen_layout.py" "$T/vault2" apz > "$T/aerovault_layout_apz.h"
+if cmp -s "$T/aerovault_layout_apz.h" "$SRC/aerovault_layout_apz.h"; then echo "LAYOUT (apz head): current";
+else echo "LAYOUT: src/aerovault_layout_apz.h is stale or hand-edited; regenerate with gen_layout.py apz"; fails=$((fails+1)); fi
 for kind in ${KINDS:-clean torn full}; do
   for seed in ${SEEDS:-1 2}; do
     d="$T/$kind-$seed"; mkdir "$d"

@@ -397,7 +397,8 @@ In `clean`, all ~2,430 records come back in order with equal payloads, and times
 In `torn`, the CRC-failing sector, 3 seq holes and 3 records cut by a hole are reported the same
 way by `vault2.py` and by both C readers. The same run also checks that the compiled
 [src/aerovault_layout.h](src/aerovault_layout.h) equals `vault2.layout_payload()` today
-(1,756 bytes), so a change to `SCHEMAS` upstream fails the test.
+(1,756 bytes), so a change to `SCHEMAS` upstream fails the test. It checks the ArduPlane image's LAYOUT head
+([src/aerovault_layout_apz.h](src/aerovault_layout_apz.h), `gen_layout.py <vault2> apz`) the same way.
 
 [tests/aerovault_ring/negctl.sh](tests/aerovault_ring/negctl.sh) breaks the port one rule at a
 time. `[measured]` 6 of 6 caught:
@@ -418,6 +419,23 @@ through this C reader on the Mac. `[measured]` on the F06 flight-2 dumps from DE
 
 What this doesn't show: the C writer reproducing the boxes' bytes from their inputs. Those inputs
 aren't in a dump.
+
+## Used by the ArduPlane image (2026-12-07)
+
+`../ap-hal-zephyr-cm5` (ArduPlane under Zephyr: the CM5 replaces the 6X) builds four of these sources into its
+image for its AeroVault (its README, section 2b):
+
+- `aerovault_ring.c`, the v2 ring writer;
+- `vault.c`, the chip bring-up;
+- `landing.c`, the landing lock: parity with aeronode's `landing.py` + `gps_gate.usable_fix` in `tests/landing`;
+- `vault_mav.c`, MAVLink to v2 rows: parity with aeronode's collector, router, gate and `pack_row` in
+  `tests/vault_mav`.
+
+For that image `vault.c` gained two things that change nothing here:
+
+- The shell commands sit under `CONFIG_SHELL`; ArduPlane's console carries MAVLink.
+- The ladder's lines go through a weak `vault_print_hook()`. Here its default is `printk`; there, it is a
+  STATUSTEXT to the GCS.
 
 ## VGSA callouts (`src/vgsa.c`) — ported, host-tested, not yet wired
 

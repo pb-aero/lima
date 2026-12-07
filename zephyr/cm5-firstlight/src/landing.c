@@ -266,7 +266,7 @@ void ld_on_impact(struct landing *l, double peak, double now, ld_emit_fn emit, v
 	if (!l->has_gs || now - l->gs_t > LD_ALT_FRESH_S || l->gs_kt >= LD_IMPACT_MAX_KT) {
 		return;
 	}
-	char ex[160], p[40], hh[40], k[40];
+	char ex[192], p[40], hh[40], k[40];
 
 	ld_fmt_round(p, sizeof(p), peak, 2);
 	ld_fmt_round(hh, sizeof(hh), h, 1);

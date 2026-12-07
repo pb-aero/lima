@@ -38,6 +38,7 @@
 #include <zephyr/drivers/flash.h>
 #include <zephyr/drivers/spi.h>
 #include <zephyr/shell/shell.h>
+#include <stdarg.h>
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/crc.h>
 
@@ -47,6 +48,40 @@
 #include "../drivers/spi_rp1_poll.h"
 
 #define VAULT_NODE DT_NODELABEL(vault)
+
+/*
+ * Every line this file prints goes through vault_print_hook(), whole lines only. The default prints it on the
+ * console; the ArduPlane image (ap-hal-zephyr-cm5 vault_feed.c), whose console is MAVLink, sends it as STATUSTEXT
+ * instead (a printk there would land inside MAVLink frames).
+ */
+__weak void vault_print_hook(const char *line)
+{
+	printk("%s\n", line);
+}
+
+static void vlog(const char *fmt, ...)
+{
+	static char line[200];
+	static size_t n;
+	char tmp[200];
+	va_list ap;
+
+	va_start(ap, fmt);
+	int k = vsnprintk(tmp, sizeof(tmp), fmt, ap);
+
+	va_end(ap);
+	for (int i = 0; i < k && i < (int)sizeof(tmp) - 1; i++) {
+		if (tmp[i] == '\n' || n == sizeof(line) - 1) {
+			line[n] = 0;
+			vault_print_hook(line);
+			n = 0;
+			if (tmp[i] == '\n') {
+				continue;
+			}
+		}
+		line[n++] = tmp[i];
+	}
+}
 
 #define PAGE_SIZE      DT_PROP(VAULT_NODE, write_block_size)
 #define BLOCK_SIZE     DT_PROP(VAULT_NODE, erase_block_size)
@@ -69,7 +104,7 @@ static const struct spi_dt_spec raw =
 static const struct device *const nand = DEVICE_DT_GET(VAULT_NODE);
 
 static uint8_t page_a[PAGE_SIZE];
-static uint8_t page_b[PAGE_SIZE];
+static uint8_t page_b[PAGE_SIZE] __maybe_unused; /* the shell's self-test only */
 static bool vault_ok;
 
 /* ---- raw SPI, before (and beside) the NAND driver ---- */
@@ -110,7 +145,7 @@ static int read_status_regs(uint8_t sr[3])
 
 static void print_status_regs(const char *when, const uint8_t sr[3])
 {
-	printk("status  : %s SR-1(A0) 0x%02x%s  SR-2(B0) 0x%02x [BUF=%d ECC-E=%d OTP-E=%d]  "
+	vlog("status  : %s SR-1(A0) 0x%02x%s  SR-2(B0) 0x%02x [BUF=%d ECC-E=%d OTP-E=%d]  "
 	       "SR-3(C0) 0x%02x [BUSY=%d LUT-F=%d]\n",
 	       when, sr[0], sr[0] == 0x7C ? " (all locked)" : (sr[0] == 0 ? " (unlocked)" : ""),
 	       sr[1], !!(sr[1] & CONF_BUF), !!(sr[1] & CONF_ECC_E), !!(sr[1] & CONF_OTP_E), sr[2],
@@ -137,13 +172,13 @@ static uint32_t count_bad(bool list)
 	for (uint32_t b = 0; b < NUM_BLOCKS; b++) {
 		if (block_is_bad(b)) {
 			if (list) {
-				printk("%s%u", n ? ", " : "          bad: ", b);
+				vlog("%s%u", n ? ", " : "          bad: ", b);
 			}
 			n++;
 		}
 	}
 	if (list && n) {
-		printk("\n");
+		vlog("\n");
 	}
 	return n;
 }
@@ -156,7 +191,7 @@ static enum av_kind parse_sector(const uint8_t *sec, struct av_hdr *h)
 	return av_parse(sec, h, crc32_ieee);
 }
 
-static bool all_ff(const uint8_t *p, size_t n)
+static __maybe_unused bool all_ff(const uint8_t *p, size_t n) /* the shell only */
 {
 	for (size_t i = 0; i < n; i++) {
 		if (p[i] != 0xFF) {
@@ -181,7 +216,7 @@ int vault_probe(void)
 	vault_ok = false;
 
 	if (!spi_is_ready_dt(&raw)) {
-		printk("vault   : FAIL, SPI3 bus or CS GPIO not ready\n");
+		vlog("vault   : FAIL, SPI3 bus or CS GPIO not ready\n");
 		return -ENODEV;
 	}
 	rp1_spi_print_info(raw.bus, "spi3");
@@ -191,12 +226,12 @@ int vault_probe(void)
 
 	err = raw_read(rdid, sizeof(rdid), id, sizeof(id));
 	if (err) {
-		printk("vault   : FAIL, READ ID transfer error %d\n", err);
+		vlog("vault   : FAIL, READ ID transfer error %d\n", err);
 		return err;
 	}
 	bool id_ok = id[0] == 0xEF && id[1] == 0xAA && id[2] == 0x21;
 
-	printk("jedec   : %02x %02x %02x (want ef aa 21) -> %s\n", id[0], id[1], id[2],
+	vlog("jedec   : %02x %02x %02x (want ef aa 21) -> %s\n", id[0], id[1], id[2],
 	       id_ok ? "Winbond W25N01GV"
 	       : (id[0] == 0xFF && id[1] == 0xFF) ? "MISO idle high: nothing answering "
 						    "(power, CS pin 7, MISO pin 29?)"
@@ -209,18 +244,18 @@ int vault_probe(void)
 	/* Rung 2: status registers, and the read mode Zephyr's driver depends on. */
 	err = read_status_regs(sr);
 	if (err) {
-		printk("vault   : FAIL, status read error %d\n", err);
+		vlog("vault   : FAIL, status read error %d\n", err);
 		return err;
 	}
 	print_status_regs("boot ", sr);
 	if (!(sr[1] & CONF_BUF)) {
-		printk("          BUF=0: continuous-read (IT-type) part. Setting BUF=1, because "
+		vlog("          BUF=0: continuous-read (IT-type) part. Setting BUF=1, because "
 		       "Zephyr's driver sends column addresses.\n");
 		set_feat(REG_CONF, sr[1] | CONF_BUF);
 	}
 
 	/* Rung 3: hand the part to Zephyr's SPI-NAND driver. */
-	printk("nand    : device_init (reset, ONFI page, unlock, bad-block scan of %u blocks) ...\n",
+	vlog("nand    : device_init (reset, ONFI page, unlock, bad-block scan of %u blocks) ...\n",
 	       NUM_BLOCKS);
 	uint32_t t0 = k_cycle_get_32();
 
@@ -228,21 +263,21 @@ int vault_probe(void)
 	uint32_t init_ms = us_since(t0) / 1000;
 
 	if (err) {
-		printk("nand    : FAIL, device_init %d after %u ms (%s)\n", err, init_ms,
+		vlog("nand    : FAIL, device_init %d after %u ms (%s)\n", err, init_ms,
 		       err == -ENOSPC ? "no valid ONFI parameter page"
 		       : err == -EINVAL ? "JEDEC ID mismatch at driver reset"
 		       : err == -ETIMEDOUT ? "chip stayed BUSY / SPI timeout"
 					  : "see driver log above");
 		return err;
 	}
-	printk("nand    : ready in %u ms, %u MiB, %u-byte pages, %u-KiB blocks\n", init_ms,
+	vlog("nand    : ready in %u ms, %u MiB, %u-byte pages, %u-KiB blocks\n", init_ms,
 	       FLASH_SIZE >> 20, PAGE_SIZE, BLOCK_SIZE >> 10);
 
 	/* The driver resets the chip; make sure buffer mode and normal array access survived. */
 	read_status_regs(sr);
 	print_status_regs("after", sr);
 	if (!(sr[1] & CONF_BUF) || (sr[1] & CONF_OTP_E)) {
-		printk("          FAIL: BUF=0 or OTP-E=1 after init — the bad-block table and every "
+		vlog("          FAIL: BUF=0 or OTP-E=1 after init — the bad-block table and every "
 		       "read are suspect. IT-type parts are not supported by this probe.\n");
 		return -EIO;
 	}
@@ -250,7 +285,7 @@ int vault_probe(void)
 	/* Rung 4: bad blocks (from the driver's cached table). */
 	uint32_t bad = count_bad(true);
 
-	printk("bad     : %u of %u blocks (datasheet allows up to 20; spare pool is the margin)\n",
+	vlog("bad     : %u of %u blocks (datasheet allows up to 20; spare pool is the margin)\n",
 	       bad, NUM_BLOCKS);
 
 	/* Rung 5: read one page of the first good block, timed; say what's on it. */
@@ -264,7 +299,7 @@ int vault_probe(void)
 	uint32_t rd_us = us_since(t0);
 
 	if (err) {
-		printk("read    : FAIL, block %u page 0 error %d%s\n", blk, err,
+		vlog("read    : FAIL, block %u page 0 error %d%s\n", blk, err,
 		       err == -EBADMSG ? " (uncorrectable ECC)" : "");
 		return err;
 	}
@@ -281,12 +316,12 @@ int vault_probe(void)
 			have_h0 = true;
 		}
 	}
-	printk("read    : block %u page 0 in %u us (%u KiB/s); block is %s; sectors: %s %s %s %s\n",
+	vlog("read    : block %u page 0 in %u us (%u KiB/s); block is %s; sectors: %s %s %s %s\n",
 	       blk, rd_us, rd_us ? (uint32_t)((uint64_t)PAGE_SIZE * 1000000 / rd_us / 1024) : 0,
 	       blk_name[av_survey_page(page_a)], sect_name[k[0]], sect_name[k[1]], sect_name[k[2]],
 	       sect_name[k[3]]);
 	if (have_h0) {
-		printk("          first valid sector: seq %u, base %lld us, first-record offset %u\n",
+		vlog("          first valid sector: seq %u, base %lld us, first-record offset %u\n",
 		       h0.seq, (long long)h0.base_us, h0.first);
 	}
 
@@ -309,6 +344,7 @@ bool vault_block_is_bad(uint32_t block)
 	return block_is_bad(block);
 }
 
+#ifdef CONFIG_SHELL
 /* ---- shell ---- */
 
 static int cmd_info(const struct shell *sh, size_t argc, char **argv)
@@ -513,3 +549,4 @@ SHELL_STATIC_SUBCMD_SET_CREATE(vault_cmds,
 		      cmd_selftest, 3, 1),
 	SHELL_SUBCMD_SET_END);
 SHELL_CMD_REGISTER(vault, &vault_cmds, "W25N01GV AeroVault NAND on RP1 SPI3", NULL);
+#endif /* CONFIG_SHELL */

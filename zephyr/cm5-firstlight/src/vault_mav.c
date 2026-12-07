@@ -368,6 +368,17 @@ int vm_row(const struct vm_frame *f, int *stream, uint8_t *out, struct vm_gps *g
 	return k.ok ? (int)(k.o - out) : -1;
 }
 
+int vm_health_row(uint8_t *out, const struct vm_health *h)
+{
+	struct packer k = {out, true};
+
+	pk(&k, h->has_temp ? h->temp_c : 0, 100, 'h'); /* vault2_service.health_feed's dict, None -> 0 */
+	pk(&k, h->has_cpu ? h->cpu_pct : 0, 10, 'H');
+	pk(&k, h->has_ext5v ? h->ext5v_v : 0, 1000, 'H');
+	pk(&k, h->throttled, 1, 'I');
+	return k.ok ? (int)(k.o - out) : -1;
+}
+
 /* ── STATUSTEXT -> EVENT ───────────────────────────────────────────────────── */
 static bool py_space(unsigned c)
 {

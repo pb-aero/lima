@@ -6,6 +6,7 @@
  *                                 S <name> <value>            counters
  *   test round < lines    "x nd" per line (x as %a hex float) -> vm_pyround(x, nd) as %a
  *   test interval msgid interval_us seq sys comp tsys tcomp   -> hex of the frame
+ *   test health < lines   "has_temp temp has_cpu cpu has_ext5v ext5v throttled" -> hex of vm_health_row, or ERR
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -91,6 +92,35 @@ int main(int argc, char **argv)
 		printf("\n");
 		return 0;
 	}
-	fprintf(stderr, "usage: test feed|round|interval ...\n");
+	if (argc >= 2 && !strcmp(argv[1], "health")) {
+		char line[256];
+
+		while (fgets(line, sizeof(line), stdin)) {
+			struct vm_health h = {0};
+			int a, b, c;
+			unsigned long thr;
+			uint8_t out[16];
+
+			if (sscanf(line, "%d %lf %d %lf %d %lf %lu", &a, &h.temp_c, &b, &h.cpu_pct, &c, &h.ext5v_v, &thr) != 7) {
+				return 2;
+			}
+			h.has_temp = a;
+			h.has_cpu = b;
+			h.has_ext5v = c;
+			h.throttled = (uint32_t)thr;
+			int n = vm_health_row(out, &h);
+
+			if (n < 0) {
+				printf("ERR\n");
+				continue;
+			}
+			for (int i = 0; i < n; i++) {
+				printf("%02x", out[i]);
+			}
+			printf("\n");
+		}
+		return 0;
+	}
+	fprintf(stderr, "usage: test feed|round|interval|health ...\n");
 	return 2;
 }

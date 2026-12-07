@@ -14,7 +14,12 @@ Then (2026-12-07, "lets go with 2"): **our drivers under it.** The CM5 image now
 code instead of the mocks (§2a): ArduPilot's own ICM-45686 driver on our polled RP1 SPI driver, and f10.c reading
 the F10 and handing every fix to ArduPlane as GPS_INPUT. The fork's UART driver gained a polled mode, without which
 MAVLink on the CM5 could neither send nor receive. In QEMU, f10.c's fixes from a generated F10 become ArduPlane's
-GPS and EKF3's position, with nothing fed from outside [measured]. The NAND (AeroVault) is not in this image yet.
+GPS and EKF3's position, with nothing fed from outside [measured].
+
+Then ("It replaces the 6X", 2026-12-07): **the AeroVault in the image** (§2b). The CM5 records its own ArduPlane
+onto the W25N01GV, as vault2_service recorded the 6X on the BB boxes. The ring format, the MAVLink rows, the
+IMU, CLOCK and the landing lock are all ported, and each is parity-tested against aeronode's Python. In QEMU, on a
+RAM chip, aeronode's own `vault2.read_ring` reads back what the image wrote [measured].
 
 **It has not run on a CM5.** QEMU has no BCM2712 model. The A53 run tests the fork, the aarch64 build and ArduPlane
 itself, not the CM5's peripherals (RP1 UART, its timers, its memory map).
@@ -25,7 +30,8 @@ itself, not the CM5's peripherals (RP1 UART, its timers, its memory map).
 | Zephyr | v4.5.0 (the fork pins `3c64b79ddb`, which is not in our Zephyr clone; v4.5.0 used instead) |
 | toolchain | Zephyr SDK 1.0.1, GCC 14.3.0 `aarch64-zephyr-elf`, picolibc 1.8.10 |
 | sensors, CM5 | ICM-45686 on RP1 SPI0 (ArduPilot's Invensensev3), BB2's own GPS (f10.c) as GPS1, dummy baro, no compass |
-| sensors, QEMU | mock IMU, dummy baro, f10.c on a generated F10 (or a GPS fed over SERIAL0 by `mavgps.py`) |
+| recorder, CM5 | AeroVault (W25N01GV on RP1 SPI3) via cm5-firstlight's vault.c, written by `src/vault_feed.c` in the v2 ring format |
+| sensors, QEMU | mock IMU, dummy baro, f10.c on a generated F10 (or a GPS fed over SERIAL0 by `mavgps.py`); a 2 MiB RAM chip for the vault |
 
 ## 1. It runs: ArduPlane in QEMU (`qemu_a53_zephyr` board) [measured]
 
@@ -65,16 +71,17 @@ forever. Moving the EK3 sources off GPS doesn't help (tried). The QEMU board the
 
 ## 2. It builds for the CM5 (`cm5_zephyr` board) [measured]
 
-With the real drivers (2026-12-07; the mock-sensor build of 2026-12-04 in brackets):
+With the real drivers and the AeroVault (2026-12-07; the drivers-only build of the same day, then the mock-sensor build
+of 2026-12-04, in brackets):
 
 | | bytes |
 |---|---:|
-| code (`text` + `rodata`) | 1,644,524 (1,596,188) |
-| static data (`bss`, excluding the heap) | 660,851 (562,254): + f10.c's state and 16 KiB ring, the loopback port, the UART rings |
+| code (`text` + `rodata`) | 1,690,956 (1,644,524; 1,596,188) |
+| static data (`bss`, excluding the heap) | 928,248 (660,851; 562,254): + the vault (IMU ring 128 KiB, loopback TX ring 16 KiB, page and block tables), f10.c's state and 16 KiB ring, the UART rings |
 | malloc arena (`CONFIG_COMMON_LIBC_MALLOC_ARENA_SIZE`) | 33,554,432 set; 45,320 used in QEMU (§1) |
 | main stack | 262,144 |
-| `zephyr.bin` | 1,659,616 (1,610,368), sha256 `aac903c1…f971` |
-| RAM region used | 35,476 KB (35,304 KB) of the 64 MB the overlay gives it |
+| `zephyr.bin` | 1,704,672 (1,659,616; 1,610,368), sha256 `d77fc1af…795e` |
+| RAM region used | 35,816 KB (35,476; 35,304 KB) of the 64 MB the overlay gives it |
 
 EKF3 is inside (158 `NavEKF3_core::` symbols). Mount and terrain are compiled out (0 symbols).
 
@@ -91,7 +98,7 @@ What runs where on the CM5 image:
 | IMU (ICM-45686, RP1 SPI0, CS GPIO8) | ArduPilot's own `AP_InertialSensor_Invensensev3` (it knows the 45686), on the fork's `SPIDevice`, on LIMA's polled RP1 SPI driver (`cm5-firstlight/drivers/spi_rp1_poll.c`). hwdef: `{"icm45686", bus 0, cs 0, 1 MHz, 1 MHz, mode 0}`, `ROTATION_NONE`. cm5-firstlight's own `imu.c` is not used. | links; probe, driver and device-table entry are in the image; DT has `ardupilot-spi0` = the RP1 SPI0 node. **Not run**: QEMU has no RP1. |
 | own GPS (DAN-F10N, RP1 UART4, GPIO12/13, 230400) | cm5-firstlight's `f10.c` + `gps.c` own the UART, as `f10_reader.py` does on BB2. `src/gps_feed.c` turns each fix into a MAVLink `GPS_INPUT` (`src/gps_input.c`) and writes it into the HAL's in-memory **loopback serial port** (SERIAL2, MAVLink2). ArduPilot's GCS reads it there on its own thread; `GPS1_TYPE` 14 (MAV). f10.c's own messages go the same way as `STATUSTEXT`. | encoder host test vs pymavlink; the whole chain in QEMU on a generated F10 (below) |
 | MAVLink (SERIAL0, RP1 UART0) | the fork's UART driver, **polled**: RP1's UARTs have no interrupt in Zephyr's devicetree, so Zephyr gives them its no-IRQ API and every `uart_irq_*` call the fork made was a silent no-op. A thread at the top preemptible priority now moves bytes every 100 µs (10 kHz tick); TX is paced from the baud rate so `uart_poll_out` never spins on a full FIFO. | QEMU with SERIAL0 forced polled: same results as before (below) |
-| NAND (AeroVault) | **not done.** ArduPilot doesn't know AeroVault, the vault shell commands can't come along (the console carries MAVLink), and what the image should record there is undecided. | |
+| NAND (AeroVault) | `src/vault_feed.c` (§2b): the 6X's recorder role, in the image. cm5-firstlight's `vault.c` brings the chip up (its shell is compiled out; its ladder lines go to the GCS as STATUSTEXT). | the whole record path in QEMU on a RAM chip, read by aeronode's reader (§2b). **Not run on the chip.** |
 
 **Why a loopback port, not a direct call.** f10.c runs on its own thread; ArduPilot's GPS state belongs to its
 scheduler. Handing the fix over as a MAVLink message keeps every write to ArduPilot's state on ArduPilot's own
@@ -133,6 +140,92 @@ ArduPilot forwards them to SERIAL0 as well, so a GCS sees the raw `GPS_INPUT`, a
 the polled TX pacing holds 115200 on the real UART; the IMU's mounting rotation; SPI above 1 MHz; RP1 SPI register
 access per byte at ArduPilot's IMU rate (CPU cost unmeasured).
 
+## 2b. The AeroVault: the CM5 replaces the 6X (2026-12-07)
+
+On the BB boxes, `vault2_service.py` recorded the 6X's MAVLink, the IMU and the audio into one v2 ring on the
+W25N01GV. It also locked the chip after a hard landing. The CM5 is now the flight controller, so the same job runs
+inside the ArduPlane image, in `src/vault_feed.c` (one thread, every 10 ms). Its records are the same, in the same
+format:
+
+| record | where it comes from on the CM5 | the Python it matches, and the test |
+|---|---|---|
+| rows (attitude, gps_raw, baro, global_position, vfr_hud, vibration, sys_status, ekf_status) | ArduPlane's **own MAVLink output**. The loopback port (SERIAL2) now keeps a 16 KiB TX ring that the vault drains. The vault asks for each stream there with `SET_MESSAGE_INTERVAL`, every 30 s, at twice V2_RATES. ATTITUDE is asked at 40, because ArduPilot refuses faster than 1.25 loop periods. `cm5-firstlight/src/vault_mav.c` parses it: v1, v2 and signed frames, CRC from pymavlink's table, resync byte by byte after damage. | `mavlink_source` decode → `RateGate(V2_RATES)` → `pack_row`: byte-identical. `cm5-firstlight/tests/vault_mav` (5 seeds × 20,000 frames, 23/23 mutants) |
+| events | ArduPlane's STATUSTEXT, `v2_start`, `imu_header`, the landing lock's | the collector's statustext event: same JSON (same test) |
+| IMU | ArduPilot's IMU instance 0, **every raw sample**. A hook was added to `AP_InertialSensor_Backend::_notify_new_{accel,gyro}_raw_sample` (`InsTap`, fork patch); `src/ins_tap.c` pairs and scales the samples and fills a lock-free ring. They are kept on a grid of `step = rint(rate / 400)`, the rate taken from the samples' own times. | `<IHH` + n × 6 int16, 2048 LSB/g, 16.4 LSB/dps, as vault2 |
+| CLOCK | 1 Hz: monotonic µs + UTC from f10.c's last fix | `<qq`, only once a UTC exists |
+| health | 1 Hz: `cpu_pct` from Zephyr's thread runtime stats. `temp_c`, `ext5v_v` and `throttled` are 0 (absent): Zephyr has no VideoCore mailbox or PMIC driver | `pack_row("health")`, None → 0: 5000/5000 per seed, 2 mutants (`tests/vault_mav`) |
+| LAYOUT | at start and every 600 s: vault2's `layout_payload` (generated header `aerovault_layout_apz.h`) + `run` + `clock` | `tests/aerovault_ring` checks the header is current |
+| landing lock | `cm5-firstlight/src/landing.c`, fed with the gps_raw rows the gate kept and the full-rate IMU's 20 ms mean \|a\|. When it fires: SEAL + LOCK, flush, then nothing more is written | `landing.py` + `gps_gate.usable_fix`: `tests/landing` (3 × 400 flights, 18/18 mutants) |
+
+It is always on and cyclic, like `vault2_service --append`:
+
+- A chip holding earlier v2 runs is continued; one holding anything else is refused.
+- **A chip whose newest record is LOCK stays locked:** that run writes nothing. On the CM5 the chip itself is the
+  lock file.
+- What the vault does goes to the GCS as STATUSTEXT from component 155 (`MAV_COMP_ID_LOG`).
+
+There is no audio: the CM5 board has no microphone path.
+
+**QEMU, end to end** (`qemu/vault.sh 90`, [measured] 2026-12-07). The QEMU image writes to a 16-block RAM chip
+(`src/vault_chip_ram.c`) instead of the NAND. The script boots ArduPlane with f10.c on the generated F10, dumps
+`vault_ram` through the gdb stub, and reads it with **aeronode's own `vault2.read_ring` / `decode_records`** at the
+pin (`qemu/vault_decode.py`). No LIMA C is used to decode:
+
+```
+chip: 16 blocks, 1048 sectors written; good 1048, bad 0, partial records dropped 0, seq 0..1047
+records: 6013 over 89.4 s of the vault clock
+  imu_header: {'rate_hz': 1009.0, 'step': 3, 'kept_hz': 336.333, ...}
+  attitude          2217 rows   24.82 /s  (gate 25)
+  gps_raw            447 rows    5.00 /s  (gate 5)   last lat 12.3 lon 45.6 fix 3 sats 12
+  baro               894 rows   10.00 /s  (gate 10)
+  global_position    447 rows    5.00 /s  (gate 5)
+  vfr_hud            447 rows    5.00 /s  (gate 5)
+  vibration          179 rows    2.00 /s  (gate 2)
+  sys_status          89 rows    1.00 /s  (gate 1)
+  ekf_status          89 rows    1.00 /s  (gate 1)
+  health              89 rows    1.00 /s             cpu_pct 25.4
+IMU: 995 records, 28821 samples, source index rate 1008.6/s, kept 336.2/s, 0 index holes; mean accel (0, 0, -1) g
+last CLOCK: mono 92.027 s -> UTC 2026-01-01T00:01:31.83 (the synthetic F10's date); offset spread 51.6 ms
+seal 0, lock 0
+PASS
+```
+
+The check also passes on LAYOUT (vault2's own row schemas and stream types), `v2_start` and `imu_header`.
+
+Negative controls:
+
+- One flipped byte in the dump: 1 bad sector, FAIL.
+- The first run, before the fix below: an all-zero chip, 15 FAILs.
+
+**Found on the way: the HAL busy-waited.** On the first run the vault thread never ran: it sat in Zephyr's ready
+queue (`thread_state` 0x80, by gdb) while `main` sat in `arch_busy_wait`. The fork's
+`Scheduler::delay_microseconds` called `k_busy_wait`, and ArduPilot's main loop waits for each IMU sample in that
+call at `PRIORITY_MAIN` (8). So **every thread below priority 8 was starved**, Zephyr's idle thread included. The
+ChibiOS and Linux HALs sleep there; the fork now does the same (`k_usleep`, at least one tick, as ChibiOS). The same
+run's `mavf10.py` still passes (GPS1 and EKF3 position).
+
+Two more fixes came out of the run:
+
+- ATTITUDE came in at 1/s, because the 50 Hz ask was refused ("Requested rate for message ID 30 too fast"). It is
+  now asked at 40 Hz.
+- The IMU rate measured at start read 390/s. The ring's oldest samples date from INS calibration; the steady rate is
+  1009/s. Mean20 runs on this rate, so a wrong one would stretch the landing lock's 20 ms window to about 50 ms. The
+  rate is now taken from two 2 s windows that agree within 2%, and a later move of more than 5% resets it with a new
+  `imu_header`.
+
+**Open:**
+
+- **Not run on the chip or a CM5.** The bring-up survey reads the first page of every block at 1 MHz SPI.
+  Firstlight's ladder suggests about 16 s [estimated, not timed in this image]. Records before the survey ends are
+  lost: ArduPlane's first seconds.
+- **The lock has no release.** How a locked chip is pulled and cleared on the CM5 (a MAVLink command? a bench
+  tool?) is Peter's call.
+- CLOCK pairs the F10's last fix with the time the vault saw it; the fix's latency is not corrected (offset spread
+  in QEMU: 52 ms).
+- The health row is cpu_pct only.
+- A vault STATUSTEXT longer than 50 characters goes out as chunks with an id. ArduPilot forwards them, but QEMU's
+  console view splits them.
+
 ## 3. Files
 
 - `hwdef/cm5_zephyr/`, `hwdef/qemu_a53_zephyr/`:
@@ -150,7 +243,12 @@ access per byte at ArduPilot's IMU rate (CPU cost unmeasured).
   SERIAL0 forced polled. Its one PL011 carries both the console and MAVLink, over the board's 128 MiB.
   `CONFIG_QEMU_ICOUNT=n` gives real time.
 - `src/gps_input.c`: an f10.c fix as a MAVLink 2 `GPS_INPUT`; `STATUSTEXT`; the framing. Pure C.
-- `src/gps_feed.c`: the hooks gps.c calls (each fix, each message) into the loopback port; starts the reader at boot.
+- `src/gps_feed.c`: the hooks gps.c calls (each fix, each message) into the loopback port; starts the reader at boot;
+  hands each fix's UTC to the vault.
+- `src/vault_feed.c`: the AeroVault writer thread (§2b).
+- `src/ins_tap.c/.h`: ArduPilot's raw IMU samples (the fork's `ap_zephyr_ins_sample` hook) into a ring for the vault.
+- `src/vault_chip.h`, `vault_chip_nand.c` (CM5: cm5-firstlight's vault.c bring-up, the bad-block table, the flash
+  API), `vault_chip_ram.c` (QEMU: 16 blocks in RAM, erased to 0xFF, programmed by AND).
 - `tests/gps_input/`: `run.sh` — the encoder against pymavlink, then the mutants.
 - `fork-fixes.patch`: `git diff` against the fork at `8cd34889`.
 - `qemu/run.sh`: build, link, boot, check.
@@ -158,6 +256,8 @@ access per byte at ArduPilot's IMU rate (CPU cost unmeasured).
 - `qemu/mavf10.py`: f10.c on the generated F10 as GPS1; passes on the fix and EKF3's position.
 - `qemu/mavgps.py`: feeds a GPS over SERIAL0 and watches EKF3. In the current QEMU image it competes with the f10
   feed for GPS1.
+- `qemu/vault.sh`: `run.sh mavf10.py`, then dumps the RAM chip through the gdb stub and runs `qemu/vault_decode.py`:
+  aeronode's vault2 reader (fetched from `` at the pin) on what the image wrote.
 
 ## 4. Build and run
 
@@ -211,6 +311,9 @@ gdb stub is on `127.0.0.1:1234`.
 | `UARTDriver.cpp/.h`, `Kconfig` | **polled mode**: a UART whose DT node has no `interrupts` (or one forced with `CONFIG_AP_HAL_UART_FORCE_POLL_MASK`) is serviced by one thread at `K_PRIO_PREEMPT(0)` every `CONFIG_AP_HAL_UART_POLL_PERIOD_US` (100). RX: `uart_poll_in` into the RX ring. TX: the ring into `uart_poll_out`, no faster than the FIFO drains at the baud rate | Zephyr gives a PL011 without IRQs its no-IRQ API (`uart_pl011.c` `pl011_driver_api_noirq`), so the fork's `uart_irq_*` calls did nothing: on the CM5 SERIAL0 would never have sent or received a byte. It only worked in QEMU, whose PL011 has an IRQ. |
 | `LoopbackUART.cpp/.h`, `HAL_Zephyr_Class.cpp` | `HAL_ZEPHYR_LOOPBACK_SERIAL n` makes SERIALn an in-memory port; board C code writes into it with `ap_zephyr_loopback_inject()` | the GPS hand-off (§2a) |
 | `app/CMakeLists.txt` | includes the board's `dts_root.cmake`, if any, before `find_package(Zephyr)` | the RP1 SPI binding lives in LIMA; `DTS_ROOT` must be set before Zephyr is found |
+| `Scheduler.cpp` `delay_microseconds` | sleeps (`k_usleep`, at least one tick), as the ChibiOS and Linux HALs do | it busy-waited: ArduPilot's main loop waits for each IMU sample there at priority 8, so every thread below it never ran (§2b) |
+| `InsTap.cpp/.h`, `AP_InertialSensor_Backend.cpp` | `ap_zephyr_ins_sample()` (weak no-op) called after AP_Module's raw-sample hooks, on Zephyr only | the vault's IMU record: every raw sample, as ArduPilot rotated and calibrated it |
+| `LoopbackUART.cpp/.h` | a 16 KiB TX ring with `ap_zephyr_loopback_drain()`; `txspace()` reports it | ArduPlane's own MAVLink out of SERIAL2 is the vault's row source (§2b); before, the port discarded TX |
 
 **64-bit ARM (aarch64) specific.** The fork ships one board, BeagleV-Fire (RISC-V U54, no MMU in Zephyr). Its README
 walks through a Cortex-R5F example (BeagleBone AI-64) that is not in the tree. There is no 64-bit ARM target.
@@ -244,7 +347,7 @@ So `mkdir` failed and `errno` was read without a fault. The CM5 board turns terr
 | fits stock rpi_5 (512 KiB) | yes | no; the RAM region must be widened (unverified on hardware) |
 | sensors | ours, via DAL frames | ArduPilot's own drivers on Zephyr buses (the IMU), or ours handing data in over MAVLink (the GPS) |
 | has run | QEMU A53: holds the fed tilt, negative control | QEMU A53: boots, MAVLink, EKF3 active with a fed GPS |
-| changes to upstream | none (shims live in our app) | 15 files of a one-person fork (off upstream since 2026-06-05), plus board config |
+| changes to upstream | none (shims live in our app) | 19 files of a one-person fork (off upstream since 2026-06-05), plus board config |
 | upkeep | follows upstream EKF3 directly | tied to the fork's merges, or we carry the patch |
 
 **Reading** (an engineering view, not a ruling): if the CM5's job is the AeroNode functions (VGSA, vault,
@@ -252,7 +355,7 @@ callouts) with an attitude estimate, the library route gives EKF3 at about a ten
 dependency. If the CM5 should be an ArduPilot autopilot, the fork now demonstrably works on aarch64. Still to do:
 
 - check the memory map on a real CM5 and boot it there (then the open bench items in §2a);
-- the NAND (AeroVault): what it records, and how it is reached without the shell;
+- the AeroVault on the real chip (§2b, in QEMU on a RAM chip so far), and how a locked chip is released;
 - baro (BMP581, I2C) and compass: still the dummy baro and none;
 - carry the patch, or upstream it to the fork.
 

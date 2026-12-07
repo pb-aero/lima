@@ -62,5 +62,7 @@ mutant ekf_round3      's/pk(\&k, PR(f32(m + 0), 4), 1000/pk(\&k, PR(f32(m + 0),
 mutant nonfinite_kept  's/k->ok = false;/k->ok = true;/'
 mutant interval_notrim 's/while (len > 1 \&\& pl\[len - 1\] == 0) {/while (0) {/'
 mutant gps_before_gate 's/if (s == VM_GPS_RAW \&\& f->on_gps) {/if (0) {/'
+mutant health_cpu_x100 's/h->cpu_pct : 0, 10, /h->cpu_pct : 0, 100, /'
+mutant health_none_nan 's/h->has_temp ? h->temp_c : 0, 100/h->has_temp ? h->temp_c : NAN, 100/'
 echo "negative controls: $caught/$total caught"
 [ $ok -eq 0 ] && [ $caught -eq $total ]

@@ -103,6 +103,14 @@ struct vm_gps {
  * *gps is filled for GPS_RAW_INT when non-NULL.
  */
 int vm_row(const struct vm_frame *f, int *stream, uint8_t *out, struct vm_gps *gps);
+/* The box's own health row (vault2_service.health_feed: temp_c, cpu_pct, ext5v_v, throttled; absent = None). */
+struct vm_health {
+	bool has_temp, has_cpu, has_ext5v;
+	double temp_c, cpu_pct, ext5v_v;
+	uint32_t throttled;
+};
+int vm_health_row(uint8_t *out, const struct vm_health *h);
+
 /* The stream a message id feeds (-1: none), without decoding it. */
 int vm_stream_of(uint32_t msgid);
 

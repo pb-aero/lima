@@ -335,6 +335,32 @@ def main() -> int:
     print(f"  SET_MESSAGE_INTERVAL frames vs pymavlink: {ok}/200 agree")
     if ok != 200:
         fails += 1
+
+    # the health row (the CM5 fills it from Zephyr's own counters; None -> 0, as vault2_service.health_feed's dict)
+    def hv(lo, hi):
+        r = rng.random()
+        if r < 0.15:
+            return None
+        if r < 0.2:
+            return rng.choice([NAN, INF, -INF, -0.0, 1e300, -1e300])
+        if r < 0.4:
+            return rng.randint(int(lo * 100), int(hi * 100)) / 100 + rng.choice([0, 0.005, -0.005, 0.0005, 0.05])
+        return rng.uniform(lo, hi)
+    cases = [(hv(-400, 400), hv(-10, 7000), hv(-70, 70), rng.choice([0, 1, 0x50005, 2**32 - 1, rng.randrange(2**32)]))
+             for _ in range(5000)]
+    lines = "".join(f"{int(t is not None)} {0.0 if t is None else t!r} {int(c is not None)} {0.0 if c is None else c!r} "
+                    f"{int(e is not None)} {0.0 if e is None else e!r} {thr}\n" for t, c, e, thr in cases)
+    got = subprocess.run([BIN, "health"], input=lines.encode(), capture_output=True, check=True).stdout.decode().split()
+    ok = 0
+    for (t, c, e, thr), g in zip(cases, got):
+        try:
+            want = V.pack_row("health", {"temp_c": t, "cpu_pct": c, "ext5v_v": e, "throttled": thr}).hex()
+        except (ValueError, OverflowError):
+            want = "ERR"                       # a NaN or inf: pack_row raises, so the row is lost
+        ok += g == want
+    print(f"  health rows vs vault2.pack_row: {ok}/{len(cases)} agree")
+    if ok != len(cases) or len(got) != len(cases):
+        fails += 1
     print("PASS" if not fails else f"FAIL ({fails})")
     return 1 if fails else 0
 

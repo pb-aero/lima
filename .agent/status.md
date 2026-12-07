@@ -34,6 +34,14 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   **Peter ruled 2026-12-07: the CM5's ArduPlane REPLACES the Pixhawk 6X.** So AeroVault in that image records the CM5's
   own ArduPlane (its MAVLink via the loopback TX -> vault rows), the IMU via a raw-sample hook, CLOCK from the F10, the
   landing lock ported; audio impossible until an RP1 I2S driver exists; offload no longer over Wi-Fi (flex to Linux).
+  **Done in QEMU, 2026-12-07 (uncommitted -> see git log):** `src/vault_feed.c` = vault2_service in the image: rows from
+  ArduPlane's own MAVLink (loopback TX ring, SET_MESSAGE_INTERVAL at 2x V2_RATES, ATTITUDE 40), IMU every raw sample
+  (fork InsTap hook, step = rint(rate/400), rate from two steady 2 s windows), CLOCK from f10 UTC, health = cpu_pct only,
+  LAYOUT, landing lock -> SEAL+LOCK, a LOCK-ended chip stays locked. `qemu/vault.sh`: RAM chip dumped via gdb, read by
+  aeronode's own vault2.read_ring: every stream at its V2_RATE, 0 bad sectors, PASS; byte-flip negative control FAILs.
+  Parity: vault_mav 23/23 mutants (+health 5000/5000), landing 18/18, ring header checks. Fork fix: HAL
+  delay_microseconds busy-waited at prio 8 and starved all lower threads -> k_usleep. Patch 19 files. cm5 image builds.
+  OPEN: not on the chip/CM5; lock release mechanism = Peter's call; survey ~16 s at 1 MHz loses boot records.
 - **Own GPS** (`src/f10.c` + `src/gps.c`): port of aeronode `scripts/sensors/f10_reader.py` @450cc88 (BB2's
   DAN-F10N, UBX 230400) — framer, PVT+DOP join, MON-RF/NAV-SAT, stuck cold restart, MGA warm start + DBD dumps, every
   print. Parity runs the Python's own main() under a fake F10: 80/80 host scenarios byte-identical, 19/19 mutants,

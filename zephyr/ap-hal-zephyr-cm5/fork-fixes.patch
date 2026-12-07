@@ -95,6 +95,52 @@ index 300100d05f..b44cc41694 100755
          &i2cDeviceManager,
          &spiDeviceManager,
          &wspiDeviceManager,
+diff --git a/libraries/AP_HAL_Zephyr/InsTap.cpp b/libraries/AP_HAL_Zephyr/InsTap.cpp
+new file mode 100644
+index 0000000000..4fc96c6c70
+--- /dev/null
++++ b/libraries/AP_HAL_Zephyr/InsTap.cpp
+@@ -0,0 +1,13 @@
++#include <AP_HAL/AP_HAL.h>
++
++#if CONFIG_HAL_BOARD == HAL_BOARD_ZEPHYR
++
++#include "InsTap.h"
++
++extern "C" __attribute__((weak)) void ap_zephyr_ins_sample(uint8_t instance, uint8_t kind, float x, float y,
++                                                           float z, uint64_t sample_us)
++{
++    (void)instance; (void)kind; (void)x; (void)y; (void)z; (void)sample_us;
++}
++
++#endif
+diff --git a/libraries/AP_HAL_Zephyr/InsTap.h b/libraries/AP_HAL_Zephyr/InsTap.h
+new file mode 100644
+index 0000000000..b4ef6eb795
+--- /dev/null
++++ b/libraries/AP_HAL_Zephyr/InsTap.h
+@@ -0,0 +1,21 @@
++#pragma once
++
++// The board's tap on ArduPilot's IMU: every raw sample at the backend's full rate, as
++// AP_InertialSensor_Backend::_notify_new_accel_raw_sample / _notify_new_gyro_raw_sample get it
++// (rotated to the board frame and calibrated; accel m/s^2, gyro rad/s), with the sample time those
++// functions settled on. Called from the sensor's bus thread, accel then gyro per FIFO sample for the
++// Invensense drivers. The default (InsTap.cpp) is weak and does nothing; board code overrides it.
++
++#include <stdint.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++enum { AP_ZEPHYR_INS_ACCEL = 0, AP_ZEPHYR_INS_GYRO = 1 };
++
++void ap_zephyr_ins_sample(uint8_t instance, uint8_t kind, float x, float y, float z, uint64_t sample_us);
++
++#ifdef __cplusplus
++}
++#endif
 diff --git a/libraries/AP_HAL_Zephyr/Kconfig b/libraries/AP_HAL_Zephyr/Kconfig
 index 7d420af3ef..6d5e93822d 100755
 --- a/libraries/AP_HAL_Zephyr/Kconfig
@@ -129,10 +175,10 @@ index 7d420af3ef..6d5e93822d 100755
  	default 0
 diff --git a/libraries/AP_HAL_Zephyr/LoopbackUART.cpp b/libraries/AP_HAL_Zephyr/LoopbackUART.cpp
 new file mode 100644
-index 0000000000..30e958a006
+index 0000000000..23c89012b0
 --- /dev/null
 +++ b/libraries/AP_HAL_Zephyr/LoopbackUART.cpp
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,132 @@
 +#include "LoopbackUART.h"
 +
 +#if CONFIG_HAL_BOARD == HAL_BOARD_ZEPHYR && defined(HAL_ZEPHYR_LOOPBACK_SERIAL)
@@ -149,6 +195,7 @@ index 0000000000..30e958a006
 +    }
 +    k_spinlock_key_t key = k_spin_lock(&_lock);
 +    ring_buf_init(&_rx, RX_BUF_SIZE, _rx_buf);
++    ring_buf_init(&_tx, TX_BUF_SIZE, _tx_buf);
 +    _initialized = true;
 +    k_spin_unlock(&_lock, key);
 +}
@@ -203,25 +250,82 @@ index 0000000000..30e958a006
 +    return true;
 +}
 +
++size_t LoopbackUART::_write(const uint8_t *buffer, size_t size)
++{
++    if (!_initialized || buffer == nullptr) {
++        return 0;
++    }
++    k_spinlock_key_t key = k_spin_lock(&_lock);
++    uint32_t put = ring_buf_put(&_tx, buffer, (uint32_t)size);
++    k_spin_unlock(&_lock, key);
++    _tx_dropped += (uint32_t)size - put;
++    return put;
++}
++
++uint32_t LoopbackUART::txspace()
++{
++    if (!_initialized) {
++        return 0;
++    }
++    k_spinlock_key_t key = k_spin_lock(&_lock);
++    uint32_t n = ring_buf_space_get(&_tx);
++    k_spin_unlock(&_lock, key);
++    return n;
++}
++
++bool LoopbackUART::tx_pending()
++{
++    if (!_initialized) {
++        return false;
++    }
++    k_spinlock_key_t key = k_spin_lock(&_lock);
++    bool p = !ring_buf_is_empty(&_tx);
++    k_spin_unlock(&_lock, key);
++    return p;
++}
++
++size_t LoopbackUART::drain(uint8_t *buf, size_t len)
++{
++    if (!_initialized || buf == nullptr) {
++        return 0;
++    }
++    k_spinlock_key_t key = k_spin_lock(&_lock);
++    uint32_t n = ring_buf_get(&_tx, buf, (uint32_t)len);
++    k_spin_unlock(&_lock, key);
++    return n;
++}
++
 +extern "C" size_t ap_zephyr_loopback_inject(const uint8_t *buf, size_t len)
 +{
 +    return zephyr_loopback_uart.inject(buf, len);
 +}
 +
++extern "C" size_t ap_zephyr_loopback_drain(uint8_t *buf, size_t len)
++{
++    return zephyr_loopback_uart.drain(buf, len);
++}
++
++extern "C" uint32_t ap_zephyr_loopback_tx_dropped(void)
++{
++    return zephyr_loopback_uart.tx_dropped();
++}
++
 +#endif
 diff --git a/libraries/AP_HAL_Zephyr/LoopbackUART.h b/libraries/AP_HAL_Zephyr/LoopbackUART.h
 new file mode 100644
-index 0000000000..c5a2ab13ac
+index 0000000000..042cc6a51a
 --- /dev/null
 +++ b/libraries/AP_HAL_Zephyr/LoopbackUART.h
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,69 @@
 +#pragma once
 +
 +// An in-memory serial port: what the board's own C code writes with
 +// ap_zephyr_loopback_inject() is what ArduPilot reads from SERIAL<HAL_ZEPHYR_LOOPBACK_SERIAL>.
 +// Run MAVLink on it and board code can hand ArduPilot messages (e.g. GPS_INPUT from a GPS
 +// driver that owns its own UART) through the GCS's own thread. What ArduPilot writes to it
-+// is discarded; txspace() is 0, so the GCS generates no telemetry for it.
++// (its telemetry: the AeroVault's rows) waits in a TX ring for ap_zephyr_loopback_drain();
++// txspace() is that ring's free space, so the GCS sends only what fits and never tears a
++// message (it checks the space for a whole message first).
 +
 +#include <zephyr/kernel.h>
 +#include <zephyr/sys/ring_buffer.h>
@@ -234,6 +338,10 @@ index 0000000000..c5a2ab13ac
 +#endif
 +// Any thread. Returns the bytes taken: 0 until ArduPilot has opened the port, or when full.
 +size_t ap_zephyr_loopback_inject(const uint8_t *buf, size_t len);
++// Any thread. Takes up to len bytes ArduPilot wrote; returns how many.
++size_t ap_zephyr_loopback_drain(uint8_t *buf, size_t len);
++// Bytes ArduPilot wrote that did not fit (only a non-MAVLink writer can cause this).
++uint32_t ap_zephyr_loopback_tx_dropped(void);
 +#ifdef __cplusplus
 +}
 +#endif
@@ -243,12 +351,15 @@ index 0000000000..c5a2ab13ac
 +class LoopbackUART : public AP_HAL::UARTDriver {
 +public:
 +    bool is_initialized() override { return _initialized; }
-+    bool tx_pending() override { return false; }
-+    uint32_t txspace() override { return 0; }
-+    uint32_t get_baud_rate() const override { return 115200; }
-+    uint32_t bw_in_bytes_per_second() const override { return 11520; }
++    bool tx_pending() override;
++    uint32_t txspace() override;
++    // memory, not a wire: report a fast link so the GCS's stream scheduling is not throttled
++    uint32_t get_baud_rate() const override { return 921600; }
++    uint32_t bw_in_bytes_per_second() const override { return 92160; }
 +
 +    size_t inject(const uint8_t *buf, size_t len);
++    size_t drain(uint8_t *buf, size_t len);
++    uint32_t tx_dropped() const { return _tx_dropped; }
 +
 +    uint32_t get_total_rx_bytes() const override { return _rx_total; }
 +    uint32_t get_total_dropped_rx_bytes() const override { return _rx_dropped; }
@@ -259,16 +370,19 @@ index 0000000000..c5a2ab13ac
 +    void _flush() override {}
 +    uint32_t _available() override;
 +    ssize_t _read(uint8_t *buffer, uint16_t count) override;
-+    size_t _write(const uint8_t *buffer, size_t size) override { return size; }
++    size_t _write(const uint8_t *buffer, size_t size) override;
 +    bool _discard_input() override;
 +
 +private:
 +    static constexpr uint32_t RX_BUF_SIZE = 4096;
++    static constexpr uint32_t TX_BUF_SIZE = 16384;
 +    uint8_t _rx_buf[RX_BUF_SIZE];
++    uint8_t _tx_buf[TX_BUF_SIZE];
 +    struct ring_buf _rx;
++    struct ring_buf _tx;
 +    struct k_spinlock _lock;
 +    volatile bool _initialized = false;
-+    uint32_t _rx_total = 0, _rx_dropped = 0;
++    uint32_t _rx_total = 0, _rx_dropped = 0, _tx_dropped = 0;
 +};
 +
 +}
@@ -363,6 +477,25 @@ index cbf40aee4a..918dabf38e 100755
          uint8_t byte;
          if (uart_fifo_read(dev, &byte, 1) == 1) {
              AP::RC().process_byte(byte, baud);
+diff --git a/libraries/AP_HAL_Zephyr/Scheduler.cpp b/libraries/AP_HAL_Zephyr/Scheduler.cpp
+index 591f50e202..2a59406265 100755
+--- a/libraries/AP_HAL_Zephyr/Scheduler.cpp
++++ b/libraries/AP_HAL_Zephyr/Scheduler.cpp
+@@ -99,7 +99,13 @@ void Scheduler::delay(uint16_t ms)
+ 
+ void Scheduler::delay_microseconds(uint16_t us)
+ {
+-    k_busy_wait(us);
++    // Sleep, as the ChibiOS and Linux HALs do: ArduPilot's main loop waits for each IMU sample in here, and a
++    // busy-wait at PRIORITY_MAIN starved every thread below it (LIMA, 7 Dec 2026: the vault writer at 10 never ran).
++    // Like ChibiOS, at least one tick (100 us at 10 kHz).
++    if (us == 0) {
++        return;
++    }
++    k_usleep(us);
+ }
+ 
+ void Scheduler::register_timer_process(AP_HAL::MemberProc proc)
 diff --git a/libraries/AP_HAL_Zephyr/UARTDriver.cpp b/libraries/AP_HAL_Zephyr/UARTDriver.cpp
 index 7188e7cdbf..18dc5fe6da 100755
 --- a/libraries/AP_HAL_Zephyr/UARTDriver.cpp
@@ -695,3 +828,37 @@ index 4caa305b2a..3285dd3744 100755
  static inline void *memmem(const void *haystack, size_t hlen,
                              const void *needle,   size_t nlen)
  {
+diff --git a/libraries/AP_InertialSensor/AP_InertialSensor_Backend.cpp b/libraries/AP_InertialSensor/AP_InertialSensor_Backend.cpp
+index 4689f5d321..b356f275d3 100644
+--- a/libraries/AP_InertialSensor/AP_InertialSensor_Backend.cpp
++++ b/libraries/AP_InertialSensor/AP_InertialSensor_Backend.cpp
+@@ -10,6 +10,9 @@
+ #if AP_MODULE_SUPPORTED
+ #include <AP_Module/AP_Module.h>
+ #endif
++#if CONFIG_HAL_BOARD == HAL_BOARD_ZEPHYR
++#include <AP_HAL_Zephyr/InsTap.h>
++#endif
+ #include <stdio.h>
+ 
+ #ifndef AP_HEATER_IMU_INSTANCE
+@@ -324,6 +327,9 @@ void AP_InertialSensor_Backend::_notify_new_gyro_raw_sample(uint8_t instance,
+     // call gyro_sample hook if any
+     AP_Module::call_hook_gyro_sample(instance, dt, gyro);
+ #endif
++#if CONFIG_HAL_BOARD == HAL_BOARD_ZEPHYR
++    ap_zephyr_ins_sample(instance, AP_ZEPHYR_INS_GYRO, gyro.x, gyro.y, gyro.z, sample_us);
++#endif
+ 
+     // push gyros if optical flow present
+     if (hal.opticalflow) {
+@@ -588,6 +594,9 @@ void AP_InertialSensor_Backend::_notify_new_accel_raw_sample(uint8_t instance,
+     // call accel_sample hook if any
+     AP_Module::call_hook_accel_sample(instance, dt, accel, fsync_set);
+ #endif    
++#if CONFIG_HAL_BOARD == HAL_BOARD_ZEPHYR
++    ap_zephyr_ins_sample(instance, AP_ZEPHYR_INS_ACCEL, accel.x, accel.y, accel.z, sample_us);
++#endif
+     
+     _imu.calc_vibration_and_clipping(instance, accel, dt);
+ 

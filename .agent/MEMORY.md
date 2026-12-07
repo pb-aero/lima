@@ -2227,6 +2227,19 @@ value you changed** before believing a rebuild tested it. Same family as §3 "ow
   Kconfig. RP1 UARTs have no IRQs in bcm2712.dtsi → poll; a 16-byte FIFO at 230400 fills in ~0.7 ms.
 - A fake port's "next read is non-blocking" flag must be set only when that read will happen (read_now skips the read
   when in_waiting is 0) — a leaked flag silently skipped 50 ms of fake time.
+- **AP_HAL_Zephyr's `delay_microseconds` busy-waited (`k_busy_wait`)** (2026-12-07, fixed in fork-fixes.patch). ArduPlane's
+  main loop waits for each IMU sample there at PRIORITY_MAIN (8), so EVERY Zephyr thread at a lower priority (higher
+  number) never ran, the idle thread included; nothing failed loudly. Found by gdb: the thread's `base.thread_state` =
+  0x80 (QUEUED = ready, never scheduled) while `main` sat in `arch_busy_wait`. If a board thread "does nothing", check
+  this first. ChibiOS and Linux sleep there; the fork now uses `k_usleep`.
+- **ArduPilot refuses a MAVLink stream faster than 1.25 loop periods** (`GCS_MAVLINK::cap_message_interval`: refused if
+  interval_ms*800 < loop_period_us). Plane's 50 Hz loop caps any stream at 40 Hz. The refused ask leaves the OLD rate,
+  and only a STATUSTEXT "Requested rate for message ID n too fast" says so.
+- Don't measure an IMU's rate from a ring's backlog at start: the oldest samples date from INS calibration (QEMU:
+  390/s, then 1009/s steady). Take the rate when two windows agree.
+- Picolibc's printf is integer-only by default: `%f` prints nothing useful without `CONFIG_PICOLIBC_IO_FLOAT=y`.
+- Dump a QEMU global with the SDK gdb on the stub: `dump binary memory f &sym ((char*)&sym)+sizeof(sym)`. A symbol
+  nothing references is gone from the ELF (gc-sections), so it can't be printed.
 
 ## `[measured]` 2026-12-04 — BB1 GPS interference check over the direct cable (Peter: "can you see any interference on the gps?")
 BB1 on the Mac's USB Ethernet (en8): reach it at its ULA `node@fdbf:e1d0:e7be:74bc:57ab:fcc9:dc7b:e2e6` or bb1.local (both

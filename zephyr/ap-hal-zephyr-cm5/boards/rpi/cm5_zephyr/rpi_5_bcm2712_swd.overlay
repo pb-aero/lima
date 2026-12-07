@@ -9,6 +9,7 @@
 
 #include <zephyr/dt-bindings/pinctrl/rp1-pinctrl.h>
 #include <zephyr/dt-bindings/gpio/gpio.h>
+#include <mem.h>
 
 / {
 	aliases {
@@ -29,6 +30,20 @@
 
 		group2 {
 			pinmux = <RP1_SPI0_SIO1_P9>;
+			input-enable;
+			input-schmitt-enable;
+			bias-pull-up;
+		};
+	};
+
+	/* AeroVault W25N01GV on RP1 SPI3 (cm5-firstlight app.overlay): GPIO6 MOSI, GPIO7 SCLK, GPIO5 MISO, ALT8 */
+	rp1_spi3_default: rp1_spi3_default {
+		group1 {
+			pinmux = <RP1_PINMUX(6, RP1_FUNC_ALT8)>, <RP1_PINMUX(7, RP1_FUNC_ALT8)>;
+		};
+
+		group2 {
+			pinmux = <RP1_PINMUX(5, RP1_FUNC_ALT8)>;
 			input-enable;
 			input-schmitt-enable;
 			bias-pull-up;
@@ -64,6 +79,39 @@
 		#address-cells = <1>;
 		#size-cells = <0>;
 		status = "okay";
+	};
+
+	/* The AeroVault NAND, exactly as cm5-firstlight's app.overlay (its comments give the why of every number:
+	 * 1 MHz + 300 us CS gap is the only setting that survived the W25N01GV acceptance run). */
+	rp1_spi3: spi@1f0005c000 {
+		compatible = "aerosense,rp1-spi-poll";
+		reg = <0x1f 0x5c000 0x130>;
+		clock-frequency = <200000000>;
+		pinctrl-0 = <&rp1_spi3_default>;
+		pinctrl-names = "default";
+		cs-gpios = <&gpio0_0 4 GPIO_ACTIVE_LOW>;
+		cs-inactive-delay-us = <300>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+
+		vault: spi-nand@0 {
+			compatible = "jedec,spi-nand";
+			reg = <0>;
+			zephyr,deferred-init;
+			spi-max-frequency = <1000000>;
+			spi-cs-setup-delay-ns = <1000>;
+			spi-cs-hold-delay-ns = <1000>;
+			jedec-id = [ef aa 21];
+			size-bytes = <DT_SIZE_M(128)>;
+			plane-bytes = <DT_SIZE_M(128)>;
+			erase-block-size = <DT_SIZE_K(128)>;
+			write-block-size = <DT_SIZE_K(2)>;
+			block-erase-duration-max = <10000>;
+			page-program-duration-max = <700>;
+			page-read-duration-max = <200>;
+			reset-duration-max = <500>;
+		};
 	};
 };
 
