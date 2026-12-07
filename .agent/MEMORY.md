@@ -2341,3 +2341,12 @@ host_addr), so the Mac's interface name may change (en9 → en10).
 DC 50h (~8 mA) then 5 s at C8h (~20 mA), FLAG 40h = 01h (POR only). This supersedes the 2026-11-17 "BLUE DOES NOT".
 What changed in between isn't recorded (rework, reseat, or the LED edge damage the schematic warns about); ask Peter
 if it matters. Test procedure: stop `led-gps-status` (system unit) first, because it owns the LED, then restart it.
+
+**`[measured]` 2026-12-07 — rpiboot works on BB1 (over USB-A through Peter's hub).** rpiboot was built on the
+Mac from raspberrypi/usbboot@2a2d584 (`~/Documents/GitHub/usbboot`, 266 MB clone; needs brew `pkgconf` + `libusb`;
+plain `make`, no sudo). `./rpiboot -d mass-storage-gadget64` picked up BB1 in boot mode at once (Peter had already
+fitted J4/nRPIBOOT and power-cycled it), loaded the second stage, and the eMMC appeared as **disk4, 31.3 GB: bootfs
+FAT 537 MB + Linux 30.7 GB**. Confirmed as BB1 from bootfs (`root=PARTUUID=53a715dc-02`, our `bb-usb0-off` +
+`dwc2,dr_mode=peripheral` lines). Read only, then `diskutil eject disk4`. macOS auto-mounts bootfs read-write, so
+never let Finder "Initialize" the ext4 partition. Gotcha: an `ssh … poweroff` to a box already in rpiboot hangs
+for 2 min (no network); check the USB tree first.
