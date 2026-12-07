@@ -2380,3 +2380,11 @@ about ±2 dB, so there's no in-band interference and the front end is alive. Wit
 against 61 % on internal, which looks like no antenna or no active-antenna feed on BB3's J13 [assumed]. Cause of "no
 sats" is unknown: the board's position/sky view, or the antenna/feed path on BB3. The load test can't run without a fix.
 Left at GPIO34 low (internal). Spectrum: `rf/bb3_gps_spectrum_2026-12-07_int_nofix.csv`.
+
+### 2026-12-07 — Sensor check, BB1's CM5 on the BB3 board [measured]
+I2C-1, 3 scans identical: **2d 34 46 48 6b 77**. The BMP581 at 0x46 is back (CHIP_ID 0x50), so this morning's "0x46 dropped
+off" was BB1's board, not the CM5. The MMC5983MA at 0x30 is still silent; BB3's board doesn't have it answering either.
+bb_check (in /home/node/aeronode/scripts/bb): 12 pass, 2 warn, 4 fail. Baro FAIL is its 0x76/BMP390 assumption. Mag FAIL.
+**AeroIMU (SPI0 WHO_AM_I 0x00 ×5) and AeroVault (SPI3 JEDEC 00 00 00) don't answer.** A raw spidev read gave the same.
+Most likely the two flexes (J11, J12) aren't moved to BB3 yet [assumed]. Ethernet J7: a Pixhawk 6X is sending to
+192.168.144.1:14550.
