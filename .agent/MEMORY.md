@@ -2372,3 +2372,11 @@ Conclusion: the CPU-load noise gets in through the on-board antenna (radiated co
 receiver's conducted path or supply. L5 doesn't lock on the external antenna (it's L1-only), so L5 can't be judged.
 Higher external noisePerMS (108–110 vs 78–89) is the active LNA gain, not interference.
 CSVs: `linux/aeronode-cm5-image/rf/bb1_gps_spectrum_2026-12-07_{ext,int}_*.csv`.
+
+### 2026-12-07 — BB1's CM5 on the BB3 AeroNode board: GNSS gets no satellites [measured]
+Peter moved BB1's CM5 (hostname still bb1, `node@bb1.local`) onto the BB3 board. From boot to 7 min uptime: on both
+antennas, fixType 0, 0 locked, C/N0 0. The internal-antenna spectrum is the same shape and level as BB1's board, within
+about ±2 dB, so there's no in-band interference and the front end is alive. With GPIO34 high (external), AGC is 86 %
+against 61 % on internal, which looks like no antenna or no active-antenna feed on BB3's J13 [assumed]. Cause of "no
+sats" is unknown: the board's position/sky view, or the antenna/feed path on BB3. The load test can't run without a fix.
+Left at GPIO34 low (internal). Spectrum: `rf/bb3_gps_spectrum_2026-12-07_int_nofix.csv`.
