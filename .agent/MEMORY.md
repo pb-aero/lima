@@ -2276,3 +2276,14 @@ killed by trap; 1500 MHz, never throttled, 47 → 54 °C). No Hailo on BB1's PCI
   (on-module PMIC core buck ~16–20 mm from the GPS, SoC/DDR) `[inferred]` — and it also fits the idle deficit being on both bands.
 - Data: `rf/bb1_gps_spectrum_2026-12-05_load_{A_idle,B_load,C_idle}.csv`. Next: repeat at lower CPU clock / fewer cores to see if it
   scales; external antenna on a cable (if the drop vanishes, it is radiated into the on-board antenna); shielding can over the CM5 PMIC.
+
+**`[repo]` 2026-12-07 — BB1's USB-C J1 IS a USB 2.0 data port to the CM5; only software makes it host-only.**
+Traced on `~/Downloads/Schematic for Aeronode HW ver 0.0.2 rev 1.PDF`, read from the text layer AND checked on the
+rendered sheets 1 and 5 (this PDF has real text, unlike UG-2017). J1 (CUI UJ31-CH-31) A6/B6 → `USB2_D_P`, A7/B7 →
+`USB2_D_M` → CM5 pins **105 (USB2 D+) / 103 (USB2 D−)**, direct, no series part = the dwc2 OTG controller
+(`usb@480000`, the rpiboot port). Same nets also reach: BQ25798 D+/D− (BC1.2 detect) through **R4/R6 0 Ω links**, and
+TVS1 TPD4EUSB30. `USB_OTG_ID` (pin 101) pulled up, R34 to GND **not fitted**. USB3_1 D± goes to the M.2 slot, not J1;
+USB3_0 unconnected. On the box (`[measured]` same day): `config.txt [cm5] dtoverlay=dwc2,dr_mode=host`, no UDC, no
+gadget; `rpi-usb-gadget` 1.0.6 installed, service disabled. So a Mac on J1 sees nothing because both ends are hosts.
+Gadget mode = dr_mode=peripheral (or otg) + rpi-usb-gadget + reboot. `[assumed]` the charger's BC1.2 detection on the
+shared D± at plug-in doesn't upset enumeration — untested; if it does, R4/R6 are the place to cut it.
