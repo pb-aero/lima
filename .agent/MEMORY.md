@@ -2359,3 +2359,16 @@ answers** (0x46/0x47/0x76 reads fail), and the MMC5983MA at 0x30 is still silent
 baro FAIL is partly its own 0x76 assumption, but 0x46 is genuinely gone. Cause unknown; a desk can't measure it.
 ArduPlane was active but held no spidev/i2c fds, so bb_check's IMU power toggle didn't disturb it. Clock: system
 time 2026-08-26 at that boot (no NTP yet, RTC also wrong). Charger: VBUS absent, on battery.
+
+### 2026-12-07 — BB1 GNSS: external L1 antenna removes the CPU-load loss [measured]
+Peter fitted an external L1 active antenna on J13 (u.FL). Selected with `sudo pinctrl set 34 op dh` (GPIO34 =
+GPS_AntSel, high = external). **Runtime only: it reverts to internal on reboot.** Same sky, back to back, top L1 C/N0:
+internal 33 dB-Hz (12/18 L1 locked, hAcc 16.7 m) vs external 49 (17/18, hAcc 4.2 m), so about **+16 dB**.
+A/B/A load test (`gnss_load_ab.sh`, 4× sha256sum), top L1 C/N0:
+- external: idle 49/47 → load 48/47 → idle 48/47. noisePerMS 110 flat, AGC 54.5 %, floor 19.4→19.6 dB. **No loss (≤1 dB).**
+- internal control, same session: idle 34 (15/18 locked) → load 27 (6/18 locked, hAcc 9.3 m) → idle 33. **About 7 dB loss**,
+  matching the −8.5 dB median of 5 Dec.
+Conclusion: the CPU-load noise gets in through the on-board antenna (radiated coupling near the CM5), not through the
+receiver's conducted path or supply. L5 doesn't lock on the external antenna (it's L1-only), so L5 can't be judged.
+Higher external noisePerMS (108–110 vs 78–89) is the active LNA gain, not interference.
+CSVs: `linux/aeronode-cm5-image/rf/bb1_gps_spectrum_2026-12-07_{ext,int}_*.csv`.
