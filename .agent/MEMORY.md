@@ -2296,3 +2296,13 @@ g_ether bound — but state **`not attached`** with BB1's J1 "direct to the Mac"
 VBUS_PRESENT=1, PG=1, VBUS ≈5.16 V, **BC1.2 result "unknown adapter"** (0x1C=0xEA), not SDP. A real host port on
 D+/D− should classify SDP/CDP, so the D± pair isn't reaching the Mac — first suspect a charge-only cable. Revert:
 copy the backup over config.txt, `sudo rpi-usb-gadget off`, reboot. LAN SSH unaffected throughout.
+**CORRECTION, same day:** the "unknown adapter → data pair not reaching the Mac" inference above was WRONG. The
+cable carries data (Peter's phone enumerated on it), and the charger still reads "unknown adapter" while BB1
+enumerates. `[measured]` replug watch, 1 s polling both ends: the Mac lists **"Raspberry Pi USB Gadget@01100000"
+at 11:14:27 and drops it by 11:14:29**, then never re-enumerates. BB1 dmesg shows a fresh high-speed enumeration
+(address 1) at that moment. **BB1's UDC state stays `configured` after the drop and after unplugging**, because the
+CM5's dwc2 has no VBUS sense here, so `state` is not a link indicator on BB1. Leading suspect `[assumed]`: the
+BQ25798's BC1.2 detection driving the shared D+/D− during the first ~2 s (schematic's own note). Proposed test:
+stop bq25798-logger, REG11 0x50→0x10 (AUTO_INDET_EN off; bit map confirmed in bq25798_logger.py), replug, then
+restart the logger (it re-applies 0x50). **Blocked by the auto-mode classifier as a charger register write; needs
+Peter's explicit OK.** Fallback suspect: g_ether's RNDIS-first config on macOS (try ECM-only via configfs).
