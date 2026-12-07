@@ -2306,3 +2306,7 @@ BQ25798's BC1.2 detection driving the shared D+/D− during the first ~2 s (sche
 stop bq25798-logger, REG11 0x50→0x10 (AUTO_INDET_EN off; bit map confirmed in bq25798_logger.py), replug, then
 restart the logger (it re-applies 0x50). **Blocked by the auto-mode classifier as a charger register write; needs
 Peter's explicit OK.** Fallback suspect: g_ether's RNDIS-first config on macOS (try ECM-only via configfs).
+**`[measured]` BC1.2 ruled out, same day (Peter approved the test).** Logger stopped, REG11 0x50→0x10
+(AUTO_INDET_EN off), replug: the Mac still listed "Raspberry Pi USB Gadget" at 11:18:04 and dropped it by 11:18:05,
+the same as with detection on. Restored REG11=0x50 and the logger is active again. Next suspect: macOS + g_ether's
+RNDIS-first composite → try a configfs ECM-only (or NCM) gadget.
