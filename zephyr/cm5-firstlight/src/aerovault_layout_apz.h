@@ -2,7 +2,7 @@
 #ifndef AEROVAULT_LAYOUT_APZ_H_
 #define AEROVAULT_LAYOUT_APZ_H_
 
-#define AV_APZ_LAYOUT_HEAD_LEN 1762
+#define AV_APZ_LAYOUT_HEAD_LEN 1876
 static const char av_apz_layout_head[] =
 	"{\"format\":\"aerovault-v2-proto\",\"sector\":512,\"dt_unit_s\":0.0001,\"rows\":{\"attitude\":[[\"roll\""
 	",\"h\",100],[\"pitch\",\"h\",100],[\"yaw\",\"H\",100],[\"rollspeed\",\"h\",1000],[\"pitchspeed\",\"h\",1000]"
@@ -19,10 +19,11 @@ static const char av_apz_layout_head[] =
 	"\"pos_horiz_variance\",\"H\",1000],[\"pos_vert_variance\",\"H\",1000]],\"health\":[[\"temp_c\",\"h\",100"
 	"],[\"cpu_pct\",\"H\",10],[\"ext5v_v\",\"H\",1000],[\"throttled\",\"I\",1]]},\"stream_type\":{\"attitude\":"
 	"16,\"gps_raw\":17,\"baro\":18,\"global_position\":19,\"vfr_hud\":20,\"vibration\":21,\"sys_status\":22"
-	",\"ekf_status\":23,\"health\":24},\"audio\":{},\"imu\":{\"layout\":\"first_index u32, step u16, n u16"
-	", n x 6 int16 (ax ay az gx gy gz)\",\"target_hz\":400,\"accel_lsb_per_g\":2048,\"gyro_lsb_per_dp"
-	"s\":16.4,\"source\":\"ArduPilot IMU instance 0, every raw sample (AP_InertialSensor_Backend::_"
-	"notify_new_*_raw_sample; the ICM-45686 via Invensensev3 on the CM5, the mock INS in QEMU),"
-	" rotated and calibrated by ArduPilot, in these LSB\"}";
+	",\"ekf_status\":23,\"health\":24},\"audio\":{\"0\":{\"codec\":\"flac\",\"block\":1024,\"rate\":16000,\"capt"
+	"ure_channel\":0,\"time\":\"first sample (decimator delay removed)\"}},\"imu\":{\"layout\":\"first_in"
+	"dex u32, step u16, n u16, n x 6 int16 (ax ay az gx gy gz)\",\"target_hz\":400,\"accel_lsb_per_"
+	"g\":2048,\"gyro_lsb_per_dps\":16.4,\"source\":\"ArduPilot IMU instance 0, every raw sample (AP_I"
+	"nertialSensor_Backend::_notify_new_*_raw_sample; the ICM-45686 via Invensensev3 on the CM5"
+	", the mock INS in QEMU), rotated and calibrated by ArduPilot, in these LSB\"}";
 
 #endif

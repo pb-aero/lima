@@ -29,9 +29,9 @@ itself, not the CM5's peripherals (RP1 UART, its timers, its memory map).
 | fork | `github.com/marcoantonio-ferrera/ardupilot`, `master` @ `8cd34889` (2026-06-17), branched from upstream 2026-06-05; 8 commits, one author |
 | Zephyr | v4.5.0 (the fork pins `3c64b79ddb`, which is not in our Zephyr clone; v4.5.0 used instead) |
 | toolchain | Zephyr SDK 1.0.1, GCC 14.3.0 `aarch64-zephyr-elf`, picolibc 1.8.10 |
-| sensors, CM5 | ICM-45686 on RP1 SPI0 (ArduPilot's Invensensev3), BB2's own GPS (f10.c) as GPS1, dummy baro, no compass |
+| sensors, CM5 | ICM-45686 on RP1 SPI0 (ArduPilot's Invensensev3), BB2's own GPS (f10.c) as GPS1, BMP581 baro (the dummy if none answers) + MMC5983MA compass on RP1 I2C1 (ArduPilot's own drivers); CO, charger ADC and BME690 at 1 Hz (`src/env_feed.c`); the AeroMic on RP1 I2S0 (`src/mic_feed.c`) |
 | recorder, CM5 | AeroVault (W25N01GV on RP1 SPI3) via cm5-firstlight's vault.c, written by `src/vault_feed.c` in the v2 ring format |
-| sensors, QEMU | mock IMU, dummy baro, f10.c on a generated F10 (or a GPS fed over SERIAL0 by `mavgps.py`); a 2 MiB RAM chip for the vault |
+| sensors, QEMU | mock IMU, dummy baro, f10.c on a generated F10 (or a GPS fed over SERIAL0 by `mavgps.py`); a synthetic mic (1 kHz tone); an 8 MiB RAM chip for the vault |
 
 ## 1. It runs: ArduPlane in QEMU (`qemu_a53_zephyr` board) [measured]
 
@@ -98,6 +98,8 @@ What runs where on the CM5 image:
 | IMU (ICM-45686, RP1 SPI0, CS GPIO8) | ArduPilot's own `AP_InertialSensor_Invensensev3` (it knows the 45686), on the fork's `SPIDevice`, on LIMA's polled RP1 SPI driver (`cm5-firstlight/drivers/spi_rp1_poll.c`). hwdef: `{"icm45686", bus 0, cs 0, 1 MHz, 1 MHz, mode 0}`, `ROTATION_NONE`. cm5-firstlight's own `imu.c` is not used. | links; probe, driver and device-table entry are in the image; DT has `ardupilot-spi0` = the RP1 SPI0 node. **Not run**: QEMU has no RP1. |
 | own GPS (DAN-F10N, RP1 UART4, GPIO12/13, 230400) | cm5-firstlight's `f10.c` + `gps.c` own the UART, as `f10_reader.py` does on BB2. `src/gps_feed.c` turns each fix into a MAVLink `GPS_INPUT` (`src/gps_input.c`) and writes it into the HAL's in-memory **loopback serial port** (SERIAL2, MAVLink2). ArduPilot's GCS reads it there on its own thread; `GPS1_TYPE` 14 (MAV). f10.c's own messages go the same way as `STATUSTEXT`. | encoder host test vs pymavlink; the whole chain in QEMU on a generated F10 (below) |
 | MAVLink (SERIAL0, RP1 UART0) | the fork's UART driver, **polled**: RP1's UARTs have no interrupt in Zephyr's devicetree, so Zephyr gives them its no-IRQ API and every `uart_irq_*` call the fork made was a silent no-op. A thread at the top preemptible priority now moves bytes every 100 µs (10 kHz tick); TX is paced from the baud rate so `uart_poll_out` never spins on a full FIFO. | QEMU with SERIAL0 forced polled: same results as before (below) |
+| I2C (RP1 I2C1, GPIO2/3, 400 kHz) | LIMA's polled DW I2C driver (`cm5-firstlight/drivers/i2c_rp1_poll.c`, protocol in `i2c_rp1_core.c`), DT alias `ardupilot-i2c0`. ArduPilot probes its BMP581 (0x46) and MMC5983MA (0x30) there; `src/env_feed.c` shares the bus for the ADS1115 (CO), BQ25798 and BME690 (cm5-firstlight `src/env_sensors.c`): one vault EVENT per reading and NAMED_VALUE_FLOAT to the GCS each second | driver vs a DW_apb_i2c register model (`cm5-firstlight/tests/i2c_rp1`, 11/11 mutants); env readers vs BB2's `co_logger.py` / `bq25798_logger.py` and Bosch's BME690 API (`tests/env`, 21/21 mutants). **Not run**: QEMU has no RP1, and env_feed is CM5-only. |
+| mic (AeroMic DMM-4026, RP1 I2S0, GPIO18-20) | LIMA's polled DW I2S receiver + RP1 audio PLL setup (`cm5-firstlight/drivers/i2s_rp1_poll.c`, `i2s_rp1_core.c`), polled every 100 µs by `src/mic_feed.c` above every ArduPilot thread; 48 → 16 kHz and FLAC (`cm5-firstlight/src/mic_audio.c`) on a background thread; AUDIO records as `vault2_service.audio_feed` | core vs a register model of the RP1 clocks + DW I2S (`tests/i2s_rp1`, 21/21 mutants: 48 kHz from the registers, no lost frame when polled in time, every overrun counted); decimator + FLAC vs BB2's Decimator and libsndfile (`tests/mic`, 15/15); the record path in QEMU on a synthetic tone (§2b). **Not run**: the receiver, the clock, the FIFO depth and the poll's CPU cost are unmeasured. |
 | NAND (AeroVault) | `src/vault_feed.c` (§2b): the 6X's recorder role, in the image. cm5-firstlight's `vault.c` brings the chip up (its shell is compiled out; its ladder lines go to the GCS as STATUSTEXT). | the whole record path in QEMU on a RAM chip, read by aeronode's reader (§2b). **Not run on the chip.** |
 
 **Why a loopback port, not a direct call.** f10.c runs on its own thread; ArduPilot's GPS state belongs to its
@@ -150,8 +152,9 @@ format:
 | record | where it comes from on the CM5 | the Python it matches, and the test |
 |---|---|---|
 | rows (attitude, gps_raw, baro, global_position, vfr_hud, vibration, sys_status, ekf_status) | ArduPlane's **own MAVLink output**. The loopback port (SERIAL2) now keeps a 16 KiB TX ring that the vault drains. The vault asks for each stream there with `SET_MESSAGE_INTERVAL`, every 30 s, at twice V2_RATES. ATTITUDE is asked at 40, because ArduPilot refuses faster than 1.25 loop periods. `cm5-firstlight/src/vault_mav.c` parses it: v1, v2 and signed frames, CRC from pymavlink's table, resync byte by byte after damage. | `mavlink_source` decode → `RateGate(V2_RATES)` → `pack_row`: byte-identical. `cm5-firstlight/tests/vault_mav` (5 seeds × 20,000 frames, 23/23 mutants) |
-| events | ArduPlane's STATUSTEXT, `v2_start`, `imu_header`, the landing lock's | the collector's statustext event: same JSON (same test) |
+| events | ArduPlane's STATUSTEXT, `v2_start`, `imu_header`, the landing lock's; `src/env_feed.c`'s `co`, `bq25798`, `bme690`, `env_status`; `src/mic_feed.c`'s `audio_start`, `audio_status` (each 60 s), `audio_error` | the collector's statustext event: same JSON (same test) |
 | IMU | ArduPilot's IMU instance 0, **every raw sample**. A hook was added to `AP_InertialSensor_Backend::_notify_new_{accel,gyro}_raw_sample` (`InsTap`, fork patch); `src/ins_tap.c` pairs and scales the samples and fills a lock-free ring. They are kept on a grid of `step = rint(rate / 400)`, the rate taken from the samples' own times. | `<IHH` + n × 6 int16, 2048 LSB/g, 16.4 LSB/dps, as vault2 |
+| AUDIO | `src/mic_feed.c`: the left slot (the mic) → `S32 >> 16` → firwin(97, 7 kHz) every 3rd sample → round, clip → 1024-sample blocks → one FLAC stream each → `AHDR` + FLAC, at `offset + (3j − 48) / 48000`, the offset from vault2_service's `AudioClock` (min over 10 s). Channel 0 in the LAYOUT's `audio`. Records are queued whole to the vault thread (`vault_feed_record`). | `Decimator` + `emit_audio`: identical int16 samples, FLAC decoded by vault2's `decode_audio` (libsndfile), 0.94–1.00× libsndfile's size (`cm5-firstlight/tests/mic`) |
 | CLOCK | 1 Hz: monotonic µs + UTC from f10.c's last fix | `<qq`, only once a UTC exists |
 | health | 1 Hz: `cpu_pct` from Zephyr's thread runtime stats. `temp_c`, `ext5v_v` and `throttled` are 0 (absent): Zephyr has no VideoCore mailbox or PMIC driver | `pack_row("health")`, None → 0: 5000/5000 per seed, 2 mutants (`tests/vault_mav`) |
 | LAYOUT | at start and every 600 s: vault2's `layout_payload` (generated header `aerovault_layout_apz.h`) + `run` + `clock` | `tests/aerovault_ring` checks the header is current |
@@ -164,33 +167,43 @@ It is always on and cyclic, like `vault2_service --append`:
   lock file.
 - What the vault does goes to the GCS as STATUSTEXT from component 155 (`MAV_COMP_ID_LOG`).
 
-There is no audio: the CM5 board has no microphone path.
+Audio: the AeroMic on RP1 I2S0 (above), recorded always: the audio gate of aerovault_service.py (audio only while
+recording or moving, its `audio_when "recording"`) is not ported. Neither is BB2's "one bit late" capture fix: it
+needs the mic on a bench.
 
-**QEMU, end to end** (`qemu/vault.sh 90`, [measured] 2026-12-07). The QEMU image writes to a 16-block RAM chip
+**QEMU, end to end** (`qemu/vault.sh 90`, [measured] 2026-12-07, rerun with the mic the same day). The QEMU image
+writes to a 64-block (8 MiB) RAM chip (16 blocks until the mic: its 90 s now fill 2.3 MB)
 (`src/vault_chip_ram.c`) instead of the NAND. The script boots ArduPlane with f10.c on the generated F10, dumps
 `vault_ram` through the gdb stub, and reads it with **aeronode's own `vault2.read_ring` / `decode_records`** at the
 pin (`qemu/vault_decode.py`). No LIMA C is used to decode:
 
 ```
-chip: 16 blocks, 1048 sectors written; good 1048, bad 0, partial records dropped 0, seq 0..1047
-records: 6013 over 89.4 s of the vault clock
-  imu_header: {'rate_hz': 1009.0, 'step': 3, 'kept_hz': 336.333, ...}
-  attitude          2217 rows   24.82 /s  (gate 25)
+chip: 64 blocks, 4576 sectors written; good 4576, bad 0, partial records dropped 0, seq 0..4575
+records: 7321 over 89.3 s of the vault clock
+  imu_header: {'rate_hz': 1013.0, 'step': 3, 'kept_hz': 337.667, ...}
+  attitude          2221 rows   24.88 /s  (gate 25)
   gps_raw            447 rows    5.00 /s  (gate 5)   last lat 12.3 lon 45.6 fix 3 sats 12
-  baro               894 rows   10.00 /s  (gate 10)
+  baro               893 rows   10.00 /s  (gate 10)
   global_position    447 rows    5.00 /s  (gate 5)
   vfr_hud            447 rows    5.00 /s  (gate 5)
   vibration          179 rows    2.00 /s  (gate 2)
   sys_status          89 rows    1.00 /s  (gate 1)
   ekf_status          89 rows    1.00 /s  (gate 1)
-  health              89 rows    1.00 /s             cpu_pct 25.4
-IMU: 995 records, 28821 samples, source index rate 1008.6/s, kept 336.2/s, 0 index holes; mean accel (0, 0, -1) g
-last CLOCK: mono 92.027 s -> UTC 2026-01-01T00:01:31.83 (the synthetic F10's date); offset spread 51.6 ms
+  health              89 rows    1.00 /s             cpu_pct 23.7
+IMU: 903 records, 28896 samples, source index rate 1012.9/s, kept 337.6/s, 0 index holes; mean accel (0, 0, -1) g
+last CLOCK: mono 92.041 s -> UTC 2026-01-01T00:01:31.83 (the synthetic F10's date); offset spread 50.2 ms
+AUDIO: channels [0], 1395 blocks on channel 0; LAYOUT audio = vault2_service's audio_desc for channel 0
+  audio_status: frames 2881747, overruns 0, ring_lost 0, blocks 938, refused 0, offset_spread_ms 3.52
+  every block 1024 samples; first index steps by 1024 (no block lost)
+  block spacing 64.000 ms mean, 63.916..64.084; first block -0.001 s after audio_start; 89.2 s of audio
+  tone at 1000.00 Hz, -15.05 dBFS rms (a -12 dBFS peak sine is -15.05 dBFS rms)
 seal 0, lock 0
 PASS
 ```
 
-The check also passes on LAYOUT (vault2's own row schemas and stream types), `v2_start` and `imu_header`.
+The check also passes on LAYOUT (vault2's own row schemas and stream types), `v2_start` and `imu_header`. The audio is
+decoded by vault2's own `decode_audio` (libsndfile's FLAC); the tone and its level prove the 48 → 16 kHz path end to
+end, the spacing and first indices that no block was lost or mis-stamped.
 
 Negative controls:
 
@@ -246,9 +259,11 @@ Two more fixes came out of the run:
 - `src/gps_feed.c`: the hooks gps.c calls (each fix, each message) into the loopback port; starts the reader at boot;
   hands each fix's UTC to the vault.
 - `src/vault_feed.c`: the AeroVault writer thread (§2b).
+- `src/env_feed.c`: the I2C-1 sensors (CO, charger ADC, BME690) once a second -> vault EVENTs + NAMED_VALUE_FLOAT.
+- `src/mic_feed.c`: the AeroMic -> AUDIO records (capture + encode threads); `MIC_SYNTH` in QEMU.
 - `src/ins_tap.c/.h`: ArduPilot's raw IMU samples (the fork's `ap_zephyr_ins_sample` hook) into a ring for the vault.
 - `src/vault_chip.h`, `vault_chip_nand.c` (CM5: cm5-firstlight's vault.c bring-up, the bad-block table, the flash
-  API), `vault_chip_ram.c` (QEMU: 16 blocks in RAM, erased to 0xFF, programmed by AND).
+  API), `vault_chip_ram.c` (QEMU: 64 blocks, 8 MiB, in RAM, erased to 0xFF, programmed by AND).
 - `tests/gps_input/`: `run.sh` — the encoder against pymavlink, then the mutants.
 - `fork-fixes.patch`: `git diff` against the fork at `8cd34889`.
 - `qemu/run.sh`: build, link, boot, check.
@@ -356,7 +371,7 @@ dependency. If the CM5 should be an ArduPilot autopilot, the fork now demonstrab
 
 - check the memory map on a real CM5 and boot it there (then the open bench items in §2a);
 - the AeroVault on the real chip (§2b, in QEMU on a RAM chip so far), and how a locked chip is released;
-- baro (BMP581, I2C) and compass: still the dummy baro and none;
+- the I2C sensors and the mic on the real board: built, host- and QEMU-tested, never on RP1;
 - carry the patch, or upstream it to the fork.
 
 Peter's call.

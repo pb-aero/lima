@@ -2423,3 +2423,25 @@ polled RP1 SPI driver and f10.c → GPS_INPUT → HAL loopback SERIAL2. QEMU run
   `pack()`, not just a decode.
 - ArduPilot drops a MAVLink message whose (sysid, compid) equals its own as an echo; inject as compid 220 (GPS).
   It forwards that component's broadcasts to SERIAL0, so the GCS sees our GPS_INPUT and STATUSTEXT.
+
+### 2026-12-07 — I2C sensors + the I2S mic in the CM5 ArduPlane image [measured on host + QEMU; nothing on RP1]
+Peter: "add the i2c sensors and the i2s mic"; rulings: BMP581 + MMC5983MA into ArduPilot's drivers; CO/charger/BME690
+1 Hz -> vault EVENT + GCS NAMED_VALUE_FLOAT; mic FLAC as BB2; no hardware yet. Scars:
+- **BB2 runs Debian trixie, Python 3.13: `sum()` of floats is Neumaier-compensated (since 3.12).** A plain C loop
+  disagreed with co_logger's averaged volts in the last bits. A C port of a Python float sum must compensate the same way.
+- **The BME690 datasheet's float humidity formula is not Bosch's API's** (the datasheet *integer* form agrees with the
+  API). Port from BME690_SensorAPI v1.1.0, not from the datasheet float pseudo-code; BME68x formulas differ again.
+- **Checks that compare against an integer reference need a resolution-derived tolerance, not a looser one.** RH
+  outliers came from T quantisation + cancellation in synthetic calibrations: evaluate the reference at the integer T,
+  gate on the sensitivity factor. Earlier, two mutants looked "caught" only because that check was failing (corrected).
+- **An encoder that picks the cheapest path can hide a mutant on a path it never picks** (FIXED order 4 was never
+  chosen). Assert the test reached every path (constant, verbatim, fixed1-4, rice, rice2) before scoring mutants.
+- **A polled DW I2S reader must not take Linux's half-FIFO threshold.** Reading th frames per RXDA leaves up to th-1
+  behind, so the slack before an overrun is depth-th+1. Linux's depth/2 (fine for DMA) gave overruns at a 100 us poll
+  in the register model; depth/4 keeps 13 of 16 frames (270 us). The test's "must not overrun" bound is the design's,
+  not the driver's own th, or a th mutant moves the goalposts with it.
+- **`gen.py > committed_file` truncates the file when gen.py fails.** It happened to `aerovault_layout_apz.h`. Write to
+  a scratch file, then copy.
+- zsh does not word-split an unquoted `$args`: a test loop passed one argument and printed usage. Use `${=args}` or bash.
+- Installed into `~/zephyrproject/.venv`: scipy 1.18.1, soundfile 0.14.0 (libsndfile 1.2.2), for BB2's Decimator and
+  vault2.decode_audio in `tests/mic`.

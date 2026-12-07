@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+title: Raspberry Pi RP1 I2C (DesignWare APB I2C), polled
+description: |
+  Polled driver for the RP1 I2C controllers (Synopsys DW APB I2C; Linux rp1.dtsi "snps,designware-i2c" at RP1
+  0x40070000 + n * 0x4000). Zephyr's snps,designware-i2c driver needs an interrupt line, and Zephyr has no RP1
+  interrupt routing yet, so this driver busy-waits on the controller's status. A transaction must fit the FIFOs.
+  Out-of-tree, AeroNode CM5 only.
+
+compatible: "aerosense,rp1-i2c-poll"
+
+include: [i2c-controller.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+  input-clock-frequency:
+    type: int
+    required: true
+    description: The controller's clock in Hz (RP1 clk_sys, 200 MHz; Linux rp1.dtsi clocks = <RP1_CLK_SYS>).
+  pinctrl-0:
+    required: true
+  pinctrl-names:
+    required: true

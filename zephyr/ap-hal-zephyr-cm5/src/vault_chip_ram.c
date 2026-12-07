@@ -13,7 +13,7 @@
 #include "vault_chip.h"
 
 #ifndef VAULT_RAM_BLOCKS
-#define VAULT_RAM_BLOCKS 16
+#define VAULT_RAM_BLOCKS 64 /* 8 MiB: a few minutes with mic_feed's AUDIO (16 blocks, 2 MiB, held rows + IMU only) */
 #endif
 #define BLK (AV_PAGE * AV_PAGES_PER_BLOCK)
 

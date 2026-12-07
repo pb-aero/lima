@@ -42,6 +42,17 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   Parity: vault_mav 23/23 mutants (+health 5000/5000), landing 18/18, ring header checks. Fork fix: HAL
   delay_microseconds busy-waited at prio 8 and starved all lower threads -> k_usleep. Patch 19 files. cm5 image builds.
   OPEN: not on the chip/CM5; lock release mechanism = Peter's call; survey ~16 s at 1 MHz loses boot records.
+  **I2C sensors + I2S mic, 2026-12-07 (Peter: "add the i2c sensors and the i2s mic"; rulings: BMP581 + MMC5983MA
+  into ArduPilot's drivers, CO/BQ25798/BME690 1 Hz -> vault EVENT + GCS NAMED_VALUE_FLOAT, mic FLAC as BB2, no
+  hardware yet) — DONE in build + host + QEMU.** Polled RP1 I2C1 driver (tests/i2c_rp1 11/11), hwdef probes BMP581
+  0x46 (dummy fallback) + MMC5983MA; env_feed.c + env_sensors.c (tests/env 21/21: parity with co_logger.py,
+  bq25798_logger.py, Bosch BME690 API); polled RP1 I2S0 + audio PLL (tests/i2s_rp1 21/21, register model), mic_audio.c
+  decimator + own FLAC (tests/mic 15/15 vs BB2 Decimator + libsndfile), mic_feed.c -> AUDIO via vault_feed_record;
+  LAYOUT audio ch 0. QEMU vault.sh 90 PASS incl. synthetic 1 kHz tone (1395 blocks, 1000.00 Hz, -15.05 dBFS, 0 lost).
+  Both images + firstlight app build, no warnings from our code. OPEN: nothing on RP1 (I2C, I2S, PLL, FIFO depth, poll
+  CPU cost unmeasured); mic late-bit (needs bench); audio gate not ported (always on); BQ charge limits/SoC/poweroff not
+  ported, BQ setup writes ADC/watchdog regs as BB2; FLAC MD5 zero; BME690 heater settings our choice. Lock release:
+  Peter still thinking.
 - **Own GPS** (`src/f10.c` + `src/gps.c`): port of aeronode `scripts/sensors/f10_reader.py` @450cc88 (BB2's
   DAN-F10N, UBX 230400) — framer, PVT+DOP join, MON-RF/NAV-SAT, stuck cold restart, MGA warm start + DBD dumps, every
   print. Parity runs the Python's own main() under a fake F10: 80/80 host scenarios byte-identical, 19/19 mutants,

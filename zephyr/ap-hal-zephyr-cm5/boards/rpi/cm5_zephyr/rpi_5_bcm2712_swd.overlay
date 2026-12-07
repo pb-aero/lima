@@ -4,17 +4,21 @@
  *   SPI0     RP1 SPI0, GPIO8 CS / 9 MISO / 10 MOSI / 11 SCLK: the ICM-45686 (ArduPilot's Invensensev3 driver,
  *            hwdef.h "icm45686" = bus 0, CS 0 = cs-gpios[0]). LIMA's polled driver (cm5-firstlight/drivers).
  *   own GPS  RP1 UART4, GPIO12 TX / 13 RX at 230400: f10.c (cm5-firstlight/src/gps.c), not an ArduPilot serial.
+ *   I2C0     RP1 I2C1, GPIO2/3: ArduPilot's BMP581 + MMC5983MA, and env_feed.c's ADS1115, BQ25798, BME690.
+ *   mic      RP1 I2S0, GPIO18-20: the AeroMic, mic_feed.c -> AeroVault AUDIO records.
  *
  * Pins, functions and addresses as cm5-firstlight/app.overlay, where they are explained. */
 
 #include <zephyr/dt-bindings/pinctrl/rp1-pinctrl.h>
 #include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
 #include <mem.h>
 
 / {
 	aliases {
 		ardupilot-serial0 = &rp1_uart0;
 		ardupilot-spi0 = &rp1_spi0;
+		ardupilot-i2c0 = &rp1_i2c1;    /* ArduPilot I2C bus 0: BMP581, MMC5983MA */
 	};
 
 	chosen {
@@ -112,6 +116,66 @@
 			page-read-duration-max = <200>;
 			reset-duration-max = <500>;
 		};
+	};
+};
+
+/*
+ * RP1 I2C1 -> the AeroNode's I2C-1 (Linux dtparam=i2c_arm, i2c_arm_baudrate=400000): GPIO2 SDA (pin 3), GPIO3 SCL
+ * (pin 5), RP1 ALT3. On it (BB3, 2026-12-07 scan): 0x2D LP5815, 0x34 ?, 0x46 BMP581, 0x48 ADS1115, 0x6B BQ25798,
+ * 0x77 BME690; the MMC5983MA (0x30) is fitted but silent. RP1 I2C1 is at RP1 0x40074000 (Linux rp1.dtsi
+ * "snps,designware-i2c", clocks RP1_CLK_SYS) -> CPU 0x1f_0007_4000. Pads as Linux's rp1_i2c1_2_3 (pull-up, 12 mA);
+ * the board has its own pull-ups. Driver: cm5-firstlight drivers/i2c_rp1_poll.c (polled; not yet run on a CM5).
+ */
+&rp1_pinctrl {
+	rp1_i2c1_default: rp1_i2c1_default {
+		group1 {
+			pinmux = <RP1_I2C1_SDA_P2>, <RP1_I2C1_SCL_P3>;
+			input-enable;
+			input-schmitt-enable;
+			bias-pull-up;
+			drive-strength = <12>;
+		};
+	};
+
+	/* AeroMic (DMM-4026) on RP1 I2S0, the clock producer: GPIO18 BCLK, 19 WS out; 20 SDI0 in (ALT2, rp1-pinctrl.h).
+	 * An I2S MEMS mic drives SD only in its own slot (left here, as BB2 captured it) and leaves it floating in the
+	 * other: the pull-down makes the unused right slot read 0. Our choice, not checked against the DMM-4026 sheet. */
+	rp1_i2s0_default: rp1_i2s0_default {
+		group1 {
+			pinmux = <RP1_I2S0_SCLK_P18>, <RP1_I2S0_WS_P19>;
+		};
+
+		group2 {
+			pinmux = <RP1_I2S0_SDI0_P20>;
+			input-enable;
+			bias-pull-down;
+		};
+	};
+};
+
+&{/axi/pcie@1000120000/rp1} {
+	rp1_i2c1: i2c@1f00074000 {
+		compatible = "aerosense,rp1-i2c-poll";
+		reg = <0x1f 0x74000 0x100>;
+		input-clock-frequency = <200000000>;
+		clock-frequency = <I2C_BITRATE_FAST>;
+		pinctrl-0 = <&rp1_i2c1_default>;
+		pinctrl-names = "default";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+	};
+
+	/* RP1 I2S0 at RP1 0x400a0000 -> CPU 0x1f_000a_0000; rp1_clocks at RP1 0x40018000 -> 0x1f_0001_8000 (Linux
+	 * rp1.dtsi; the audio PLL and clk_i2s are set by the driver). cm5-firstlight drivers/i2s_rp1_poll.c, polled by
+	 * mic_feed.c. Not yet run on a CM5. */
+	rp1_i2s0: i2s@1f000a0000 {
+		compatible = "aerosense,rp1-i2s-rx-poll";
+		reg = <0x1f 0xa0000 0x1000>, <0x1f 0x18000 0x10038>;
+		reg-names = "i2s", "clocks";
+		pinctrl-0 = <&rp1_i2s0_default>;
+		pinctrl-names = "default";
+		status = "okay";
 	};
 };
 

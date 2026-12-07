@@ -6,7 +6,10 @@
  *   rows     ArduPlane's own MAVLink, from the loopback serial port's TX (LoopbackUART), through vault_mav.c: the
  *            collector -> MQTT -> Router/RateGate(V2_RATES) -> pack_row path, byte for byte (tests/vault_mav).
  *            The rates are asked of ArduPilot with SET_MESSAGE_INTERVAL on that port, every 30 s.
- *   events   ArduPlane's STATUSTEXT; v2_start; imu_header; the landing lock's events.
+ *   events   ArduPlane's STATUSTEXT; v2_start; imu_header; the landing lock's events; env_feed.c's 1 Hz CO, charger
+ *            and BME690 readings (vault_feed_event: a queue, drained here).
+ *   AUDIO    mic_feed.c's blocks (vault_feed_record: a queue of whole records, stamped by mic_feed, drained here):
+ *            vault2_service.audio_feed's records, channel 0, FLAC, 1024 samples at 16 kHz.
  *   IMU      ArduPilot's IMU instance 0, every raw sample (ins_tap.c), kept on a grid of `step` (about 400 Hz).
  *   CLOCK    1 Hz: monotonic us + UTC us from the F10's last fix (only once it has one: there is no other wall clock).
  *   health   1 Hz: cpu_pct from Zephyr's runtime stats. temp_c, ext5v_v, throttled: none yet (vcgencmd's sources
@@ -58,6 +61,9 @@ uint32_t ap_zephyr_loopback_tx_dropped(void);
 #define AP_SYSID         1
 #define AP_COMPID        1
 #define MIN_GOOD         4          /* vault2_service.parse_region */
+#define VAULT_EXT_EVENT_MAX 480     /* an env_feed event (the charger's is the longest, ~330 bytes) */
+#define VAULT_EXT_REC_MAX   2200    /* an AUDIO record: AHDR + one FLAC block of 1024, at worst 2119 bytes */
+#define VAULT_EXT_REC_SLOTS 16      /* 1 s of audio blocks (15.6 a second) */
 
 /* ── state (one thread writes all of it, except where noted) ───────────────────────────────────────────────── */
 static struct av_writer w;
@@ -138,6 +144,83 @@ static void put(uint8_t type, int64_t t_us, const void *p, size_t len)
 static void event(const char *json)
 {
 	put(AV_T_EVENT, now_us(), json, strlen(json));
+}
+
+/* ── events from other threads (env_feed.c): a queue the vault thread drains, the writer stays single-threaded ── */
+struct ext_event {
+	int64_t t_us;
+	uint16_t len;
+	char s[VAULT_EXT_EVENT_MAX];
+};
+K_MSGQ_DEFINE(ext_q, sizeof(struct ext_event), 8, 8);
+static uint32_t ext_dropped;
+
+bool vault_feed_event(const char *json, size_t len)
+{
+	static struct ext_event e; /* callers: env_feed's one thread */
+	static K_MUTEX_DEFINE(ext_m);
+
+	if (len > sizeof(e.s)) {
+		ext_dropped++;
+		return false;
+	}
+	k_mutex_lock(&ext_m, K_FOREVER);
+	e.t_us = now_us();
+	e.len = (uint16_t)len;
+	memcpy(e.s, json, len);
+	bool ok = k_msgq_put(&ext_q, &e, K_NO_WAIT) == 0;
+
+	k_mutex_unlock(&ext_m);
+	if (!ok) {
+		ext_dropped++;
+	}
+	return ok;
+}
+
+/* ── whole records from other threads (mic_feed.c's AUDIO): their own queue of large slots, stamped by the caller ── */
+struct ext_rec {
+	int64_t t_us;
+	uint16_t len;
+	uint8_t type;
+	uint8_t p[VAULT_EXT_REC_MAX];
+};
+K_MSGQ_DEFINE(rec_q, sizeof(struct ext_rec), VAULT_EXT_REC_SLOTS, 8);
+static uint32_t rec_dropped;
+
+bool vault_feed_record(uint8_t type, int64_t t_us, const void *p, size_t len)
+{
+	static struct ext_rec r; /* callers: mic_feed's one encoder thread */
+	static K_MUTEX_DEFINE(rec_m);
+
+	if (len > sizeof(r.p)) {
+		rec_dropped++;
+		return false;
+	}
+	k_mutex_lock(&rec_m, K_FOREVER);
+	r.t_us = t_us;
+	r.len = (uint16_t)len;
+	r.type = type;
+	memcpy(r.p, p, len);
+	bool ok = k_msgq_put(&rec_q, &r, K_NO_WAIT) == 0;
+
+	k_mutex_unlock(&rec_m);
+	if (!ok) {
+		rec_dropped++;
+	}
+	return ok;
+}
+
+static void ext_drain(void)
+{
+	static struct ext_event e;
+	static struct ext_rec r;
+
+	while (k_msgq_get(&ext_q, &e, K_NO_WAIT) == 0) {
+		put(AV_T_EVENT, e.t_us, e.s, e.len);
+	}
+	while (k_msgq_get(&rec_q, &r, K_NO_WAIT) == 0) {
+		put(r.type, r.t_us, r.p, r.len);
+	}
 }
 
 static void on_row(void *ctx, uint8_t rtype, int64_t t_us, const uint8_t *p, size_t len)
@@ -483,7 +566,7 @@ static void vault_thread(void *a, void *b, void *c)
 	}
 	snprintf(run_json, sizeof(run_json),
 		 "{\"id\":\"cm5-%08x\",\"source\":\"ardupilot\",\"region\":[0,%u],\"start_sector\":%llu,\"start_seq\":%u,"
-		 "\"append\":%s,\"imu_hz\":%.0f,\"flush_age_s\":0.25,\"chip\":\"%s\",\"good_blocks\":%u,"
+		 "\"append\":%s,\"codec\":\"flac\",\"block\":1024,\"imu_hz\":%.0f,\"flush_age_s\":0.25,\"chip\":\"%s\",\"good_blocks\":%u,"
 		 "\"landing_lock\":%.1f,\"writer\":\"ap-hal-zephyr-cm5 vault_feed.c\"}",
 		 s0, (unsigned)good[n_good - 1] + 1, (unsigned long long)k0, s0, sv.found ? "true" : "false", IMU_HZ,
 		 desc, n_good, LD_TOUCH_G);
@@ -513,6 +596,7 @@ static void vault_thread(void *a, void *b, void *c)
 			vm_feed_bytes(&mav, buf, n, now);
 		}
 		imu_poll();
+		ext_drain();
 		if (now >= next_rates) {
 			next_rates = now + INTERVAL_EVERY_S * 1000000LL;
 			ask_rates();
@@ -557,4 +641,6 @@ struct vault_feed_stats {
 	const struct vm_feed *mav;
 	const bool *locked;
 	const uint32_t *refused;
-} vault_feed_stats = {&w.st, &mav, &locked, &refused};
+	const uint32_t *ext_dropped;
+	const uint32_t *rec_dropped;
+} vault_feed_stats = {&w.st, &mav, &locked, &refused, &ext_dropped, &rec_dropped};

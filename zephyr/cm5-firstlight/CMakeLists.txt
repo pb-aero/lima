@@ -9,6 +9,8 @@ target_sources(app PRIVATE
   src/vault_ring.c         # `ring` shell: the v2 writer/reader on the NAND
   src/aerovault_ring.c     # pure-C port of vault2.py (host-tested: tests/aerovault_ring)
   drivers/spi_rp1_poll.c   # out-of-tree polled RP1 SPI (DW APB SSI) driver
+  drivers/i2c_rp1_poll.c   # out-of-tree polled RP1 I2C (DW APB I2C) driver: Zephyr glue
+  drivers/i2c_rp1_core.c   # its protocol core (host-tested: tests/i2c_rp1)
   src/vgsa.c               # pure-C port of vgsa_callouts.py + stall_recovery.py (host-tested: tests/vgsa)
   src/f10.c                # pure-C port of f10_reader.py, BB2's own GPS (host-tested: tests/f10)
   src/gps.c                # `gps` shell: f10.c on the chosen aerosense,gps-uart (polled RP1 UART)

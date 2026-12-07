@@ -1,5 +1,7 @@
 """Read the QEMU image's RAM vault chip (a raw dump of vault_ram) with aeronode's own vault2 reader and check that it holds what
-the 6X's AeroVault held: ArduPlane's MAVLink as rows at V2_RATES, the IMU, CLOCK on the F10's UTC, health, LAYOUT, events.
+the 6X's AeroVault held: ArduPlane's MAVLink as rows at V2_RATES, the IMU, CLOCK on the F10's UTC, health, LAYOUT, events;
+and the mic's AUDIO as vault2_service.audio_feed wrote it (mic_feed.c's synthetic 1 kHz tone, decoded by vault2's own
+decode_audio, i.e. libsndfile's FLAC).
 
     vault_decode.py DUMP REF_DIR SECONDS_RUN
 
@@ -115,6 +117,46 @@ if c:
     check(all(abs(t - m / 1e6) < 0.01 for t, (m, _) in c), "CLOCK's mono is its record time")
     check(2020 <= utc.year <= 2040, "CLOCK UTC is a real date")
     check(np.ptp(off) < 0.5, "UTC-mono offset steady (< 0.5 s spread)")
+
+au = d["audio"].get(0, [])
+nb = len(au)
+print(f"AUDIO: channels {sorted(d['audio'])}, {nb} blocks on channel 0")
+if d["layout"]:
+    ad = d["layout"][0][1].get("audio", {})
+    print(f"  LAYOUT audio: {ad}")
+    check(ad == {"0": {"codec": "flac", "block": 1024, "rate": 16000, "capture_channel": 0,
+                       "time": "first sample (decimator delay removed)"}},
+          "LAYOUT audio: channel 0, flac, 1024 at 16 kHz (vault2_service's audio_desc)")
+st = [e for _, e in d["events"] if e.get("kind") == "audio_start"]
+check(len(st) == 1, f"one audio_start event ({len(st)})")
+for e in st:
+    print(f"  audio_start: {e}")
+for _, e in d["events"]:
+    if e.get("kind") in ("audio_status", "audio_error"):
+        print(f"  {e['kind']}: {e}")
+        check(e["kind"] == "audio_status" and e["ring_lost"] == 0 and e["refused"] == 0 and e["overruns"] == 0,
+              "audio_status: no frames lost, no record refused")
+check(sorted(d["audio"]) in ([], [0]), "audio on channel 0 only")
+if st and nb:
+    t_start = next(t for t, e in d["events"] if e.get("kind") == "audio_start")
+    span_a = au[-1][0] - au[0][0]
+    check(all(len(y) == 1024 for _, _, y in au), "every block 1024 samples")
+    check(all(b[1] == (a[1] + 1024) & 0xFFFFFFFF for a, b in zip(au, au[1:])), "first index steps by 1024: no block lost")
+    dts = np.diff([t for t, _, _ in au])
+    print(f"  block spacing {dts.mean() * 1e3:.3f} ms mean, {dts.min() * 1e3:.3f}..{dts.max() * 1e3:.3f}; "
+          f"first block {au[0][0] - t_start:+.3f} s after audio_start; {span_a:.1f} s of audio")
+    check(abs(dts.mean() - 0.064) < 0.0005 and dts.min() > 0.054 and dts.max() < 0.074,
+          "blocks 64 ms apart in the vault clock (1024 / 16000 s)")
+    check(-0.5 < au[0][0] - t_start < 1.0, "the first block's time is the capture's start (audio_start + under 1 s)")
+    first_rec = min(t for _, t, _ in ring["records"])
+    check(nb >= 0.9 * (au[-1][0] - max(t_start, first_rec)) / 0.064, "blocks for the whole run (90 % or more)")
+    y = np.concatenate([x for _, _, x in au]).astype(float)
+    f = np.fft.rfftfreq(len(y), 1 / 16000)
+    peak = f[np.argmax(np.abs(np.fft.rfft(y * np.hanning(len(y)))))]
+    rms_db = 20 * np.log10(np.sqrt(np.mean(y ** 2)) / 32768)
+    print(f"  tone at {peak:.2f} Hz, {rms_db:.2f} dBFS rms (a -12 dBFS peak sine is -15.05 dBFS rms)")
+    check(abs(peak - 1000) < 1, "the 1 kHz tone, at 1 kHz: the 48 -> 16 kHz rate is right")
+    check(abs(rms_db + 15.05) < 0.3, "its level: the decimator's passband gain is 1")
 print(f"seal {len(d['seal'])}, lock {len(d['lock'])}")
 check(not d["lock"], "no LOCK (nothing landed)")
 print("PASS" if not fails else f"FAIL ({len(fails)}): {fails}")

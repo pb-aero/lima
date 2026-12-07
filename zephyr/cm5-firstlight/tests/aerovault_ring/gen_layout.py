@@ -6,7 +6,7 @@ string against layout_payload() byte for byte.
 
   gen_layout.py <vault2_dir> > src/aerovault_layout.h
   gen_layout.py <vault2_dir> apz > src/aerovault_layout_apz.h   the ArduPlane image's (ap-hal-zephyr-cm5 vault_feed.c):
-      layout_payload()'s text up to its IMU entry; the writer appends its own ,"run":{...},"clock":"..."} (the keys
+      layout_payload()'s text up to its IMU entry, with the mic's audio entry (channel 0); the writer appends its own ,"run":{...},"clock":"..."} (the keys
       vault2_service puts in its extra), so the run's numbers are in the LAYOUT as they are on the boxes.
 """
 import sys
@@ -23,12 +23,18 @@ IMU_APZ = {"target_hz": 400, "accel_lsb_per_g": 2048, "gyro_lsb_per_dps": 16.4,
                      "ArduPilot, in these LSB"}
 
 
+# the mic (ap-hal-zephyr-cm5 mic_feed.c): vault2_service's audio_desc for its one kept channel, with its own defaults
+# (--codec flac, --block 1024) and FS 16000
+AUDIO_APZ = {"0": {"codec": "flac", "block": 1024, "rate": 16000, "capture_channel": 0,
+                   "time": "first sample (decimator delay removed)"}}
+
+
 def payload(V) -> bytes:
     return V.layout_payload({}, IMU, EXTRA)
 
 
 def payload_apz_head(V) -> bytes:
-    p = V.layout_payload({}, IMU_APZ, {})
+    p = V.layout_payload(AUDIO_APZ, IMU_APZ, {})
     assert p.endswith(b"}}")
     return p[:-1]          # open: the writer closes it after its run + clock
 

@@ -27,6 +27,7 @@
 
 #include <zephyr/dt-bindings/pinctrl/rp1-pinctrl.h>
 #include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
 #include <mem.h>
 
 &rp1_pinctrl {
@@ -130,6 +131,39 @@
 			page-read-duration-max = <200>;
 			reset-duration-max = <500>;
 		};
+	};
+};
+
+/*
+ * RP1 I2C1 -> the AeroNode's I2C-1 (Linux dtparam=i2c_arm, i2c_arm_baudrate=400000): GPIO2 SDA (pin 3), GPIO3 SCL
+ * (pin 5), RP1 ALT3. On it (BB3, 2026-12-07 scan): 0x2D LP5815, 0x34 ?, 0x46 BMP581, 0x48 ADS1115, 0x6B BQ25798,
+ * 0x77 BME690; the MMC5983MA (0x30) is fitted but silent. RP1 I2C1 is at RP1 0x40074000 (Linux rp1.dtsi
+ * "snps,designware-i2c", clocks RP1_CLK_SYS) -> CPU 0x1f_0007_4000. Pads as Linux's rp1_i2c1_2_3 (pull-up, 12 mA);
+ * the board has its own pull-ups. Driver: drivers/i2c_rp1_poll.c (polled; not yet run on a CM5).
+ */
+&rp1_pinctrl {
+	rp1_i2c1_default: rp1_i2c1_default {
+		group1 {
+			pinmux = <RP1_I2C1_SDA_P2>, <RP1_I2C1_SCL_P3>;
+			input-enable;
+			input-schmitt-enable;
+			bias-pull-up;
+			drive-strength = <12>;
+		};
+	};
+};
+
+&{/axi/pcie@1000120000/rp1} {
+	rp1_i2c1: i2c@1f00074000 {
+		compatible = "aerosense,rp1-i2c-poll";
+		reg = <0x1f 0x74000 0x100>;
+		input-clock-frequency = <200000000>;
+		clock-frequency = <I2C_BITRATE_FAST>;
+		pinctrl-0 = <&rp1_i2c1_default>;
+		pinctrl-names = "default";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
 	};
 };
 

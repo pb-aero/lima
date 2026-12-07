@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+title: Raspberry Pi RP1 I2S receiver (DesignWare I2S, clock producer), polled
+description: |
+  Polled receive-only driver for RP1 I2S0 (Linux rp1.dtsi "snps,designware-i2s" i2s_clk_producer at RP1 0x400a0000),
+  with the RP1 audio PLL and clk_i2s set up by the driver itself (Zephyr has no RP1 clock driver): 48 kHz frames of
+  two 32-bit slots, 3.072 MHz bit clock. Zephyr has no RP1 interrupt routing, so the caller polls
+  (rp1_i2s_rx_read). Out-of-tree, AeroNode CM5 only.
+
+compatible: "aerosense,rp1-i2s-rx-poll"
+
+include: [base.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+    description: The I2S controller, then rp1_clocks (RP1 0x40018000, Linux rp1.dtsi).
+  reg-names:
+    required: true
+    description: '"i2s", "clocks"'
+  pinctrl-0:
+    required: true
+  pinctrl-names:
+    required: true
