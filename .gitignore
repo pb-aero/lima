@@ -28,3 +28,6 @@ fp-info-cache
 docs/h1-harness-3d/*.glb
 docs/h1-harness-3d/*.glb.txt
 docs/h1-harness-3d/*.raw.glb
+
+# handoff bundles (rebuild from the folder)
+handoff/*.tar.gz

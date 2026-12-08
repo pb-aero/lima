@@ -2051,3 +2051,13 @@ Republishing `reports/peter/LIMA_audio_board.html` (schematic report) with C29's
   part number. (2) **Airworthiness owner must rule** on whether a 2.4/5 GHz transmitter may operate
   on the target aircraft — DO-160G §21 is *not* that route (it governs unintentional emission).
   (3) `[gap]` antenna clearance rules vs our carrier/enclosure, unchecked.
+
+## 2026-12-08 · GNSS test kit for Ig (Blackbox) — built, NOT yet run on hardware
+`handoff/blackbox-gnss-test-kit/` (README + gnss_scan.py + run_tests.sh + find_spurs.py; bundle `handoff/*.tar.gz`,
+gitignored, rebuild with tar). Ig will test **BB1 itself** over a direct Ethernet cable from his PC (eth0 static
+192.168.144.1; PC needs a static .144.x). Kit: read-only polls, no position, autobaud, refuses if the port is held or the
+Wi-Fi radio is on; tests T1 baseline, T2 1/2/4 cores, T3 lowest CPU clock, T4 on battery (BQ25798 off), T5 no Ethernet
+(--wait, cuts the link), T6 external antenna on J13 via GPIO34 high, custom (e.g. heater). Verified `[measured]`: scanner
+end-to-end against a fake UBX receiver on a pty; runner `bash -n` only — **never run on BB1**. Open, Peter's call: Ig's
+login on BB1 (his public key to a separate account, never our key) and whether to strip secrets before BB1 leaves
+(AssistNow token in ~/.config/aeronode/assistnow/, home Wi-Fi PSK in NetworkManager).
