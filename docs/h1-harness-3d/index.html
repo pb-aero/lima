@@ -152,7 +152,7 @@ function hd44(cx, cy){       // pin n -> rear-face contact position (rows 1-15, 
 }
 const J2401P = hd44(-40, GMA.at.y), J2402P = hd44(-90, GMA.at.y);
 const lugs = at => ({tip:V(at.x, at.y - 5, PANEL_Z + 31), ring:V(at.x, at.y, PANEL_Z + 30), sleeve:V(at.x, at.y + 5, PANEL_Z + 29)});
-const PHJ = lugs(PHONE), MCJ = lugs(MICPLUG), PTT_AT = V(-12, 6, 205);
+const PHJ = lugs(PHONE), MCJ = lugs(MICPLUG);
 const drvTerm = at => [at.clone().add(V(11,-3,14)), at.clone().add(V(14,-3,11))];
 
 // flex mic boards (Infineon KIT_IM73A135V01_FLEX / KIT_IM72D128V01_FLEX): 6-contact 0.5 mm tail into the ZIF, module at the far end
@@ -250,12 +250,11 @@ const CABLES = [
   wires:[['jack tip','J2402.16','PILOT HEADSET AUDIO OUT LEFT','Left channel; H1’s PJ-055 tip (EAR_HI) picks it up','#f2f2ee'],
          ['jack ring','J2402.31','PILOT HEADSET AUDIO OUT RIGHT','Right channel; a mono plug shorts it to the sleeve (GMA failsafe check)','#3d6fd6'],
          ['jack sleeve','J2402.1','PILOT HEADSET AUDIO OUT LO','Headset return; H1’s PJ-055 sleeve (EAR_RTN)','#e2832b']], ends:['Headphone jack', 'GMA 245R']},
- {id:'gmaMic', title:'GMA 245R J2401 → pilot mic jack + PTT', sub:'Aircraft wiring, shielded. Pins per GMA 245/245R Installation Manual Table 4-1 and Figure C-2. PILOT MIC KEY* (J2401-34) is active low: the yoke PTT grounds it, and note 6 ties it to the mic jack tip for hand mics',
-  from:[MCJ.tip, MCJ.ring, MCJ.sleeve, PTT_AT.clone().add(V(-3,0,0))], fromDir:V(0,0,1), to:[J2401P(34), J2401P(33), J2401P(35), J2401P(34).add(V(0.7,0.6,0))], toDir:V(0,0,-1), mids:[V(-40, 14, 222)], r:0.4, sp:1.1,
+ {id:'gmaMic', title:'GMA 245R J2401 → pilot mic jack', sub:'Aircraft wiring, shielded. Pins per GMA 245/245R Installation Manual Table 4-1 and Figure C-2. PILOT MIC KEY* (J2401-34) is active low: grounding the mic jack tip keys the pilot mic',
+  from:[MCJ.tip, MCJ.ring, MCJ.sleeve], fromDir:V(0,0,1), to:[J2401P(34), J2401P(33), J2401P(35)], toDir:V(0,0,-1), mids:[V(-40, 14, 222)], r:0.4, sp:1.1,
   wires:[['jack tip','J2401.34','PILOT MIC KEY*','Push-to-talk from a headset or hand mic (H1 doesn’t carry it)','#f2f2ee'],
          ['jack ring','J2401.33','PILOT MIC AUDIO IN HI','Mic audio in; H1’s PJ-068 ring (MIC_HI: DAC via T4, or the failsafe electret via K1)','#3d6fd6'],
-         ['jack sleeve','J2401.35','PILOT MIC AUDIO IN LO','Mic return; H1’s PJ-068 sleeve (MIC_LO)','#e2832b'],
-         ['yoke PTT','J2401.34','PILOT MIC KEY*','Yoke PTT switch to ground keys the pilot mic','#3fae5c']], ends:['Mic jack / PTT', 'GMA 245R']},
+         ['jack sleeve','J2401.35','PILOT MIC AUDIO IN LO','Mic return; H1’s PJ-068 sleeve (MIC_LO)','#e2832b']], ends:['Mic jack', 'GMA 245R']},
  {id:'ff', title:'Feed-forward mic flex (J9)', sub:'6-contact flex tail, both cups. IM73A135 analog, differential into U1 AINP0/AINN0. Contact order is a placeholder until checked on a kit', flex:true,
   inst:[flexInst(CUPL_AT,'J9'), flexInst(CUPR_AT,'J9')], r:0.13, sp:0.5,
   wires:[['J9.1','flex 1','3V3_MIC','Mic supply, 2.75 V class rail (U8)',C.red],['J9.2','flex 2','MK1_OUTP','Feed-forward mic output +, to U1 AINP0','#3d6fd6'],
@@ -360,7 +359,6 @@ for (const cx of [-40, -90]){
   solid(new THREE.BoxGeometry(53, 12.5, 1), 0xb9bdbb, V(cx, GMA.at.y, GMA_REAR - 0.5));
   solid(new THREE.BoxGeometry(40, 8, 7.5), 0x111111, V(cx, GMA.at.y, GMA_REAR - 4.75));
 }
-solid(new THREE.BoxGeometry(10, 8, 10), 0x1d1f1e, PTT_AT); solid(new THREE.CylinderGeometry(2.5, 2.5, 3, 16), 0xc0392b, PTT_AT.clone().add(V(0, 5.5, 0)));
 // battery pack stand-in: two cells side by side under shrink, gauge board and lead exit at the AeroNode end
 for (const dx of [-11, 11]){ const cell = solid(new THREE.CylinderGeometry(10.5, 10.5, PACK.l - 4, 32), 0xb9c2c7, V(PACK.at.x + dx, 10.8, PACK.at.z)); cell.rotation.x = Math.PI/2; }
 solid(new THREE.BoxGeometry(PACK.w, PACK.h, PACK.l), 0x2f6fb3, V(PACK.at.x, PACK.h/2, PACK.at.z), .55);
@@ -408,7 +406,7 @@ function contactTag(text, pos, side, dz, colour){
   if (colour){ if (side < 0){ t.el.style.borderLeftWidth = '1px'; t.el.style.borderRightWidth = '4px'; t.el.style.borderRightColor = colour; } else t.el.style.borderLeftColor = colour; }
 }
 tag('GMA 245R', GMA.at.clone().add(V(0, GMA.h/2 + 8, 0)), 'board'); tag('J2401', V(-40, GMA.at.y + 10, GMA_REAR - 4)); tag('J2402', V(-90, GMA.at.y + 10, GMA_REAR - 4));
-tag('Instrument panel', V(-64, 30, PANEL_Z), 'ghost'); tag('Pilot PTT (yoke)', PTT_AT.clone().add(V(0, 12, 0)));
+tag('Instrument panel', V(-64, 30, PANEL_Z), 'ghost');
 tag('Pilot headphone jack', V(PHONE.x - 8, 14, PANEL_Z + 20)); tag('Pilot mic jack', V(MICPLUG.x + 6, 14, PANEL_Z + 24));
 contactTag('Tip · EAR_HI', PJ055.tip, -1, 9, C.earH); contactTag('Ring · not wired (GMA RIGHT)', PJ055.ring, -1, -4); contactTag('Sleeve · EAR_RTN', PJ055.sleeve, -1, -8, C.earR);
 contactTag('Tip · PTT (not carried)', PJ068.tip, 1, 9); contactTag('Ring · MIC_HI', PJ068.ring, 1, -4, C.micH); contactTag('Sleeve · MIC_LO', PJ068.sleeve, 1, -8, C.micL);
