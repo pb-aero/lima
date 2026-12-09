@@ -2082,4 +2082,4 @@ fab files); KiCad Update PCB from Schematic with re-link by reference (driven by
 6 vias + 5 pads on /2V5_MIC, 0 left on /3V3_MIC; U8 = 2.5 V part; DRC 0 unconnected, same 304 warnings
 (silk/lib only). `design_nets.py` + `route/build.sh` renamed; check passes on new, fails on old (neg control).
 KiCad 10 re-saved .kicad_sch/.kicad_pcb in its own format (large diffs). **Left:** stale `/3V3_MIC` netclass
-pattern in .kicad_pro (Konnect can't delete one; matches nothing). Konnect lesson → MEMORY.
+pattern removed same day in KiCad Board Setup (it matched nothing). Konnect lesson → MEMORY.

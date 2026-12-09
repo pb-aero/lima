@@ -502,7 +502,7 @@ term by roughly HPVDD_L/1.8, at the cost of output swing.
     from the board would have fitted the part that exceeds the mic's 3.0 V max. Schematic: the 5 labels renamed
     in place through Konnect; netlist `[measured]` identical pin-for-pin apart from the name (112 nets, the same 5
     pins); ERC unchanged (6 pre-existing pin-type warnings). Power netclass pattern `/2V5_MIC` added (the stale
-    `/3V3_MIC` pattern is still in the .kicad_pro, matching nothing — delete it in Schematic Setup when convenient).
+    `/3V3_MIC` pattern, which matched nothing, was then deleted in Board Setup).
     PCB: KiCad Update PCB from Schematic with re-link by reference — J7, J9, J10, J11, J12 had **no symbol link**
     since the 2026-10-29 footprint swap; J12's symbol now carries exclude-from-BOM / exclude-from-position-files
     so the update keeps the solder pads out of the fab files. Result `[measured]`: 34 segments + 6 vias + 5 pads

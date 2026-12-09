@@ -527,7 +527,7 @@
         "clearance": 0.127,
         "name": "Power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0,
+        "priority": 1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.4,
         "tuning_profile": "",
@@ -564,10 +564,6 @@
       {
         "netclass": "Power",
         "pattern": "/VLED"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/3V3_MIC"
       },
       {
         "netclass": "Power",
