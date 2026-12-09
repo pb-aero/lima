@@ -22,7 +22,8 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   Half the collector goes (FC handling, SQLite, MQTT hub); new big piece = EKF3 outputs -> collector streams (SITL as
   oracle); airspeed needs AP_AHRS (not in the trial's sizes). 7 decisions for Peter, sec. 7.
   **Ruled 2026-12-09: "the whole box"** (ESP32 replaces the Linux box). Airspeed ruled: "estimate from the wind"
-  (no pitot; AP_AHRS vs own rewrite still open). Open: eMMC record format.
+  (no pitot; AP_AHRS vs own rewrite still open). eMMC ruled: "Both vault and JSONL".
+  Next (proposed, not yet approved): build-only RAM check = trial + Wi-Fi + BLE + FAT on eMMC + AP_AHRS.
 - **ESP32-S3 trial, 2026-12-09** (Peter: ArduPilot for AHRS/airspeed only, no servos/RC): EKF3 library builds for
   esp32s3_devkitc: 347 KB image, 209 KB of 399 KB DRAM (160 KiB of it arena+stack), single precision (control:
   double = +76 % code). Not run: no S3 board. `zephyr/ekf3-sizecheck/RESULTS-ESP32S3-2026-12-09.md`.

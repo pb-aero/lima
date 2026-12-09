@@ -105,6 +105,8 @@ lines: what remains is perhaps a quarter of it `[assumed]`.
    **Ruled 2026-12-09, Peter: "the whole box" — (a).**
 2. **What is recorded on the eMMC?** The AeroVault ring only (already C, crash-proof, compact), the collector's JSONL
    (what AeroSync takes today), or both.
+   **Ruled 2026-12-09, Peter: "Both vault and JSONL"**: the AeroVault ring as the crash-proof record, plus the
+   collector's JSONL session file for AeroSync.
 3. **Phone link**: Wi-Fi HTTP as the phone app's phase 1, BLE as its phase 2, or both.
 4. **Upload**: box → AeroSync over Wi-Fi, or through the phone. (At the pin AeroSync's URL is plain `http://`, so the
    device token travels unencrypted; TLS on the S3 costs RAM, section 8.)
