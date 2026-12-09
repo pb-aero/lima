@@ -2462,3 +2462,14 @@ Peter: ArduPilot is wanted for AHRS/airspeed, no servos/RC; "Yes, trial build" o
 - The Xtensa link kept ArduPilot callers (Location, custom rotations) that AArch64's gc dropped: Xtensa-only panic
   stubs (`src/shim/xtensa_unlinked.cpp`). Why it keeps them is not proven.
 - Installed: esptool 5.7.0 (venv), hal_espressif module + blobs, SDK toolchain xtensa-espressif_esp32s3_zephyr-elf.
+
+### 2026-12-09 — ESP32-S3 box RAM check (`zephyr/ekf3-sizecheck/RESULTS-ESP32S3-RAM-2026-12-09.md`) [measured: build only]
+- **The temp-folder cleanup ate the APZ fork's checkout** (old scratchpad: no .git, Tools/ardupilotwaf gone) and
+  emptied the aeronode clone. Rebuild the fork from upstream + `fork-fixes.patch`; never treat a scratchpad as storage.
+- **ArduPilot's AP_HAL_Empty does not compile against current ArduPilot** (abstract Scheduler/Util, old HAL ctor).
+  For build-only checks use a HAL of nullptr drivers + a Util (`src/ahrs_main.cpp`, `src/main.cpp`).
+- **ESP32-S3 IRAM and DRAM are one SRAM**: `.dram0.dummy` reserves IRAM's share inside DRAM, so `dram0_0_seg` used is
+  the whole internal budget. Don't add IRAM on top.
+- Zephyr's Wi-Fi/BT drivers reserve their heap at build time (HEAP_MEM_POOL_ADD_SIZE_ESP_WIFI 51,200,
+  _ESP_BT 25,600): static numbers include it. Wi-Fi/BT/TLS need modules mbedtls + tf-psa-crypto; FAT needs fatfs.
+- LIMA's own C holds 642 KB static on the CM5 (rings sized for 2 GB) — check before porting anything to a small MCU.

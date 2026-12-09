@@ -123,6 +123,10 @@ lines: what remains is perhaps a quarter of it `[assumed]`.
   about 11 KB `[measured: QEMU, 12-04]`. Wi-Fi, TLS, BLE, a FAT file system, FLAC and AP_AHRS all want internal RAM;
   the 8 MB PSRAM helps for buffers but not for everything (Wi-Fi/DMA buffers must be internal `[assumed]`). **Measure
   with a build** before committing to Wi-Fi + BLE + TLS together.
+  **Measured 2026-12-09 (build only, `zephyr/ekf3-sizecheck/RESULTS-ESP32S3-RAM-2026-12-09.md`):** AP_AHRS + EKF3 +
+  sensor front-ends + Wi-Fi/HTTP + TLS + BLE + FAT on eMMC = 93 % of internal DRAM (27 KB free), 81 % (76 KB free)
+  with the Wi-Fi buffers in PSRAM. Not yet in: LIMA's own C, 642 KB of static buffers as sized for the CM5, so its
+  rings go to PSRAM. ArduPilot's start-up heap is unmeasured (48 KiB guessed).
 - **eMMC.** Zephyr v4.5's `sdhc_esp32.c` does 1- and 4-bit buses only `[repo]`; the eMMC layer (`subsys/sd/mmc.c`) is
   untested with that driver. 4-bit is enough for these rates `[assumed]`, but eMMC init through it needs a board.
 - **Power loss.** FAT on eMMC can lose the file's tail on a cut; the vault ring is the crash-proof copy. Decide whether

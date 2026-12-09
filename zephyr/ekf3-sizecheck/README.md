@@ -69,6 +69,15 @@ hal_espressif`, `west blobs fetch hal_espressif` and the SDK's `xtensa-espressif
 west build -p always -b esp32s3_devkitc/esp32s3/procpu -d build-s3 .
 ```
 
+The ESP32-S3 box's RAM check (`RESULTS-ESP32S3-RAM-2026-12-09.md`): `-DAHRS=ON` builds `src/ahrs_main.cpp` (AP_AHRS +
+sensor front-ends) instead of the EKF3 check, and `esp32/*.conf` + `esp32/emmc.overlay` add eMMC/FAT, Wi-Fi + HTTP,
+TLS, Bluetooth LE, PSRAM and a trimmed heap; needs `west update fatfs mbedtls tf-psa-crypto`:
+
+```bash
+L="esp32/trim.conf;esp32/fat.conf;esp32/wifi.conf;esp32/tls.conf;esp32/bt.conf"
+west build -p always -b esp32s3_devkitc/esp32s3/procpu -d build-s3-box . -- -DAHRS=ON "-DEXTRA_CONF_FILE=$L" -DEXTRA_DTC_OVERLAY_FILE=esp32/emmc.overlay
+```
+
 The QEMU run prints sizes, heap, stack, `UpdateFilter()` timing and the attitude, then `EKF3 CHECK DONE`.
 
 **Negative control:** feed a different tilt and check the filter follows it:

@@ -1,0 +1,31 @@
+/* eMMC on the S3's SD host, slot 0, 4-bit (Zephyr v4.5's sdhc_esp32.c does 1 and 4 bit only). Pins: free on an
+ * ESP32-S3-WROOM-1 N16R8 (not 26-32 flash, not 33-37 octal PSRAM, not 0/3/45/46 strapping). For a build: no board. */
+#include <zephyr/dt-bindings/pinctrl/esp32s3-pinctrl.h>
+
+&pinctrl {
+	sdhc0_default: sdhc0_default {
+		group1 {
+			pinmux = <SDHC0_CMD_GPIO38>, <SDHC0_CLKOUT_GPIO39>, <SDHC0_DATA0_GPIO40>,
+				 <SDHC0_DATA1_GPIO41>, <SDHC0_DATA2_GPIO42>, <SDHC0_DATA3_GPIO4>;
+			bias-pull-up;
+			output-high;
+		};
+	};
+};
+
+&sdhc {
+	status = "okay";
+	sdhc0: sdhc@0 {
+		status = "okay";
+		pinctrl-0 = <&sdhc0_default>;
+		pinctrl-names = "default";
+		max-bus-freq = <52000000>;
+		bus-width = <4>;
+		mmc {
+			compatible = "zephyr,mmc-disk";
+			disk-name = "MMC";
+			bus-width = <4>;
+			status = "okay";
+		};
+	};
+};

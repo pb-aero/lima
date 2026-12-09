@@ -14,6 +14,20 @@
 #define HAL_PARAM_DEFAULTS_PATH nullptr   /* as sitl.h; AP_HAL_Boards.h sets it only after the board header */
 #endif
 
+/* AP_Filesystem.h (AP_Param, StorageManager, AP_BoardConfig in the -DAHRS build) wants POSIX stat and a dirent; as
+ * its own ChibiOS branch does, give it a dirent of its shape and the file-type numbers. picolibc has sys/stat.h. */
+#include <stdint.h>
+#include <sys/stat.h>
+#define DT_REG 0
+#define DT_DIR 1
+#define DT_LNK 10
+#ifdef __cplusplus
+struct dirent {
+    char d_name[255];
+    uint8_t d_type;
+};
+#endif
+
 #ifdef __cplusplus
 #include <stdint.h>
 #include <AP_HAL/AP_HAL_Macros.h>

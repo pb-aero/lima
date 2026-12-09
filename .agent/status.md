@@ -23,7 +23,9 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   oracle); airspeed needs AP_AHRS (not in the trial's sizes). 7 decisions for Peter, sec. 7.
   **Ruled 2026-12-09: "the whole box"** (ESP32 replaces the Linux box). Airspeed ruled: "estimate from the wind"
   (no pitot; AP_AHRS vs own rewrite still open). eMMC ruled: "Both vault and JSONL".
-  Next (proposed, not yet approved): build-only RAM check = trial + Wi-Fi + BLE + FAT on eMMC + AP_AHRS.
+  **RAM check DONE 2026-12-09 (build only):** AP_AHRS + sensors + Wi-Fi/HTTP + TLS + BLE + FAT/eMMC = 93 % of S3
+  internal DRAM, 81 % with Wi-Fi bufs in PSRAM (`zephyr/ekf3-sizecheck/RESULTS-ESP32S3-RAM-2026-12-09.md`). LIMA's own
+  C = 642 KB static as sized for CM5 -> rings to PSRAM. Open: AP heap at start-up (needs a board), a real S3 HAL.
 - **ESP32-S3 trial, 2026-12-09** (Peter: ArduPilot for AHRS/airspeed only, no servos/RC): EKF3 library builds for
   esp32s3_devkitc: 347 KB image, 209 KB of 399 KB DRAM (160 KiB of it arena+stack), single precision (control:
   double = +76 % code). Not run: no S3 board. `zephyr/ekf3-sizecheck/RESULTS-ESP32S3-2026-12-09.md`.
