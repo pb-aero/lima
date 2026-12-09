@@ -687,7 +687,7 @@ only); ERC 0 errors.
 
   | Ref | Part | LCSC | Package | Note |
   |---|---|---|---|---|
-  | FL1, FL2 | TDK ACT1210-510-2P-TL00, 2.6 kΩ CM @ 10 MHz | C95572 | ACT1210 4-pad | new footprint `kicad/lib/TDK.pretty/L_CommonModeChoke_TDK_ACT1210` (pads 1=T1, 2=T4, 3=T2, 4=T3; windings T1–T4 and T2–T3; no 3D model) |
+  | FL1, FL2 | TDK ACT1210-510-2P-TL00, 2.6 kΩ CM @ 10 MHz | C95572 | ACT1210 4-pad | new footprint `kicad/lib/TDK.pretty/L_CommonModeChoke_TDK_ACT1210` (pads 1=T1, 2=T4, 3=T2, 4=T3; windings T1–T4 and T2–T3; simplified 3D model `lib/3d/TDK_ACT1210.wrl` + `.step` body) |
   | L3–L6 | TDK MLZ2012M3R3HT000, 3.3 µH | C383407 | 0805 | as ADI (was 1210) |
   | L1, L2 | TDK MLG1005SR18JTD25, 180 nH | C694570 | 0402 | as ADI (was 0603) |
   | L7, L8 | **Sunlord SDCL1608CR18JTDF**, 180 nH ±5 %, 200 mA, 1.9 Ω | C21430 | **0603** | **deviation (Peter, "Use 0603 for L7/L8"):** at 0402 the B_BN track that runs between L7's pads no longer fits; no TDK 0603 180 nH is stocked at LCSC |

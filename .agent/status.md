@@ -2135,3 +2135,12 @@ pinouts; REF** silk on custom footprints (4 cup, ~9 audio); AeroNode F1 vs audio
   V_NODE/B_TCT and was undone). Audio 0 errors. Fab outputs regenerated (audio 109/116 parts with LCSC, cup 97/99).
   READMEs updated; coupling note FL1 spec corrected to @10 MHz. Earlier "missing BNF cap" flag withdrawn: ADI's B side
   also has one cap (C66). Note: `scripts/jlc_fab.py` does not refill zones — refill + save in KiCad before running it.
+- **2026-12-09 (later) · ACT1210 3D model — DONE.** Peter: "can we add a 3d model?" TDK's STEP is behind SnapMagic /
+  Ultra Librarian sign-in, so a simplified model from TDK catalog p.3 (3.2 × 2.5 × 2.5 max, 3.9 over terminals):
+  `kicad/lib/3d/TDK_ACT1210.wrl` (gen_models.py: ferrite plate/flanges, copper winding, 4 L-terminals, pin-1 mark) +
+  `TDK_ACT1210.step` body box (throwaway-board method, extents `[measured]`). Footprint model set via Konnect; KiCad's
+  Update Footprints from Library used a cached library (no model), so boards updated with `lib/3d/restore_models.py`
+  (pcbnew API, PCB closed). That also set Y1 (audio) to the SiT oscillator model and the AD2428 to
+  `QFN-32…EP3.6x3.6mm.step`, which KiCad does not ship — U6 (cup) / U9 (audio) put back to the EP3.7 model by hand in
+  Footprint Properties (a re-run of restore_models.py will break them again). Render checked: FL1 on its pads, 2.5 mm
+  tall. Board STEP export includes FL1/FL2. DRC unchanged; gerbers/drills byte-identical apart from dates.

@@ -82,3 +82,17 @@ s = [box(-1.45, -2.15, 0.0, 1.45, 2.15, 1.4, BODY),
      box(-1.0, 0.9, 1.399, 1.0, 1.7, 1.41, (0.35, 0.45, 0.40)),       # lower window (2.01 x 0.8 ref)
      box(-1.35, -2.05, 1.409, -1.1, -1.8, 1.42, MARK)]
 write("Maxim_OLGA-14_2.9x4.3mm_MAXM86161", s)
+
+# ---- A2B choke (2026-12-09) ----
+# TDK ACT1210 (cmf_automotive_signal_act1210_en p.3): body 3.2 +/-0.2 x 2.5 +/-0.2, 2.5 max tall, 3.9 max over the
+# terminals, terminal feet (0.6) long x (0.5) wide. Drawn as: ferrite top plate, two drum flanges, copper winding,
+# four L-shaped terminals at the footprint's pad centres (x +/-1.525 -> feet to +/-1.95, y +/-0.5). Height = 2.5 max.
+FERRITE = (0.22, 0.22, 0.24); COPPER = (0.72, 0.45, 0.20)
+s = [box(-1.6, -1.25, 1.75, 1.6, 1.25, 2.5, FERRITE),
+     box(-1.6, -1.0, 0.1, -1.0, 1.0, 1.75, FERRITE), box(1.0, -1.0, 0.1, 1.6, 1.0, 1.75, FERRITE),
+     box(-1.0, -0.85, 0.35, 1.0, 0.85, 1.55, COPPER),
+     box(-1.45, -1.1, 2.499, -1.15, -0.8, 2.51, MARK)]          # pin-1 (TDK T1 = pad 1) corner mark
+for sx in (-1, 1):
+    for y in (-0.5, 0.5):
+        s += [box(sx * 1.3, y - .25, 0, sx * 1.95, y + .25, .12, LEAD), box(sx * 1.83, y - .25, 0, sx * 1.95, y + .25, .7, LEAD)]
+write("TDK_ACT1210", s)

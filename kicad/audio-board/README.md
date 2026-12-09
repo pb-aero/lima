@@ -298,7 +298,7 @@ Counts `[measured]`: BOM 69 lines / 116 parts (H1–H4 left out), CPL 116. ERC 0
   open where ADI asks for 0.254 mm tented/plugged — **order with via plugging or accept wicking.**
   ~~**A2B bus magnetics not assigned**~~ **2026-12-09, Peter "Match ADI's parts": set to ADI's EVAL-AD2428WD1BZ parts
   `[fetched]`:** FL1 TDK ACT1210-510-2P-TL00 (2.6 kΩ CM @ 10 MHz, C95572) on the new footprint
-  `kicad/lib/TDK.pretty/L_CommonModeChoke_TDK_ACT1210` (pads 1=T1, 2=T4, 3=T2, 4=T3; no 3D model); L3/L4 TDK
+  `kicad/lib/TDK.pretty/L_CommonModeChoke_TDK_ACT1210` (pads 1=T1, 2=T4, 3=T2, 4=T3; simplified 3D model `lib/3d/TDK_ACT1210.wrl` + `.step` body); L3/L4 TDK
   MLZ2012M3R3HT000 3.3 µH **0805** (C383407); L5/L6 TDK MLG1005SR18JTD25 180 nH **0402** (C694570). **Deviation (Peter,
   "0603 MPZ1608"):** FB1/FB2 are TDK MPZ1608S102ATA00 (1 kΩ @ 100 MHz, **0603**, C76814), not ADI's 0805 MPZ2012S102A;
   the 0603 footprints are kept. The A2B area was re-routed for the new footprints; DRC on the saved file **0 errors, 0
