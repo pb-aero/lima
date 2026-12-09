@@ -2451,3 +2451,14 @@ Peter: "add the i2c sensors and the i2s mic"; rulings: BMP581 + MMC5983MA into A
   both (renames tracks/vias with the net; "re-link by reference" fixes unlinked footprints) — but **save its report
   and read every line first**: it also applies symbol attributes (it would have stripped J12's exclude-from-BOM).
   Drive it with computer use: KiCad's canvas and menus ignore background clicks, so it needs full-screen control.
+
+### 2026-12-09 — EKF3 library built for the ESP32-S3 (`zephyr/ekf3-sizecheck/RESULTS-ESP32S3-2026-12-09.md`) [measured: build only]
+Peter: ArduPilot is wanted for AHRS/airspeed, no servos/RC; "Yes, trial build" on an ESP32-S3. Result: 347 KB image,
+209 KB DRAM incl. a 160 KiB arena+stack; EKF3 single precision (ArduPilot's esp32.h does the same). Scars:
+- **CMake de-duplicates repeated compile options, splitting `-include <file>` pairs.** A second `-include` from another
+  module (Espressif's zephyr_compat.h) made ours vanish: "cannot specify -o with multiple files". Use `SHELL:-include x`.
+- **Our HAL_BOARD_EMPTY EKF3 builds are single precision** (HAL_WITH_EKF_DOUBLE undefined -> 0). Prove precision from
+  the symbol (`CovariancePrediction(Vector3<float>*)`), not from the config you think you set.
+- The Xtensa link kept ArduPilot callers (Location, custom rotations) that AArch64's gc dropped: Xtensa-only panic
+  stubs (`src/shim/xtensa_unlinked.cpp`). Why it keeps them is not proven.
+- Installed: esptool 5.7.0 (venv), hal_espressif module + blobs, SDK toolchain xtensa-espressif_esp32s3_zephyr-elf.

@@ -62,6 +62,13 @@ west build -p always -b qemu_cortex_a53 -d build-qemu . && west build -d build-q
 west build -p always -b rpi_5/bcm2712/swd -d build-rpi5 .
 ```
 
+ESP32-S3 (build only, `RESULTS-ESP32S3-2026-12-09.md`; needs `pip install "esptool>=5.0.2"`, `west update
+hal_espressif`, `west blobs fetch hal_espressif` and the SDK's `xtensa-espressif_esp32s3_zephyr-elf` toolchain):
+
+```bash
+west build -p always -b esp32s3_devkitc/esp32s3/procpu -d build-s3 .
+```
+
 The QEMU run prints sizes, heap, stack, `UpdateFilter()` timing and the attitude, then `EKF3 CHECK DONE`.
 
 **Negative control:** feed a different tilt and check the filter follows it:

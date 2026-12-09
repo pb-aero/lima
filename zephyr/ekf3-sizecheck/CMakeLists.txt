@@ -29,6 +29,10 @@ if(NOT EXISTS ${AP_MAVLINK_GEN}/include/mavlink/v2.0/all/version.h)
 endif()
 
 target_sources(app PRIVATE src/main.cpp ${AP_SRCS})
+# the Xtensa link keeps callers that AArch64's --gc-sections drops: panic stubs for what they call (see the file)
+if(CONFIG_XTENSA)
+  target_sources(app PRIVATE src/shim/xtensa_unlinked.cpp)
+endif()
 target_include_directories(app PRIVATE src/shim src ${AP}/libraries ${AP}/libraries/AP_Common/missing
   ${AP_MAVLINK_GEN})
 # the defines waf gives these files for tool/AP_DAL_Standalone (build/sitl/compile_commands.json), with the board
@@ -46,4 +50,7 @@ target_compile_definitions(app PRIVATE
 )
 target_compile_options(app PRIVATE
   # -fsingle-precision-constant: every ArduPilot hardware board (boards.py); AP_Common.cpp static_asserts it
-  $<$<COMPILE_LANGUAGE:CXX>:-fsigned-char -fsingle-precision-constant -include ${CMAKE_CURRENT_SOURCE_DIR}/src/ap_config.h>)
+  # SHELL: keeps "-include <file>" one option: CMake de-duplicates repeated options, and Espressif's SoC build adds its
+  # own -include (zephyr_compat.h), which took our "-include" away and left both files as bare inputs
+  $<$<COMPILE_LANGUAGE:CXX>:-fsigned-char -fsingle-precision-constant>
+  "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/src/ap_config.h>")

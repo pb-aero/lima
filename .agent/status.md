@@ -18,6 +18,9 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
 - **VGSA** (`src/vgsa.c`): port of aeronode `vgsa_callouts.py` + `stall_recovery.py` @9cb11b7 — law, 20 ms smoother,
   voice arbiter, gates, stall-recovery hold, DSMA beep + ladder plumbing. 40/40 scenarios byte-identical, 10/10
   mutants caught (`tests/vgsa/README.md`). In the app build, not called (no attitude source, no audio on rpi_5).
+- **ESP32-S3 trial, 2026-12-09** (Peter: ArduPilot for AHRS/airspeed only, no servos/RC): EKF3 library builds for
+  esp32s3_devkitc: 347 KB image, 209 KB of 399 KB DRAM (160 KiB of it arena+stack), single precision (control:
+  double = +76 % code). Not run: no S3 board. `zephyr/ekf3-sizecheck/RESULTS-ESP32S3-2026-12-09.md`.
 - **EKF3 as a library** (`zephyr/ekf3-sizecheck/`): NavEKF3 + AP_DAL on HAL_BOARD_EMPTY, fed Replay's DAL frames.
   rpi_5 image 408/512 KB; in QEMU it initialises and holds the fed tilt (±, negative control). 1 core = 7.8 KB heap,
   2 KB stack. `RESULTS-2026-12-04.md`. Open: a constant −0.12° roll offset, cause untraced.
