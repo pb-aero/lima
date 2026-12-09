@@ -2091,3 +2091,5 @@ pattern removed same day in KiCad Board Setup (it matched nothing). Konnect less
   template API (21 4L/1.6 mm options; plain -7628 is the standard one): 7628 PP 0.2104 εr4.4 / NP-155F core 1.065 εr4.38 /
   7628 PP 0.2104; Cu 0.035/0.0152/0.0152/0.035; masks 0.0152. Total 1.6166 mm with masks. DRC unchanged. Mask εr not
   saved by KiCad (no mask material named); Df + finish left default. README says to pick the same stackup on the order.
+- **2026-12-09 (later):** Peter: "set the copper finish to ENIG" — Board Setup → Board Finish → ENIG, saved. Diff = one line
+  (`copper_finish "None"` → `"ENIG"`); DRC unchanged. README: pick ENIG on the JLC order too.
