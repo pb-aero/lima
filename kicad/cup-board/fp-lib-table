@@ -3,4 +3,5 @@
 
   (lib (name "AnalogDevices") (type "KiCad") (uri "${KIPRJMOD}/../lib/AnalogDevices.pretty") (options "") (descr ""))
   (lib (name "Infineon") (type "KiCad") (uri "${KIPRJMOD}/../lib/Infineon.pretty") (options "") (descr ""))
-  (lib (name "Panasonic") (type "KiCad") (uri "${KIPRJMOD}/../lib/Panasonic.pretty") (options "") (descr "")))
+  (lib (name "Panasonic") (type "KiCad") (uri "${KIPRJMOD}/../lib/Panasonic.pretty") (options "") (descr ""))
+  (lib (name "TDK") (type "KiCad") (uri "${KIPRJMOD}/../lib/TDK.pretty") (options "") (descr "")))

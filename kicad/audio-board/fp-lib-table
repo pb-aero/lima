@@ -6,4 +6,5 @@
   (lib (name "Panasonic") (type "KiCad") (uri "${KIPRJMOD}/../lib/Panasonic.pretty") (options "") (descr ""))
   (lib (name "Triad") (type "KiCad") (uri "${KIPRJMOD}/../lib/Triad.pretty") (options "") (descr ""))
   (lib (name "Bourns") (type "KiCad") (uri "${KIPRJMOD}/../lib/Bourns.pretty") (options "") (descr ""))
-  (lib (name "Cvilux") (type "KiCad") (uri "${KIPRJMOD}/../lib/Cvilux.pretty") (options "") (descr "")))
+  (lib (name "Cvilux") (type "KiCad") (uri "${KIPRJMOD}/../lib/Cvilux.pretty") (options "") (descr ""))
+  (lib (name "TDK") (type "KiCad") (uri "${KIPRJMOD}/../lib/TDK.pretty") (options "") (descr "")))

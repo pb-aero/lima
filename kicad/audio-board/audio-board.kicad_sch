@@ -19917,7 +19917,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1210_3225Metric"
+		(property "Footprint" "Inductor_SMD:L_0805_2012Metric"
 			(at 797.56 370.84 0)
 			(hide yes)
 			(effects
@@ -19943,7 +19943,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C383407"
+			(at 797.56 370.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MLZ2012M3R3HT000"
+			(at 797.56 370.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:FerriteBead")
 		(at 650.24 426.72 0)
@@ -19960,7 +19978,7 @@
 				)
 			)
 		)
-		(property "Value" "1000R@100MHz"
+		(property "Value" "1k@100MHz"
 			(at 654.05 426.72 90)
 			(effects
 				(font
@@ -19994,7 +20012,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C76814"
+			(at 650.24 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MPZ1608S102ATA00"
+			(at 650.24 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:FerriteBead")
 		(at 665.48 426.72 0)
@@ -20011,7 +20047,7 @@
 				)
 			)
 		)
-		(property "Value" "1000R@100MHz"
+		(property "Value" "1k@100MHz"
 			(at 669.29 426.72 90)
 			(effects
 				(font
@@ -20045,7 +20081,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C76814"
+			(at 665.48 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MPZ1608S102ATA00"
+			(at 665.48 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 680.72 426.72 0)
@@ -20132,7 +20186,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
+		(property "Footprint" "Inductor_SMD:L_0402_1005Metric"
 			(at 695.96 426.72 0)
 			(hide yes)
 			(effects
@@ -20158,7 +20212,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C694570"
+			(at 695.96 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MLG1005SR18JTD25"
+			(at 695.96 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:L")
 		(at 711.2 426.72 0)
@@ -20183,7 +20255,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
+		(property "Footprint" "Inductor_SMD:L_0402_1005Metric"
 			(at 711.2 426.72 0)
 			(hide yes)
 			(effects
@@ -20209,7 +20281,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C694570"
+			(at 711.2 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MLG1005SR18JTD25"
+			(at 711.2 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 726.44 426.72 0)
@@ -20288,7 +20378,7 @@
 				)
 			)
 		)
-		(property "Value" "2600R@100MHz CMC"
+		(property "Value" "2.6k@10MHz CMC"
 			(at 749.3 431.165 0)
 			(effects
 				(font
@@ -20296,7 +20386,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_CommonModeChoke_Coilank_ACM3216"
+		(property "Footprint" "TDK:L_CommonModeChoke_TDK_ACT1210"
 			(at 749.3 426.72 0)
 			(hide yes)
 			(effects
@@ -20322,7 +20412,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C95572"
+			(at 749.3 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ACT1210-510-2P-TL00"
+			(at 749.3 426.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 769.62 426.72 0)
@@ -20839,7 +20947,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1210_3225Metric"
+		(property "Footprint" "Inductor_SMD:L_0805_2012Metric"
 			(at 726.44 477.52 0)
 			(hide yes)
 			(effects
@@ -20865,7 +20973,25 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C383407"
+			(at 726.44 477.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "MLZ2012M3R3HT000"
+			(at 726.44 477.52 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x06")
 		(at 784.86 480.06 0)

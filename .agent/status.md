@@ -2119,3 +2119,13 @@ pinouts; REF** silk on custom footprints (4 cup, ~9 audio); AeroNode F1 vs audio
   OK'd), `~/.konnect/jlcpcb.db`. Peter: "check the AD2428WCCSZ footprint" → fits (see audio README Fab outputs); "Yes, set
   it" → U9/U6 = AD2428WCCSZ-RL C649112. Open: A2B magnetics (ADI eval uses 0805/0402/ACT1210 — footprint decision),
   L7, J1, SP-74, AQW612S, Y1 unassigned; stock flags ADAU1372=0, SM02B=3. Parity DRC clean, ERC 0.
+- **2026-12-09 (later) · A2B magnetics = ADI's parts — IN PROGRESS.** Peter: "Match ADI's parts"; beads: "0603 MPZ1608".
+  Both boards: FL = TDK ACT1210-510-2P-TL00 C95572 (new `kicad/lib/TDK.pretty/L_CommonModeChoke_TDK_ACT1210`, pads
+  1=T1 2=T4 3=T2 4=T3, no 3D model), 3.3 µH = MLZ2012M3R3HT000 0805 C383407, 180 nH = MLG1005SR18JTD25 0402 C694570,
+  1 kΩ beads = MPZ1608S102ATA00 0603 C76814 (deviation: ADI uses 0805 MPZ2012). **Audio: done**, DRC 0 err/0 unconn.
+  **Cup:** FL1/FL2 rerouted; P/N winding swapped on both chokes to fit the routing (electrically same; direction of each
+  winding kept). DRC (refilled copy) `[measured]`: 0 unconnected, parity 0, **open:** L7 (0402) — B_BN track runs between
+  its pads (0603 gap fitted, 0402 doesn't; 1 clearance + 1 mask bridge); 4 courtyard overlaps of 0.25 mm (R10, C16 vs
+  FL1; C28, C29 vs FL2). Waiting on Peter: L7/L8 as 0603 (no TDK 0603 180 nH at LCSC; Sunlord SDCL1608CR18JTDF C21430)
+  or relayout. Fab outputs + READMEs NOT yet regenerated. Cup B side has C28 (BPF-GND) but no BNF-GND cap, unlike A
+  side C14/C15 `[assumed]` an omission — ask Peter.
