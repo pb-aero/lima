@@ -4,8 +4,8 @@
 # The artifact host serves no .glb, so the page fetches base64 text copies.
 set -euo pipefail
 CLI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli; D=docs/h1-harness-3d
-"$CLI" pcb export glb --user-origin 135x105mm --include-silkscreen --include-soldermask -f -o $D/audio.glb kicad/audio-board/audio-board.kicad_pcb
-"$CLI" pcb export glb --user-origin 150x100mm --include-silkscreen --include-soldermask -f -o $D/cup.glb kicad/cup-board/cup-board.kicad_pcb
+"$CLI" pcb export glb --subst-models --user-origin 135x105mm --include-silkscreen --include-soldermask -f -o $D/audio.glb kicad/audio-board/audio-board.kicad_pcb
+"$CLI" pcb export glb --subst-models --user-origin 150x100mm --include-silkscreen --include-soldermask -f -o $D/cup.glb kicad/cup-board/cup-board.kicad_pcb
 base64 -i $D/audio.glb -o $D/audio.glb.txt; base64 -i $D/cup.glb -o $D/cup.glb.txt
 
 # AeroNode Rev 0.0.2 board (STEP from Peter's Downloads, not in the repo): KiCad tessellates a STEP only as a footprint's
