@@ -102,6 +102,7 @@ lines: what remains is perhaps a quarter of it `[assumed]`.
 
 1. **What is the ESP32?** (a) The whole box, no Linux: this scope. (b) A sensor + estimator head that sends MAVLink like
    the 6X did, with the Python collector kept on a Pi or CM5: almost no port, but the Linux computer stays.
+   **Ruled 2026-12-09, Peter: "the whole box" — (a).**
 2. **What is recorded on the eMMC?** The AeroVault ring only (already C, crash-proof, compact), the collector's JSONL
    (what AeroSync takes today), or both.
 3. **Phone link**: Wi-Fi HTTP as the phone app's phase 1, BLE as its phase 2, or both.
