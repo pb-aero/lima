@@ -573,8 +573,10 @@ left, 8–14 up the right (top view). Pins 6/7/8 (LED cathodes) are soldered but
   **7628 prepreg 0.2104 mm, εr 4.4** / B.Cu 0.035; masks 0.0152 mm (JLC: 0.6 mil over copper). Copper + dielectric
   = 1.586 mm; KiCad's total with both masks = 1.6166 mm (JLC tolerance ±10 %). Mask εr 3.8 (JLC) is not saved: KiCad
   writes it only with a named mask material. Loss tangent is still KiCad's default (0.02) — JLC doesn't publish a Df.
-  Copper finish **ENIG** (Peter, 2026-12-09) — select ENIG on the JLC order as well; the board file doesn't order it. Choose this stackup on the JLC order too (Layer
-  Stackup → JLC04161H-7628), or JLC may build another. DRC unchanged: 0 unconnected, 304 warnings.
+  Copper finish **ENIG**; solder mask **black**, both sides (Peter, 2026-12-09); silkscreen colour left unset.
+  **On the JLC order**, choose all three again — Layer Stackup → JLC04161H-7628, Surface Finish → ENIG, Solder Mask →
+  Black — the board file doesn't place the order, and JLC may otherwise build a different stack. DRC unchanged:
+  0 unconnected, 304 warnings.
 - **Holes:** H1–H3 M2 on the 26.5 mm mid-radius, as schematic symbols (no board-only footprints to trip the sync).
 - **Placement:** `doc/ring_placement.py` packs parts round the ring in signal order, each turned to follow the circle,
   and checks exact courtyard corners against the ring and every pair for overlap (359.9° used — tight). Clockwise from
