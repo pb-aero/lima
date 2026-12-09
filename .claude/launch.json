@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "h1-harness-3d",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": ["-c", "cd /tmp/h1-harness-3d-preview && exec /usr/bin/python3 -m http.server 8765 --bind 127.0.0.1"],
+      "port": 8765,
+      "autoPort": false
+    }
+  ]
+}
