@@ -13101,7 +13101,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15850"
+			(at 314.96 203.2 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 510.54 116.84 0)
@@ -13179,7 +13188,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C22787"
+			(at 510.54 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 485.14 147.32 0)
@@ -13259,7 +13277,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21117"
+			(at 485.14 147.32 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector_Generic_MountingPin:Conn_01x06_MountingPin")
 		(at 88.9 115.57 0)
@@ -13375,7 +13402,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C202118"
+			(at 88.9 115.57 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 190.5 90.17 0)
@@ -13455,7 +13491,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C14663"
+			(at 190.5 90.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 240.03 105.41 0)
@@ -13533,7 +13578,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C25804"
+			(at 240.03 105.41 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:FerriteBead")
 		(at 381 190.5 0)
@@ -13691,7 +13745,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C23630"
+			(at 261.62 320.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
 		(at 495.3 246.38 0)
@@ -13860,7 +13923,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C1613"
+			(at 553.72 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Transistor_BJT:MMBT3904")
 		(at 429.26 314.96 0)
@@ -13943,7 +14015,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C81464"
+			(at 429.26 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 147.32 195.58 0)
@@ -14021,7 +14102,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C31850"
+			(at 147.32 195.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 457.2 254 0)
@@ -14101,7 +14191,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C14663"
+			(at 457.2 254 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 469.9 116.84 0)
@@ -14181,7 +14280,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C107045"
+			(at 469.9 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 247.65 105.41 0)
@@ -14259,7 +14367,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C25804"
+			(at 247.65 105.41 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 411.48 254 0)
@@ -14339,7 +14456,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C14663"
+			(at 411.48 254 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 556.26 116.84 0)
@@ -14419,7 +14545,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C57112"
+			(at 556.26 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 500.38 147.32 0)
@@ -14499,7 +14634,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21117"
+			(at 500.38 147.32 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:FerriteBead")
 		(at 515.62 86.36 0)
@@ -14741,7 +14885,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15849"
+			(at 342.9 226.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 525.78 116.84 0)
@@ -14819,7 +14972,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C22787"
+			(at 525.78 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "AnalogDevices:ADP7118")
 		(at 317.5 314.96 0)
@@ -14906,7 +15068,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C194022"
+			(at 317.5 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 571.5 116.84 0)
@@ -14986,7 +15157,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C57112"
+			(at 571.5 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 469.9 55.88 0)
@@ -15064,7 +15244,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C4216"
+			(at 469.9 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 345.44 320.04 0)
@@ -15144,7 +15333,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C23630"
+			(at 345.44 320.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 266.7 213.36 0)
@@ -15222,7 +15420,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C25804"
+			(at 266.7 213.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Regulator_Switching:TPS62161DSG")
 		(at 132.08 314.96 0)
@@ -15323,7 +15530,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C2864193"
+			(at 132.08 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
 		(at 254 146.05 0)
@@ -15401,7 +15617,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C189893"
+			(at 254 146.05 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 182.88 90.17 0)
@@ -15481,7 +15706,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C14663"
+			(at 182.88 90.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Panasonic:AQW612S")
 		(at 271.78 187.96 0)
@@ -15735,7 +15969,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C107045"
+			(at 472.44 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 558.8 220.98 0)
@@ -15815,7 +16058,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21117"
+			(at 558.8 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 134.62 185.42 90)
@@ -15893,7 +16145,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C25804"
+			(at 134.62 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector_Generic_MountingPin:Conn_01x06_MountingPin")
 		(at 95.25 151.13 0)
@@ -16009,7 +16270,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C202118"
+			(at 95.25 151.13 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 568.96 55.88 0)
@@ -16087,7 +16357,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21190"
+			(at 568.96 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 121.92 205.74 90)
@@ -16167,7 +16446,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15849"
+			(at 121.92 205.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 543.56 220.98 0)
@@ -16247,7 +16535,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15850"
+			(at 543.56 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 426.72 190.5 0)
@@ -16327,7 +16624,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C38523"
+			(at 426.72 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 558.8 190.5 0)
@@ -16407,7 +16713,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21117"
+			(at 558.8 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:PWR_FLAG")
 		(at 170.18 80.01 0)
@@ -16561,7 +16876,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C22787"
+			(at 543.56 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "AnalogDevices:AD2428")
 		(at 411.48 120.65 0)
@@ -16583,7 +16907,7 @@
 				)
 			)
 		)
-		(property "Value" "AD2428WBCPZ (sub-node)"
+		(property "Value" "AD2428WCCSZ-RL (sub-node)"
 			(at 411.48 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16732,7 +17056,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C649112"
+			(at 411.48 120.65 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 252.73 184.15 90)
@@ -16810,7 +17143,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C23228"
+			(at 252.73 184.15 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 210.82 87.63 0)
@@ -16890,7 +17232,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15849"
+			(at 210.82 87.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Transistor_FET:AO3401A")
 		(at 518.16 55.88 0)
@@ -16973,7 +17324,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15127"
+			(at 518.16 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:PWR_FLAG")
 		(at 365.76 304.8 0)
@@ -17129,7 +17489,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21117"
+			(at 411.48 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:L")
 		(at 485.14 86.36 0)
@@ -17285,7 +17654,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C23228"
+			(at 252.73 161.29 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 381 220.98 0)
@@ -17365,7 +17743,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C57112"
+			(at 381 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 500.38 55.88 0)
@@ -17443,7 +17830,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C17928"
+			(at 500.38 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 487.68 190.5 0)
@@ -17523,7 +17919,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C107045"
+			(at 487.68 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "power:PWR_FLAG")
 		(at 160.02 80.01 0)
@@ -17679,7 +18084,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15849"
+			(at 149.86 118.11 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:L")
 		(at 457.2 190.5 0)
@@ -17835,7 +18249,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C189893"
+			(at 525.78 147.32 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 193.04 256.54 0)
@@ -17915,7 +18338,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C14663"
+			(at 193.04 256.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Panasonic:AQW612S")
 		(at 271.78 165.1 0)
@@ -18091,7 +18523,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C19666"
+			(at 396.24 254 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "AnalogDevices:ADP7118")
 		(at 233.68 314.96 0)
@@ -18178,7 +18619,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C514354"
+			(at 233.68 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 393.7 314.96 0)
@@ -18256,7 +18706,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C4190"
+			(at 393.7 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 198.12 90.17 0)
@@ -18336,7 +18795,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15850"
+			(at 198.12 90.17 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 485.14 55.88 0)
@@ -18416,7 +18884,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C1596"
+			(at 485.14 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:L")
 		(at 472.44 220.98 0)
@@ -18652,7 +19129,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21117"
+			(at 469.9 147.32 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x06")
 		(at 495.3 226.06 0)
@@ -18742,7 +19228,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C133065"
+			(at 495.3 226.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 121.92 185.42 90)
@@ -18822,7 +19317,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15849"
+			(at 121.92 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 528.32 190.5 0)
@@ -18900,7 +19404,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C22787"
+			(at 528.32 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:FerriteBead")
 		(at 396.24 190.5 0)
@@ -19058,7 +19571,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C38523"
+			(at 530.86 86.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:L")
 		(at 561.34 86.36 0)
@@ -19216,7 +19738,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C14663"
+			(at 381 254 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 574.04 190.5 0)
@@ -19296,7 +19827,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21117"
+			(at 574.04 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 134.62 205.74 90)
@@ -19374,7 +19914,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C25804"
+			(at 134.62 205.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Connector_Generic_MountingPin:Conn_01x06_MountingPin")
 		(at 95.25 175.26 0)
@@ -19490,7 +20039,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C202118"
+			(at 95.25 175.26 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:L")
 		(at 469.9 86.36 0)
@@ -19646,7 +20204,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C460267"
+			(at 525.78 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 408.94 314.96 0)
@@ -19724,7 +20291,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C25803"
+			(at 408.94 314.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:L")
 		(at 165.1 307.34 90)
@@ -19802,7 +20378,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C86092"
+			(at 165.1 307.34 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 106.68 325.12 0)
@@ -19882,7 +20467,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15850"
+			(at 106.68 325.12 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 426.72 220.98 0)
@@ -19962,7 +20556,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21117"
+			(at 426.72 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 441.96 254 0)
@@ -20042,7 +20645,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C14663"
+			(at 441.96 254 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:R")
 		(at 538.48 55.88 0)
@@ -20120,7 +20732,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C22978"
+			(at 538.48 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "STMicroelectronics:LSM6DSV16BX")
 		(at 190.5 229.87 0)
@@ -20234,7 +20855,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C5267394"
+			(at 190.5 229.87 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 441.96 220.98 0)
@@ -20314,7 +20944,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C1623"
+			(at 441.96 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 426.72 254 0)
@@ -20394,7 +21033,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C19666"
+			(at 426.72 254 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 182.88 317.5 0)
@@ -20474,7 +21122,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C45783"
+			(at 182.88 317.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:L")
 		(at 457.2 220.98 0)
@@ -20632,7 +21289,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C23630"
+			(at 289.56 320.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "AnalogDevices:ADAU1861")
 		(at 190.5 148.59 0)
@@ -20899,7 +21565,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C20047603"
+			(at 190.5 148.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 411.48 190.5 0)
@@ -20979,7 +21654,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C1615"
+			(at 411.48 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 205.74 320.04 0)
@@ -21059,7 +21743,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C23630"
+			(at 205.74 320.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 541.02 116.84 0)
@@ -21139,7 +21832,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C21117"
+			(at 541.02 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 135.89 393.7 0)
@@ -21369,7 +22071,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C14663"
+			(at 218.44 87.63 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 332.74 226.06 0)
@@ -21449,7 +22160,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C15849"
+			(at 332.74 226.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 120.65 393.7 0)
@@ -21795,7 +22515,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C3178309"
+			(at 300.99 226.06 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 396.24 220.98 0)
@@ -21875,7 +22604,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C57112"
+			(at 396.24 220.98 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(symbol
 		(lib_id "Device:C")
 		(at 187.96 256.54 0)
@@ -21955,7 +22693,16 @@
 				)
 			)
 		)
-	)
+	
+		(property "LCSC" "C14663"
+			(at 187.96 256.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		))
 	(sheet_instances
 		(path "/"
 			(page "1")

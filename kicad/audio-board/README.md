@@ -284,7 +284,25 @@ white silk**, 1.6 mm, 1 oz outer / 0.5 oz inner.
 Counts `[measured]`: BOM 69 lines / 116 parts (H1–H4 left out), CPL 116. ERC 0 errors.
 
 **Still open before ordering:**
-- **No LCSC part numbers** on any part — JLC assembly needs them.
+- ~~**No LCSC part numbers**~~ **2026-12-09: 102 of 116 parts carry an LCSC number (58 of 69 BOM lines).**
+  Picked from JLC's parts database (bouni kicad-jlcpcb-tools cache, 2026-12-09) `[fetched]`: exact MPN where the value names
+  a part; otherwise value + package with the voltage set by the highest rail the part touches (8 V A2B bus / 7.3 V VBAT →
+  50 V for 0603 ≤100 nF, ≥16–25 V for bulk), stated ratings and dielectrics kept, Basic parts preferred. The field is
+  `LCSC` on each symbol (hidden), carried to the PCB by Update PCB from Schematic; `scripts/jlc_fab.py` puts it in the BOM.
+  **AD2428: "AD2428WBCPZ" is not an orderable part** — the datasheet ordering guide (`docs/datasheets/AD242x_RevC.pdf` p.37)
+  has automotive AD2428 only as **WCCSZ (CS-32-3, side-solderable)**; BCPZ/KCPZ are non-automotive CP-32-12. Set to
+  **AD2428WCCSZ-RL, C649112** (Peter, 2026-12-09) after checking CS-32-3 (p.36) and ADI's land pattern (p.35, Fig. 38) against
+  `QFN-32-1EP_5x5mm_P0.5mm_EP3.6x3.6mm_ThermalVias`: same 0.5 mm pitch, 5.70 mm outer pad span, 3.6 mm EP, one pin map for
+  both packages `[measured]`. Our pads are 0.25 × 0.80 vs ADI's 0.304 × 0.889 (same outer edge); our EP vias are 0.2 mm
+  open where ADI asks for 0.254 mm tented/plugged — **order with via plugging or accept wicking.**
+  **A2B bus magnetics not assigned (open):** ADI's EVAL-AD2428WD1BZ BOM `[fetched]` uses TDK MPZ2012S102A beads and
+  MLZ2012M3R3H 3.3 µH in **0805**, 180 nH in **0402**, and a 4-pin ACT1210-type 2.6 kΩ choke (spec is @10 MHz, not 100 MHz) —
+  our footprints are 0603 / 1210 / 0603 / ACM3216, so choosing these is a footprint decision, not a lookup.
+  **Still without one:** FB1/FB2, FL1, L3–L6 (A2B magnetics, above); L7 10 µH (no XAL4030-103 at JLC; other 4×4 parts
+  have different pads); J1 Cvilux FFC, T2/T3 SP-74, U10/U11 AQW612S, Y1 SiT8008 12.288 MHz 3.3 V 3225 (none at JLC —
+  consign or substitute). **Stock flags:** U6 ADAU1372BCPZ C654391 = 0; J6 SM02B-GHS-TB C189893 = 3 (5 per set).
+  **C37 "220nF film"** is TDK C4532C0G1H224J (C0G 50 V 1812, C342302) — JLC has no usable SMD film; C0G is allowed by
+  `docs/h1-headset-mute-relay.md` ("film or C0G, ≥50 V"); the value text still says film.
 - **The AeroNode F1 polyfuse (100 mA hold) trips under this board's load** (327 mA normal) — AeroNode designers' fix, but the
   board can't run from J9 until it's made.
 - J1 tab-pad x (±7.00 mm) derived, not dimensioned — check against the drawing or a sample.

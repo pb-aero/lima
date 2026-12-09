@@ -668,7 +668,23 @@ BOM 48 lines / 99 parts (J12 excluded, H1–H2 holes left out), CUP_R 98; CPL 99
 304 warnings (silk/lib only); ERC 0 errors.
 
 **Still open before ordering** (from the sections above, none fixed by generating files):
-- **No LCSC part numbers** on any part — JLC assembly needs them (or manual matching on their site). FH12 and FL1/FL2 unchosen.
+- ~~**No LCSC part numbers**~~ **2026-12-09: 83 of 99 parts carry an LCSC number (43 of 48 BOM lines).** FH12 = C202118
+  (FH12-6S-0.5SH(55), the MPN field).
+  Picked from JLC's parts database (bouni kicad-jlcpcb-tools cache, 2026-12-09) `[fetched]`: exact MPN where the value names
+  a part; otherwise value + package with the voltage set by the highest rail the part touches (8 V A2B bus / 7.3 V VBAT →
+  50 V for 0603 ≤100 nF, ≥16–25 V for bulk), stated ratings and dielectrics kept, Basic parts preferred. The field is
+  `LCSC` on each symbol (hidden), carried to the PCB by Update PCB from Schematic; `scripts/jlc_fab.py` puts it in the BOM.
+  **AD2428: "AD2428WBCPZ" is not an orderable part** — the datasheet ordering guide (`docs/datasheets/AD242x_RevC.pdf` p.37)
+  has automotive AD2428 only as **WCCSZ (CS-32-3, side-solderable)**; BCPZ/KCPZ are non-automotive CP-32-12. Set to
+  **AD2428WCCSZ-RL, C649112** (Peter, 2026-12-09) after checking CS-32-3 (p.36) and ADI's land pattern (p.35, Fig. 38) against
+  `QFN-32-1EP_5x5mm_P0.5mm_EP3.6x3.6mm_ThermalVias`: same 0.5 mm pitch, 5.70 mm outer pad span, 3.6 mm EP, one pin map for
+  both packages `[measured]`. Our pads are 0.25 × 0.80 vs ADI's 0.304 × 0.889 (same outer edge); our EP vias are 0.2 mm
+  open where ADI asks for 0.254 mm tented/plugged — **order with via plugging or accept wicking.**
+  **A2B bus magnetics not assigned (open):** ADI's EVAL-AD2428WD1BZ BOM `[fetched]` uses TDK MPZ2012S102A beads and
+  MLZ2012M3R3H 3.3 µH in **0805**, 180 nH in **0402**, and a 4-pin ACT1210-type 2.6 kΩ choke (spec is @10 MHz, not 100 MHz) —
+  our footprints are 0603 / 1210 / 0603 / ACM3216, so choosing these is a footprint decision, not a lookup.
+  **Still without one:** FB1–FB4, FL1/FL2, L1–L8 (A2B magnetics, above); U4/U5 AQW612S (not at JLC — consign).
+  **Stock flags:** J2/J8 SM02B-GHS-TB C189893 = 3 in stock (5 per set); U1 ADAU1861 C20047603 = 16; U3 MAXM86161 C3178309 = 9.
 - **J9–J11 flex pinouts are placeholders** — check against a kit.
 - ~~**`REF**` silkscreen**~~ **fixed 2026-12-09:** the stray `REF**` user texts on U1, U3, U4, U5 (a placement quirk — the library
   footprints are fine) were moved F.SilkS → F.Fab with Edit Text & Graphics Properties (footprint text items on F.SilkS:

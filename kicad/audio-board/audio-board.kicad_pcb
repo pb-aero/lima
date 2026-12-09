@@ -111,7 +111,6 @@
 		)
 		(capping no)
 		(filling no)
-		(zone_defaults)
 		(pcbplotparams
 			(layerselection 0x00000000_00000000_55555555_5755f5ff)
 			(plot_on_all_layers_selection 0x00000000_00000000_00000000_00000000)
@@ -178,7 +177,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/adau1372.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -200,7 +199,31 @@
 				)
 			)
 		)
+		(property "LCSC" "C654391"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "31aaa6b0-80e0-46ef-ab27-1385e6874e4c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/40a1111a-7bc9-49ec-bb8d-f164778a68c7")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "27" "39" "38" "8" "9" "13" "14" "15" "16" "17"
+					"18" "6" "7" "12" "10" "11" "19" "20" "24" "23" "40" "5" "29" "30" "28"
+					"41" "31" "32" "33" "34" "35" "36" "37" "21" "22" "25" "26"
+				)
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -3.45 -3.45)
@@ -305,6 +328,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2C_SDA")
+			(pinfunction "SDA/MISO_1")
+			(pintype "bidirectional")
 			(uuid "e3a9d014-062f-4b43-8c63-9bcf12c3bbd1")
 		)
 		(pad "2" smd roundrect
@@ -313,6 +338,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2C_SCL")
+			(pinfunction "SCL/SCLK_2")
+			(pintype "input")
 			(uuid "58528eb1-98ea-4cf2-b61e-426ab4d758a1")
 		)
 		(pad "3" smd roundrect
@@ -321,6 +348,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "ADDR1/MOSI_3")
+			(pintype "input")
 			(uuid "05769080-057f-46a5-b395-66c40f7c42e6")
 		)
 		(pad "4" smd roundrect
@@ -329,6 +358,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "ADDR0/SS_4")
+			(pintype "input")
 			(uuid "2d0d70ca-c510-4b86-be0b-d3185859fe52")
 		)
 		(pad "5" smd roundrect
@@ -337,6 +368,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_5")
+			(pintype "power_in")
 			(uuid "c54a4a83-f890-4aa9-b485-be2b91479952")
 		)
 		(pad "6" smd roundrect
@@ -345,6 +378,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-MICBIAS0-Pad6)")
+			(pinfunction "MICBIAS0_6")
+			(pintype "output+no_connect")
 			(uuid "d80b8e01-b554-457b-8c19-50c6f3ff56fb")
 		)
 		(pad "7" smd roundrect
@@ -353,6 +388,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-MICBIAS1-Pad7)")
+			(pinfunction "MICBIAS1_7")
+			(pintype "output+no_connect")
 			(uuid "56b7c0a5-49e5-492f-9ca7-e374c48073dc")
 		)
 		(pad "8" smd roundrect
@@ -361,6 +398,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/AIN0REF")
+			(pinfunction "AIN0REF_8")
+			(pintype "input")
 			(uuid "fb70e3ec-f811-4d30-b831-1771d4cb5611")
 		)
 		(pad "9" smd roundrect
@@ -369,6 +408,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/AIN0")
+			(pinfunction "AIN0_9")
+			(pintype "input")
 			(uuid "ef6db6d1-e11e-4a01-bbf1-c75dd993e1f5")
 		)
 		(pad "10" smd roundrect
@@ -377,6 +418,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pinfunction "AVDD_10")
+			(pintype "power_in")
 			(uuid "2c6184b2-b9db-4bd1-9991-088590731cca")
 		)
 		(pad "11" smd roundrect
@@ -385,6 +428,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "AGND_11")
+			(pintype "power_in")
 			(uuid "1e583f87-c92f-4d31-aa78-1a070b006716")
 		)
 		(pad "12" smd roundrect
@@ -393,6 +438,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_CM")
+			(pinfunction "CM_12")
+			(pintype "output")
 			(uuid "474d9e7e-3696-41d3-a3aa-92e5d9f159bc")
 		)
 		(pad "13" smd roundrect
@@ -401,6 +448,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/AIN1REF")
+			(pinfunction "AIN1REF_13")
+			(pintype "input")
 			(uuid "a6b3c065-7fec-4ca4-9ac9-50be40f96723")
 		)
 		(pad "14" smd roundrect
@@ -409,6 +458,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/AIN1")
+			(pinfunction "AIN1_14")
+			(pintype "input")
 			(uuid "59625259-d42e-4fb0-9052-21da43c450f9")
 		)
 		(pad "15" smd roundrect
@@ -417,6 +468,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-AIN2REF-Pad15)")
+			(pinfunction "AIN2REF_15")
+			(pintype "input+no_connect")
 			(uuid "3fdc70fa-cc19-4953-88e7-4e644e865221")
 		)
 		(pad "16" smd roundrect
@@ -425,6 +478,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-AIN2-Pad16)")
+			(pinfunction "AIN2_16")
+			(pintype "input+no_connect")
 			(uuid "b6ff75b0-fba9-4c76-8d7d-be17cf0e69d3")
 		)
 		(pad "17" smd roundrect
@@ -433,6 +488,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-AIN3REF-Pad17)")
+			(pinfunction "AIN3REF_17")
+			(pintype "input+no_connect")
 			(uuid "c490dcca-5c5f-447f-a964-aba9a0bbd449")
 		)
 		(pad "18" smd roundrect
@@ -441,6 +498,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-AIN3-Pad18)")
+			(pinfunction "AIN3_18")
+			(pintype "input+no_connect")
 			(uuid "0647ec29-f769-457b-b09c-a15a28aeeb4a")
 		)
 		(pad "19" smd roundrect
@@ -449,6 +508,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pinfunction "AVDD_19")
+			(pintype "power_in")
 			(uuid "60417300-7a9b-4d6c-ba51-37cfc3bcd7ab")
 		)
 		(pad "20" smd roundrect
@@ -457,6 +518,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "AGND_20")
+			(pintype "power_in")
 			(uuid "c59f973c-1996-43bc-beb8-5e4e1ac6f9b6")
 		)
 		(pad "21" smd roundrect
@@ -465,6 +528,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/DAC_N")
+			(pinfunction "HPOUTLN/LOUTLN_21")
+			(pintype "output")
 			(uuid "e326902c-234b-43e2-9b2c-173bd760db06")
 		)
 		(pad "22" smd roundrect
@@ -473,6 +538,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/DAC_P")
+			(pinfunction "HPOUTLP/LOUTLP_22")
+			(pintype "output")
 			(uuid "c5802bc1-9cc3-4891-8b4c-81c7999b02b2")
 		)
 		(pad "23" smd roundrect
@@ -481,6 +548,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "AGND_23")
+			(pintype "power_in")
 			(uuid "b91d6ccb-74e2-4616-9bee-6254b81ae477")
 		)
 		(pad "24" smd roundrect
@@ -489,6 +558,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pinfunction "AVDD_24")
+			(pintype "power_in")
 			(uuid "aee4ffcd-e10d-4cb3-9f00-ac46a4298bb6")
 		)
 		(pad "25" smd roundrect
@@ -497,6 +568,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-HPOUTRN{slash}LOUTRN-Pad25)")
+			(pinfunction "HPOUTRN/LOUTRN_25")
+			(pintype "output+no_connect")
 			(uuid "4d3c5754-962f-494f-92b7-0be67d56f014")
 		)
 		(pad "26" smd roundrect
@@ -505,6 +578,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-HPOUTRP{slash}LOUTRP-Pad26)")
+			(pinfunction "HPOUTRP/LOUTRP_26")
+			(pintype "output+no_connect")
 			(uuid "f736d033-1d53-4a04-99fb-17af93f18d57")
 		)
 		(pad "27" smd roundrect
@@ -513,6 +588,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/RESET_N")
+			(pinfunction "PD_27")
+			(pintype "input")
 			(uuid "e36d6222-3fc5-4f26-a468-4d32380484c9")
 		)
 		(pad "28" smd roundrect
@@ -521,6 +598,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_DVDD")
+			(pinfunction "REG_OUT_28")
+			(pintype "power_out")
 			(uuid "53d32745-23d5-4d71-ae2a-ed7d0e90a858")
 		)
 		(pad "29" smd roundrect
@@ -529,6 +608,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_DVDD")
+			(pinfunction "DVDD_29")
+			(pintype "power_in")
 			(uuid "62482857-4e1f-4113-b236-c7401b13910a")
 		)
 		(pad "30" smd roundrect
@@ -537,6 +618,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_30")
+			(pintype "power_in")
 			(uuid "f79b2771-f0e9-486e-b3c1-1e97c37697fc")
 		)
 		(pad "31" smd roundrect
@@ -545,6 +628,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_LRCLK")
+			(pinfunction "LRCLK_31")
+			(pintype "bidirectional")
 			(uuid "c5a3dd2f-f4be-41a1-a7a0-bc0367567961")
 		)
 		(pad "32" smd roundrect
@@ -553,6 +638,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_BCLK")
+			(pinfunction "BCLK_32")
+			(pintype "bidirectional")
 			(uuid "599b035a-0fc3-4392-b258-0055af46f663")
 		)
 		(pad "33" smd roundrect
@@ -561,6 +648,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_DAC")
+			(pinfunction "DAC_SDATA/MP0_33")
+			(pintype "bidirectional")
 			(uuid "56c5dd21-3417-4f0c-993e-c14755224fa3")
 		)
 		(pad "34" smd roundrect
@@ -569,6 +658,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_ADC")
+			(pinfunction "ADC_SDATA0/MP1_34")
+			(pintype "bidirectional")
 			(uuid "99e5315f-5b27-4b9a-95be-907cef099c20")
 		)
 		(pad "35" smd roundrect
@@ -577,6 +668,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-ADC_SDATA1{slash}CLKOUT{slash}MP6-Pad35)")
+			(pinfunction "ADC_SDATA1/CLKOUT/MP6_35")
+			(pintype "bidirectional+no_connect")
 			(uuid "5581c1c2-b962-4b23-be90-2119de7f3df5")
 		)
 		(pad "36" smd roundrect
@@ -585,6 +678,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-DMIC2_3{slash}MP5-Pad36)")
+			(pinfunction "DMIC2_3/MP5_36")
+			(pintype "input+no_connect")
 			(uuid "5ce63e46-6632-4b7f-ab76-f0281bdfd732")
 		)
 		(pad "37" smd roundrect
@@ -593,6 +688,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-DMIC0_1{slash}MP4-Pad37)")
+			(pinfunction "DMIC0_1/MP4_37")
+			(pintype "input+no_connect")
 			(uuid "8d3584fe-ad86-4ece-ba2a-ea2efd0d581a")
 		)
 		(pad "38" smd roundrect
@@ -601,6 +698,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-XTALO-Pad38)")
+			(pinfunction "XTALO_38")
+			(pintype "output+no_connect")
 			(uuid "622a1248-0c2a-4288-af03-a15debbbc7fc")
 		)
 		(pad "39" smd roundrect
@@ -609,6 +708,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_MCLK")
+			(pinfunction "XTALI/MCLKIN_39")
+			(pintype "input")
 			(uuid "f1da16b3-a997-4c40-ade3-426924130ad9")
 		)
 		(pad "40" smd roundrect
@@ -617,6 +718,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "IOVDD_40")
+			(pintype "power_in")
 			(uuid "a38b89c7-de1b-4587-9fd2-bbdbd26a78ee")
 		)
 		(pad "41" thru_hole circle
@@ -626,6 +729,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_41")
+			(pintype "power_in")
 			(uuid "1dbb32f3-817c-45bc-9d07-756de0bef851")
 		)
 		(pad "41" thru_hole circle
@@ -635,6 +740,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_41")
+			(pintype "power_in")
 			(uuid "d01d15d7-bff0-499e-9e3a-aa742c94b9ce")
 		)
 		(pad "41" thru_hole circle
@@ -644,6 +751,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_41")
+			(pintype "power_in")
 			(uuid "0db86832-f025-4bf3-b2f6-cfe21ff4d6d9")
 		)
 		(pad "41" smd rect
@@ -651,6 +760,8 @@
 			(size 4.3 4.3)
 			(layers "F.Cu" "F.Mask")
 			(net "/GND")
+			(pinfunction "EP_41")
+			(pintype "power_in")
 			(uuid "e31377f3-7d1a-481e-90a1-d9206e606ec7")
 		)
 		(pad "41" thru_hole circle
@@ -660,6 +771,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_41")
+			(pintype "power_in")
 			(uuid "7884146e-755e-4480-a44f-40795a3a9f8f")
 		)
 		(pad "41" thru_hole circle
@@ -669,6 +782,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_41")
+			(pintype "power_in")
 			(uuid "4a5133fb-8cc1-483e-9205-cb0f9b19c2a8")
 		)
 		(embedded_fonts no)
@@ -735,7 +850,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Inductor_* L_* *Ferrite*")
 		(path "/3b0a5b38-281f-4126-a716-8a1c1d52a08c")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.162779 -0.51)
@@ -797,6 +921,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BP")
+			(pintype "passive")
 			(uuid "42c2912f-6e6a-41bd-b408-f54dc9681224")
 		)
 		(pad "2" smd roundrect
@@ -805,6 +930,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BCM")
+			(pintype "passive")
 			(uuid "2c392ee5-be57-47e2-a042-7a8839e1cd2d")
 		)
 		(embedded_fonts no)
@@ -871,7 +997,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C45783"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "19984cad-c526-44fa-bfe3-e1e297fbc7d0")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/74dd80fa-4815-4d38-b77d-18b09fc38fc3")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -933,6 +1081,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "f7075b91-d0f0-4907-9c7d-27bcf9e210ec")
 		)
 		(pad "2" smd roundrect
@@ -941,6 +1090,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "c0295af8-78fd-4909-b70d-4e5195ad5bca")
 		)
 		(embedded_fonts no)
@@ -1007,7 +1157,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C25803"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "892d9d78-0476-486c-b74d-ac942071a6f1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/3691d9a4-885a-4129-9d4b-ed1e3f09ddb6")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -1069,6 +1241,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/FB1V2")
+			(pintype "passive")
 			(uuid "de16a098-e356-4a33-981b-891f7b6651f4")
 		)
 		(pad "2" smd roundrect
@@ -1077,6 +1250,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "80bfe67e-4912-44be-a880-21d2a5fb8761")
 		)
 		(embedded_fonts no)
@@ -1143,7 +1317,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "MountingHole*")
 		(path "/be5d289e-12e0-49eb-b1ff-0d02a69a6458")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins)
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
@@ -1239,7 +1422,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "683073c2-dbbe-42fb-9d5d-195e4fdf29ae")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/3218717c-8d28-424d-9c5a-1c45b695ffa3")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -1301,6 +1506,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "5c1c3b30-58f3-47c6-b312-87178d595e18")
 		)
 		(pad "2" smd roundrect
@@ -1309,6 +1515,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "ed7dc54e-2204-477e-a73f-ebb84e88a8d1")
 		)
 		(embedded_fonts no)
@@ -1376,6 +1583,14 @@
 			)
 		)
 		(path "/d371fcdb-d251-4375-a021-2b73fa63e988")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "8" "7" "6" "5")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -3.75 -4.36)
@@ -1452,6 +1667,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1A_LED")
+			(pinfunction "NC_LED_A_1")
+			(pintype "passive")
 			(uuid "c4bae6de-67fe-41c0-b479-f92c68a30048")
 		)
 		(pad "2" smd roundrect
@@ -1460,6 +1677,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1A_MID")
+			(pinfunction "NC_LED_K_2")
+			(pintype "passive")
 			(uuid "8abded46-39cd-4b00-8666-e02f69f32103")
 		)
 		(pad "3" smd roundrect
@@ -1468,6 +1687,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1A_MID")
+			(pinfunction "NO_LED_A_3")
+			(pintype "passive")
 			(uuid "9a8f4678-a7ba-4846-9445-7a353a0cfa70")
 		)
 		(pad "4" smd roundrect
@@ -1476,6 +1697,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1_DRV")
+			(pinfunction "NO_LED_K_4")
+			(pintype "passive")
 			(uuid "f1645fff-e84b-4dfc-8c06-a8e818d24646")
 		)
 		(pad "5" smd roundrect
@@ -1484,6 +1707,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PV_OUT")
+			(pinfunction "NO_5")
+			(pintype "passive")
 			(uuid "2ca060cd-ede1-4965-a138-a8a43ce060f6")
 		)
 		(pad "6" smd roundrect
@@ -1492,6 +1717,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/MIC_HI")
+			(pinfunction "NO_6")
+			(pintype "passive")
 			(uuid "f340f0d0-d1b2-420b-b1ef-f5fb59487c80")
 		)
 		(pad "7" smd roundrect
@@ -1500,6 +1727,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/ELEC_HI")
+			(pinfunction "NC_7")
+			(pintype "passive")
 			(uuid "9fdb2aa0-7334-4582-876d-29ccdc29ece1")
 		)
 		(pad "8" smd roundrect
@@ -1508,6 +1737,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/MIC_HI")
+			(pinfunction "NC_8")
+			(pintype "passive")
 			(uuid "71f6bb76-bee5-4d9d-9075-75ee63a7e7da")
 		)
 		(embedded_fonts no)
@@ -1574,7 +1805,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C107045"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a865b715-35a7-4748-a228-064bc6a59ca3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/b3d19037-c0e6-4847-9530-610f73484233")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -1636,6 +1889,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BPF")
+			(pintype "passive")
 			(uuid "8884ef2b-aac0-49be-a164-aa9866683f15")
 		)
 		(pad "2" smd roundrect
@@ -1644,6 +1898,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "4a9d8c8d-e36c-4a8d-ad7b-9ec8c4c42def")
 		)
 		(embedded_fonts no)
@@ -1710,7 +1965,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C22787"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e232120f-00d2-4ba8-9c7d-0c32fc44448e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/8f5da79b-cedd-4fa7-83c6-5f147d92b401")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -1772,6 +2049,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BPT")
+			(pintype "passive")
 			(uuid "ed43d061-6fba-41e6-ad11-e1e9ddb55129")
 		)
 		(pad "2" smd roundrect
@@ -1780,6 +2058,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_TCT")
+			(pintype "passive")
 			(uuid "cf153856-67c4-49ea-87b8-0e311e95ba45")
 		)
 		(embedded_fonts no)
@@ -1846,7 +2125,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C25952"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1ef9eb7b-b2aa-4981-996f-e2c2c7320a8e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/d16e7be7-a3cb-4fdd-b43b-24cb3c22a98c")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -1908,6 +2209,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOST_FB")
+			(pintype "passive")
 			(uuid "9adf4a72-847c-442b-ba07-84cbd1e31ae5")
 		)
 		(pad "2" smd roundrect
@@ -1916,6 +2218,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "f7e076c7-278a-4dba-887e-e8f74813a18c")
 		)
 		(embedded_fonts no)
@@ -1982,7 +2285,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C189895"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "738707df-9aac-4470-acc0-b73ea0bbf7c3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/07f2a6f7-21ad-4a09-b72d-a9e5de523e9c")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -2.965 2.56)
@@ -2282,6 +2607,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/EAR_HI")
+			(pinfunction "Pin_1_1")
+			(pintype "passive")
 			(uuid "6a788728-ae24-4c08-88f9-2ced28cbe1d4")
 		)
 		(pad "2" smd roundrect
@@ -2290,6 +2617,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/EAR_RTN")
+			(pinfunction "Pin_2_2")
+			(pintype "passive")
 			(uuid "85b0adf7-e4ce-467c-8824-e54d48856bc6")
 		)
 		(pad "3" smd roundrect
@@ -2298,6 +2627,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/MIC_HI")
+			(pinfunction "Pin_3_3")
+			(pintype "passive")
 			(uuid "7aaaaf6d-8317-4dd4-a73f-fa6a5916cf51")
 		)
 		(pad "4" smd roundrect
@@ -2306,6 +2637,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/MIC_LO")
+			(pinfunction "Pin_4_4")
+			(pintype "passive")
 			(uuid "0aeadb5b-5647-42ea-9345-c5aeb674220b")
 		)
 		(pad "MP" smd roundrect
@@ -2386,7 +2719,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Choke_* *Coil* Inductor_* L_*")
 		(path "/e2c506fa-ced9-4cb8-b487-a655b4b0d1f4")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.162779 -0.51)
@@ -2448,6 +2790,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BP")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "499f87f0-d427-49fa-a2d7-6b30b42b3d4c")
 		)
 		(pad "2" smd roundrect
@@ -2456,6 +2800,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BPF")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "7bcfc318-a8aa-45d4-b935-6d80b7eedef4")
 		)
 		(embedded_fonts no)
@@ -2522,7 +2868,28 @@
 				)
 			)
 		)
+		(property "LCSC" "C7503474"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5ade3a5e-20ed-4350-a6ab-a287a9040ba9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/e4c8b615-e4ae-4b2d-a320-ae9fd64b75dc")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "4" "3")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -7.65 -3.44)
@@ -2613,6 +2980,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.15)
 			(net "/DAC_P")
+			(pinfunction "AA_1")
+			(pintype "passive")
 			(uuid "92fb7403-b262-4b10-a7d6-f37f42688744")
 		)
 		(pad "2" smd roundrect
@@ -2621,6 +2990,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.15)
 			(net "/DAC_N")
+			(pinfunction "AB_2")
+			(pintype "passive")
 			(uuid "694225ca-e12b-4a5c-a85a-cf5ef677666f")
 		)
 		(pad "3" smd roundrect
@@ -2629,6 +3000,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.15)
 			(net "/PV_SEC")
+			(pinfunction "SA_3")
+			(pintype "passive")
 			(uuid "fba8009d-d6d0-43d3-b2ba-1f8f50f22e27")
 		)
 		(pad "4" smd roundrect
@@ -2637,6 +3010,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.15)
 			(net "/PV_RTN")
+			(pinfunction "SB_4")
+			(pintype "passive")
 			(uuid "89ef9e87-3047-46c2-98db-33985824c2df")
 		)
 		(embedded_fonts no)
@@ -2703,7 +3078,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "44e13cd0-2f71-40d2-9a75-f9cd055ebe39")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/16db7bd0-d580-42e3-8ef2-41c4830b17ce")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -2765,6 +3162,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "f22875e4-eab9-479e-915f-4e9425f31336")
 		)
 		(pad "2" smd roundrect
@@ -2773,6 +3171,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "a3509d5a-07a5-420b-9a2b-835810ad5c30")
 		)
 		(embedded_fonts no)
@@ -2839,7 +3238,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "cd47f448-bbea-4773-834b-41645b78c7a0")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/ab18512a-5f0a-4945-b447-821971bee7a4")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -2901,6 +3322,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "f4441722-5aea-4a4b-8ff7-1932eb0dac50")
 		)
 		(pad "2" smd roundrect
@@ -2909,6 +3331,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "407caa48-0ff0-427d-853e-ce96bd74be81")
 		)
 		(embedded_fonts no)
@@ -2975,7 +3398,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9d9a429d-9066-4afd-8142-506bfd6e4cb7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/7c8034d4-5a74-4e2a-9f70-23ca8de99027")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -3037,6 +3482,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pintype "passive")
 			(uuid "99b623a2-d8c9-47f8-9801-911df79b76dd")
 		)
 		(pad "2" smd roundrect
@@ -3045,6 +3491,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "0ce0302b-a516-447c-b8eb-45d9dd76ada8")
 		)
 		(embedded_fonts no)
@@ -3111,7 +3558,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C460267"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ed13efe5-ca1d-4b1f-aed2-0563e2d1cbeb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "TO-???* *_Diode_* *SingleDiode* D_*")
 		(path "/b3329f60-3b35-4695-b5b9-96cccad485d3")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.61 -0.85)
@@ -3301,6 +3770,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VPWR")
+			(pinfunction "K_1")
+			(pintype "passive")
 			(uuid "9cb3efc4-1867-4b1a-9c1e-c9b1e4054598")
 		)
 		(pad "2" smd roundrect
@@ -3309,6 +3780,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBUS8")
+			(pinfunction "A_2")
+			(pintype "passive")
 			(uuid "c09e0f0f-ed50-4a45-8144-a5b325d81840")
 		)
 		(embedded_fonts no)
@@ -3375,7 +3848,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C23151"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "09d2a4d7-d725-42f5-875a-efb74d81b77a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/43453bad-84b1-412b-8d77-a1f21f359ec3")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.522501)
@@ -3437,6 +3932,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pintype "passive")
 			(uuid "6f660915-a37d-4a30-9e3d-e374ad1e01b8")
 		)
 		(pad "2" smd roundrect
@@ -3445,6 +3941,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1A_LED")
+			(pintype "passive")
 			(uuid "6b8666b4-b7e1-46fc-87ad-30ef158d4688")
 		)
 		(embedded_fonts no)
@@ -3511,7 +4008,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C21117"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2d1c4227-6992-409e-ac31-32fc4e793142")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/dbb796ba-75f8-404e-8409-c9f3dc2f81e7")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -3573,6 +4092,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_LINE_P")
+			(pintype "passive")
 			(uuid "a46a896d-01c4-4d03-add9-0944cd8a227d")
 		)
 		(pad "2" smd roundrect
@@ -3581,6 +4101,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "6fd9deb2-2cd5-4ea8-af77-1a0d9a6a957b")
 		)
 		(embedded_fonts no)
@@ -3647,7 +4168,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "bdb54119-b5bb-4694-9251-8fb3a06b86ca")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/32819463-c5d2-46e4-a3fe-23f02108f014")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -3709,6 +4252,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pintype "passive")
 			(uuid "cfa88dc5-ad72-4426-a7a7-9bf79436cdec")
 		)
 		(pad "2" smd roundrect
@@ -3717,6 +4261,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "0289ac3f-0c5c-47ff-a6cc-fd51e75bcb2f")
 		)
 		(embedded_fonts no)
@@ -3783,7 +4328,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8106acfc-2e33-4e64-9e9e-5bd78a598011")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/19cea98c-98d1-4aff-b5e6-6eda2cde41d6")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -3845,6 +4412,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "ba973424-6e56-460f-a961-dc6d2aa71895")
 		)
 		(pad "2" smd roundrect
@@ -3853,6 +4421,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "8e5d43fc-0488-4c55-bab7-345339f33c1f")
 		)
 		(embedded_fonts no)
@@ -3920,6 +4489,14 @@
 			)
 		)
 		(path "/aaaaeb18-1867-4b41-8c01-574d6332090b")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "8" "7" "6" "5")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -3.75 -4.36)
@@ -3996,6 +4573,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1B_LED")
+			(pinfunction "NC_LED_A_1")
+			(pintype "passive")
 			(uuid "c703e36a-8884-45b0-a964-5eee4d7e1356")
 		)
 		(pad "2" smd roundrect
@@ -4004,6 +4583,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1B_MID")
+			(pinfunction "NC_LED_K_2")
+			(pintype "passive")
 			(uuid "0327077e-6b45-4ede-98d3-4d04d76ffed6")
 		)
 		(pad "3" smd roundrect
@@ -4012,6 +4593,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1B_MID")
+			(pinfunction "NO_LED_A_3")
+			(pintype "passive")
 			(uuid "477b6fd3-3c30-4eab-bff3-8ceee6c88383")
 		)
 		(pad "4" smd roundrect
@@ -4020,6 +4603,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1_DRV")
+			(pinfunction "NO_LED_K_4")
+			(pintype "passive")
 			(uuid "b8608c7e-964d-4670-87cc-8b12fe2cfc36")
 		)
 		(pad "5" smd roundrect
@@ -4028,6 +4613,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PV_RTN")
+			(pinfunction "NO_5")
+			(pintype "passive")
 			(uuid "963be8ab-fdb2-4bc9-be0b-64f1864fcee1")
 		)
 		(pad "6" smd roundrect
@@ -4036,6 +4623,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/MIC_LO")
+			(pinfunction "NO_6")
+			(pintype "passive")
 			(uuid "00cee7ab-f3b2-41bd-90f2-e47fff4864b3")
 		)
 		(pad "7" smd roundrect
@@ -4044,6 +4633,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/ELEC_LO")
+			(pinfunction "NC_7")
+			(pintype "passive")
 			(uuid "18e5c01e-bbbf-4dec-ad82-891d48004995")
 		)
 		(pad "8" smd roundrect
@@ -4052,6 +4643,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/MIC_LO")
+			(pinfunction "NC_8")
+			(pintype "passive")
 			(uuid "72878a03-231b-4261-bfb2-f5d0a50b22fe")
 		)
 		(embedded_fonts no)
@@ -4118,7 +4711,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Choke_* *Coil* Inductor_* L_*")
 		(path "/fd56d373-dad0-4a13-ba6e-ba6efdb9d152")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 2.26 2.26)
@@ -4200,6 +4802,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "942769ad-78b8-40e6-b45d-029049743335")
 		)
 		(pad "2" smd roundrect
@@ -4208,6 +4812,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOST_SW")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "2cf3eced-dad3-4030-bbd0-479eff7eb665")
 		)
 		(embedded_fonts no)
@@ -4274,7 +4880,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "206c24b0-3b0b-4070-a26d-3460bd6980a9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/29547552-0153-4084-a4f7-4ca850f398f4")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -4336,6 +4964,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pintype "passive")
 			(uuid "36ffdcba-1f29-4280-8ffa-66b97c5bbe04")
 		)
 		(pad "2" smd roundrect
@@ -4344,6 +4973,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "cd2d7a33-882f-4368-b5e6-bf8d08e14c42")
 		)
 		(embedded_fonts no)
@@ -4410,7 +5040,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C23848"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d7b7a669-ffe1-4660-ab86-d515b21ec73c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "TO-???* *_Diode_* *SingleDiode* D_*")
 		(path "/dbdef2ef-f0b5-4500-a51c-ed2493779c12")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -2.36 -1)
@@ -4610,6 +5262,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBUS8")
+			(pinfunction "K_1")
+			(pintype "passive")
 			(uuid "04a5bc26-1def-4dcd-bdcd-b94e0f6b7eff")
 		)
 		(pad "2" smd roundrect
@@ -4618,6 +5272,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOST_SW")
+			(pinfunction "A_2")
+			(pintype "passive")
 			(uuid "5c3a6c56-3a9c-44f7-a0a5-7f08e43ff057")
 		)
 		(embedded_fonts no)
@@ -4684,7 +5340,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C23630"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "907e082f-4e34-4e1a-abc6-02cc1edbcf4a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/85dc25c6-7628-4ede-b931-d6d583393de0")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -4746,6 +5424,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pintype "passive")
 			(uuid "842733f2-a90e-490b-86cc-7ebcb74bf7b7")
 		)
 		(pad "2" smd roundrect
@@ -4754,6 +5433,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "b4294731-58dc-4885-8b58-f8045419e7ba")
 		)
 		(embedded_fonts no)
@@ -4820,7 +5500,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15127"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9985ebf2-004d-4616-a515-8c9563cdc020")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "SOT?23*")
 		(path "/422bf0ab-ca14-49ff-97fb-6a53157a1a16")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "3" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.76 -1.56)
@@ -5094,6 +5796,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_GATE")
+			(pinfunction "G_1")
+			(pintype "input")
 			(uuid "f2b6341e-a7f7-4b69-83b7-62a0094f34fa")
 		)
 		(pad "2" smd roundrect
@@ -5102,6 +5806,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_QS")
+			(pinfunction "S_2")
+			(pintype "passive")
 			(uuid "aebdaf78-c8d3-476e-a44a-b1587d74de8a")
 		)
 		(pad "3" smd roundrect
@@ -5110,6 +5816,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BIASP")
+			(pinfunction "D_3")
+			(pintype "passive")
 			(uuid "f57e9dcb-a93e-4de1-a18f-b01d2a92288a")
 		)
 		(embedded_fonts no)
@@ -5176,7 +5884,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fc7e695a-92a8-4c76-91d9-25804800df60")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/66cb5e8c-5501-4fed-8ad1-f533742f9972")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -5238,6 +5968,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pintype "passive")
 			(uuid "b3ab4036-5c80-4ff4-ae40-12ef06b7cf7a")
 		)
 		(pad "2" smd roundrect
@@ -5246,6 +5977,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "8751dee0-0b22-42b2-b730-1dd0fb8e5203")
 		)
 		(embedded_fonts no)
@@ -5312,7 +6044,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e016461f-4baa-4cef-b2e5-64312eceb3c8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/d382f2c8-caf6-4f74-bdf2-3302116ebff0")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -5374,6 +6128,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/AIN0REF")
+			(pintype "passive")
 			(uuid "7100895c-46b4-4a52-9479-d3acb5bc51c5")
 		)
 		(pad "2" smd roundrect
@@ -5382,6 +6137,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "901b44ec-c6c5-4300-b605-d4a17ae0257a")
 		)
 		(embedded_fonts no)
@@ -5448,7 +6204,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C1596"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a8f1c52f-5c48-44c4-a75d-4592d9b3e74d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/391ee537-4355-406e-9f30-d36c7c1ae7ca")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.509999)
@@ -5510,6 +6288,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VPWR")
+			(pintype "passive")
 			(uuid "ed6ca199-1a4b-495c-b7d6-91052f04fca6")
 		)
 		(pad "2" smd roundrect
@@ -5518,6 +6297,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_GATE")
+			(pintype "passive")
 			(uuid "3e3de9fc-8c83-41fc-9cba-48b266f047e4")
 		)
 		(embedded_fonts no)
@@ -5584,7 +6364,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "MountingHole*")
 		(path "/49d68318-b10f-4035-9518-8c649cb6efa2")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins)
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
@@ -5680,7 +6469,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C22787"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d6859ff3-4f42-4f8d-9724-ae55c1c7931d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/db7732eb-1c09-4d0a-b686-1d144095e44f")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -5742,6 +6553,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_TCT")
+			(pintype "passive")
 			(uuid "924c4ca0-cb85-444a-bae8-6d2a25d835d3")
 		)
 		(pad "2" smd roundrect
@@ -5750,6 +6562,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BNT")
+			(pintype "passive")
 			(uuid "65bb4cb5-561d-454b-915c-07a2c04ed65f")
 		)
 		(embedded_fonts no)
@@ -5816,7 +6629,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C23184"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "327c820a-78fb-4a14-947d-5b85fc42ef15")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/d97adc3f-459b-479a-8b79-e1a939a2d78f")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -5878,6 +6713,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pintype "passive")
 			(uuid "40650642-5dfc-47f6-8499-c43a118294ca")
 		)
 		(pad "2" smd roundrect
@@ -5886,6 +6722,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/FB1V2")
+			(pintype "passive")
 			(uuid "4173c070-d778-486c-95fc-365540c50bd2")
 		)
 		(embedded_fonts no)
@@ -5952,7 +6789,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C25804"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a593b018-b026-414b-8a36-8583f6040c81")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/22855846-46d6-46ab-b6b2-d09428de9eb6")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -6014,6 +6873,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PV_SEC")
+			(pintype "passive")
 			(uuid "9e095883-044e-495a-aac5-76d87ad8de89")
 		)
 		(pad "2" smd roundrect
@@ -6022,6 +6882,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PV_ATT")
+			(pintype "passive")
 			(uuid "0b14d745-d60a-420d-9940-f2a4b27837ef")
 		)
 		(embedded_fonts no)
@@ -6088,7 +6949,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fd0df2ef-64fa-4109-9dbc-dbaa524c0261")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/4d6af30f-3cf0-43c0-9805-dbc9c463e492")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -6150,6 +7033,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "74130b34-41cc-466f-ba1d-2f25a652a730")
 		)
 		(pad "2" smd roundrect
@@ -6158,6 +7042,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "f36caa4e-f848-4335-869a-6227ea5dae28")
 		)
 		(embedded_fonts no)
@@ -6225,6 +7110,14 @@
 			)
 		)
 		(path "/39882324-1a6d-4258-a29c-8497cdbd3447")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "5" "6")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -4.710001 -3.44)
@@ -6302,6 +7195,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/EAR_HI")
+			(pinfunction "AA_1")
+			(pintype "passive")
 			(uuid "26bea4dc-8741-4b9b-a468-26e466190827")
 		)
 		(pad "2" thru_hole circle
@@ -6311,6 +7206,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/EAR_RTN")
+			(pinfunction "AB_2")
+			(pintype "passive")
 			(uuid "a24767af-0b0d-4934-bd26-23030a946fac")
 		)
 		(pad "3" thru_hole circle
@@ -6320,6 +7217,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SPK_R_A")
+			(pinfunction "SA_3")
+			(pintype "passive")
 			(uuid "c5d06bea-6f68-43e2-a5a6-310510730d5c")
 		)
 		(pad "4" thru_hole circle
@@ -6329,6 +7228,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SPK_R_B")
+			(pinfunction "SB_4")
+			(pintype "passive")
 			(uuid "fb407c39-0621-4501-b942-30114d1cfef7")
 		)
 		(pad "5" thru_hole circle
@@ -6338,6 +7239,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SPK_R_A")
+			(pinfunction "SC_5")
+			(pintype "passive")
 			(uuid "16f0c005-a6bc-49e5-8ab4-4523de5bdcb2")
 		)
 		(pad "6" thru_hole circle
@@ -6347,6 +7250,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SPK_R_B")
+			(pinfunction "SD_6")
+			(pintype "passive")
 			(uuid "3b3889e0-4b1d-4c7a-a338-581a58f201cb")
 		)
 		(embedded_fonts no)
@@ -6413,7 +7318,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "*PQFN*2.5x2.0mm*")
 		(path "/b5a950ee-6646-4495-87ca-8b80f3d7f25a")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "4" "2" "3")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -2.060001 -1.81)
@@ -6487,6 +7401,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.208333)
 			(net "/+3V3")
+			(pinfunction "OE_1")
+			(pintype "input")
 			(uuid "49b18f5b-b430-4f3d-8c92-24d07f09317d")
 		)
 		(pad "2" smd roundrect
@@ -6495,6 +7411,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.208333)
 			(net "/GND")
+			(pinfunction "GND_2")
+			(pintype "power_in")
 			(uuid "e37c3c0f-a7a5-4e52-9708-43ba0e92c52a")
 		)
 		(pad "3" smd roundrect
@@ -6503,6 +7421,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.208333)
 			(net "/MCLK_IN")
+			(pinfunction "OUT_3")
+			(pintype "output")
 			(uuid "57f5723c-a54b-4f95-a3ec-319675df3f80")
 		)
 		(pad "4" smd roundrect
@@ -6511,6 +7431,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.208333)
 			(net "/+3V3")
+			(pinfunction "Vdd_4")
+			(pintype "power_in")
 			(uuid "4fe8d153-70e8-4e1e-aea1-11f4f3cff914")
 		)
 		(embedded_fonts no)
@@ -6577,7 +7499,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C47546"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7a527ac4-d005-473d-85b5-929b50771d5a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "SOT?23*")
 		(path "/d354fb07-0a41-4d37-8a2b-0ac85d26fd09")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "3" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.76 -1.56)
@@ -6851,6 +7795,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "A_1")
+			(pintype "passive")
 			(uuid "ba0b0bee-bdcd-4105-9ded-6b07e9b24e3b")
 		)
 		(pad "2" smd roundrect
@@ -6859,6 +7805,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pinfunction "K_2")
+			(pintype "passive")
 			(uuid "f105e7ec-85f6-4af5-88f4-94be568d1c3c")
 		)
 		(pad "3" smd roundrect
@@ -6867,6 +7815,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/AIN1")
+			(pinfunction "COM_3")
+			(pintype "passive")
 			(uuid "1a900922-7821-4878-9589-d036ec353afc")
 		)
 		(embedded_fonts no)
@@ -6933,7 +7883,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "33162274-fac7-452b-bb4f-9a4b798817d8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/e8b6eb0e-0cba-4c3c-a00d-8b11f0e4c695")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -6995,6 +7967,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "13059911-ae0e-4c6b-8c97-f55e11f9c0ba")
 		)
 		(pad "2" smd roundrect
@@ -7003,6 +7976,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "dc9f88cb-adda-46fb-b5e3-03ea97df5bea")
 		)
 		(embedded_fonts no)
@@ -7069,7 +8043,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Choke_* *Coil* Inductor_* L_*")
 		(path "/0a800a64-192a-4484-916c-85df9667e4db")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.162779 -0.51)
@@ -7131,6 +8114,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BN")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "a646cb59-e698-40e8-8d4c-14f1e80ca130")
 		)
 		(pad "2" smd roundrect
@@ -7139,6 +8124,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BNF")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "c6393401-7bf2-4013-ae33-89c9e6db57c0")
 		)
 		(embedded_fonts no)
@@ -7205,7 +8192,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b0bc742f-4dee-4ae0-9a20-d78af5d99595")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/8aa11645-1937-4cd5-b4fe-922b99da6977")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -7267,6 +8276,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/AIN1REF")
+			(pintype "passive")
 			(uuid "6dac5372-d4e8-4d3a-9d54-6550c2a8ab0a")
 		)
 		(pad "2" smd roundrect
@@ -7275,6 +8285,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "061a3e63-d4c1-457c-8120-ea40116b5bf5")
 		)
 		(embedded_fonts no)
@@ -7341,7 +8352,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Inductor_* L_* *Ferrite*")
 		(path "/f0576057-a207-4762-b084-5ce9cbff1d89")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.162779 -0.51)
@@ -7403,6 +8423,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BCM")
+			(pintype "passive")
 			(uuid "44d1832b-701e-43fa-a011-fe0f67f50962")
 		)
 		(pad "2" smd roundrect
@@ -7411,6 +8432,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BN")
+			(pintype "passive")
 			(uuid "008d757f-0725-4585-9bef-a9af7b399a31")
 		)
 		(embedded_fonts no)
@@ -7477,7 +8499,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C19666"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "baa1f9e1-f54c-4b53-a663-e4329aa06d03")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/c3cee347-8150-4e6b-9515-882372b415a7")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 0.51)
@@ -7539,6 +8583,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT2")
+			(pintype "passive")
 			(uuid "51cd55c9-9f29-441f-8c7b-6865b5922450")
 		)
 		(pad "2" smd roundrect
@@ -7547,6 +8592,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "d110cac3-c338-4ea5-a889-c7fc91e6274f")
 		)
 		(embedded_fonts no)
@@ -7591,7 +8637,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/adau1463-1467.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7613,7 +8659,35 @@
 				)
 			)
 		)
+		(property "LCSC" "C654415"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6f33eef8-d92f-4a1e-84ca-c245ce80a4a5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/52436769-1f44-4a90-a68f-015d382f2cf5")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "28" "42" "41" "40" "39" "38" "25" "26" "27" "20" "3" "73" "74"
+					"75" "76" "77" "78" "81" "82" "83" "84" "85" "86" "10" "11" "12" "13"
+					"14" "15" "16" "17" "80" "79" "1" "2" "21" "22" "23" "37" "29" "46"
+					"36" "68" "44" "9" "45" "19" "66" "24" "67" "43" "88" "65" "8" "87"
+					"18" "89" "48" "47" "49" "51" "50" "52" "56" "55" "57" "59" "58" "60"
+					"72" "71" "70" "69" "64" "63" "62" "61" "32" "33" "34" "35" "30" "31"
+					"53" "54" "6" "7" "4" "5"
+				)
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -6.45 -6.45)
@@ -7753,6 +8827,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_1")
+			(pintype "power_in")
 			(uuid "3aa91533-a995-4b1f-821f-dc8ad9d3a9e5")
 		)
 		(pad "2" smd roundrect
@@ -7761,6 +8837,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "IOVDD_2")
+			(pintype "power_in")
 			(uuid "7921c6b4-17e0-48ed-8699-9eab09d9cfbb")
 		)
 		(pad "3" smd roundrect
@@ -7769,6 +8847,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VDRIVE")
+			(pinfunction "VDRIVE_3")
+			(pintype "output")
 			(uuid "4202a435-7908-4c59-a0ab-0914f9fdef92")
 		)
 		(pad "4" smd roundrect
@@ -7777,6 +8857,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-SPDIFIN-Pad4)")
+			(pinfunction "SPDIFIN_4")
+			(pintype "input+no_connect")
 			(uuid "541509ef-3cf9-4295-842f-d4d8186e62b8")
 		)
 		(pad "5" smd roundrect
@@ -7785,6 +8867,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-SPDIFOUT-Pad5)")
+			(pinfunction "SPDIFOUT_5")
+			(pintype "output+no_connect")
 			(uuid "3e11d195-91e8-4e5d-86cb-2b691eb855e7")
 		)
 		(pad "6" smd roundrect
@@ -7793,6 +8877,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-MP14-Pad6)")
+			(pinfunction "MP14_6")
+			(pintype "bidirectional+no_connect")
 			(uuid "bc9907f1-0c83-4c62-9100-18286248c616")
 		)
 		(pad "7" smd roundrect
@@ -7801,6 +8887,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-MP15-Pad7)")
+			(pinfunction "MP15_7")
+			(pintype "bidirectional+no_connect")
 			(uuid "03fdb747-3b9d-444e-b735-2cf79588be73")
 		)
 		(pad "8" smd roundrect
@@ -7809,6 +8897,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "AGND_8")
+			(pintype "power_in")
 			(uuid "76365d2e-7c91-43c5-96ff-9d6d46880658")
 		)
 		(pad "9" smd roundrect
@@ -7817,6 +8907,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pinfunction "AVDD_9")
+			(pintype "power_in")
 			(uuid "ee5952d7-2389-45f4-b5d7-e47c5e6808f0")
 		)
 		(pad "10" smd roundrect
@@ -7825,6 +8917,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-AUXADC0-Pad10)")
+			(pinfunction "AUXADC0_10")
+			(pintype "input+no_connect")
 			(uuid "3c1b3c5d-df8d-4ae9-b8b5-b563678e0148")
 		)
 		(pad "11" smd roundrect
@@ -7833,6 +8927,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-AUXADC1-Pad11)")
+			(pinfunction "AUXADC1_11")
+			(pintype "input+no_connect")
 			(uuid "77226477-880e-4cde-b2aa-eab131699a29")
 		)
 		(pad "12" smd roundrect
@@ -7841,6 +8937,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-AUXADC2-Pad12)")
+			(pinfunction "AUXADC2_12")
+			(pintype "input+no_connect")
 			(uuid "ad637f53-c4cb-4dec-9c3f-b1c1ca9aa3c1")
 		)
 		(pad "13" smd roundrect
@@ -7849,6 +8947,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-AUXADC3-Pad13)")
+			(pinfunction "AUXADC3_13")
+			(pintype "input+no_connect")
 			(uuid "32bbdd67-dad5-482b-beba-540d95869952")
 		)
 		(pad "14" smd roundrect
@@ -7857,6 +8957,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-AUXADC4-Pad14)")
+			(pinfunction "AUXADC4_14")
+			(pintype "input+no_connect")
 			(uuid "729f69ff-2402-4109-b3a3-0fbb5afe52bc")
 		)
 		(pad "15" smd roundrect
@@ -7865,6 +8967,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-AUXADC5-Pad15)")
+			(pinfunction "AUXADC5_15")
+			(pintype "input+no_connect")
 			(uuid "4ef025c4-1a06-49b8-a968-57f5f143ca18")
 		)
 		(pad "16" smd roundrect
@@ -7873,6 +8977,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-AUXADC6-Pad16)")
+			(pinfunction "AUXADC6_16")
+			(pintype "input+no_connect")
 			(uuid "a1fb89bb-b4dd-4731-9ce1-2bac4f88d017")
 		)
 		(pad "17" smd roundrect
@@ -7881,6 +8987,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-AUXADC7-Pad17)")
+			(pinfunction "AUXADC7_17")
+			(pintype "input+no_connect")
 			(uuid "c21bf5d3-f605-4994-a372-8322d460d1b2")
 		)
 		(pad "18" smd roundrect
@@ -7889,6 +8997,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "PGND_18")
+			(pintype "power_in")
 			(uuid "dcee4dfe-7f1d-480f-8c16-1068bee5df05")
 		)
 		(pad "19" smd roundrect
@@ -7897,6 +9007,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pinfunction "PVDD_19")
+			(pintype "power_in")
 			(uuid "c442f807-1566-4792-a26e-c7a37047f1ab")
 		)
 		(pad "20" smd roundrect
@@ -7905,6 +9017,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PLLFILT")
+			(pinfunction "PLLFILT_20")
+			(pintype "passive")
 			(uuid "046cf38f-c1d6-46af-933b-65a1bfce15c0")
 		)
 		(pad "21" smd roundrect
@@ -7913,6 +9027,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_21")
+			(pintype "power_in")
 			(uuid "f4280fa7-d0a0-4862-923f-f47f127c74d0")
 		)
 		(pad "22" smd roundrect
@@ -7921,6 +9037,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "IOVDD_22")
+			(pintype "power_in")
 			(uuid "f2c8f0bf-184d-49c9-9fd9-cef4742493c0")
 		)
 		(pad "23" smd roundrect
@@ -7929,6 +9047,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_23")
+			(pintype "power_in")
 			(uuid "3a136ef4-4213-46fc-81a1-5cd70933065d")
 		)
 		(pad "24" smd roundrect
@@ -7937,6 +9057,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pinfunction "DVDD_24")
+			(pintype "power_in")
 			(uuid "086b74a7-3017-43fe-8d79-4b1ef3d6196c")
 		)
 		(pad "25" smd roundrect
@@ -7945,6 +9067,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/MCLK_IN")
+			(pinfunction "XTALIN/MCLK_25")
+			(pintype "input")
 			(uuid "1574752d-fab5-4ea2-98c7-b2b834b77924")
 		)
 		(pad "26" smd roundrect
@@ -7953,6 +9077,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-XTALOUT-Pad26)")
+			(pinfunction "XTALOUT_26")
+			(pintype "output+no_connect")
 			(uuid "75a6068d-701f-4214-8718-a2e5193ca559")
 		)
 		(pad "27" smd roundrect
@@ -7961,6 +9087,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_MCLK")
+			(pinfunction "CLKOUT_27")
+			(pintype "output")
 			(uuid "7c423054-f75a-4b63-be5f-6be1e7b42732")
 		)
 		(pad "28" smd roundrect
@@ -7969,6 +9097,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/RESET_N")
+			(pinfunction "~{RESET}_28")
+			(pintype "input")
 			(uuid "7cf52d2a-95d0-4575-9ba1-ebca0440fb51")
 		)
 		(pad "29" smd roundrect
@@ -7977,6 +9107,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_29")
+			(pintype "power_in")
 			(uuid "41293393-a8fa-4089-b65a-1d9079b98357")
 		)
 		(pad "30" smd roundrect
@@ -7985,6 +9117,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-SCL2_M{slash}MP24-Pad30)")
+			(pinfunction "SCL2_M/MP24_30")
+			(pintype "bidirectional+no_connect")
 			(uuid "d520c3ec-e1a9-45cc-88b3-2d4b49c60a23")
 		)
 		(pad "31" smd roundrect
@@ -7993,6 +9127,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-SDA2_M{slash}MP25-Pad31)")
+			(pinfunction "SDA2_M/MP25_31")
+			(pintype "bidirectional+no_connect")
 			(uuid "d3268f1f-903a-4e65-907c-71d1c8bec368")
 		)
 		(pad "32" smd roundrect
@@ -8001,6 +9137,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOT_CS")
+			(pinfunction "~{SS_M}/MP0_32")
+			(pintype "bidirectional")
 			(uuid "d193e36a-f5ac-410b-b621-63d9fdc762cf")
 		)
 		(pad "33" smd roundrect
@@ -8009,6 +9147,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOT_MOSI")
+			(pinfunction "MOSI_M/MP1_33")
+			(pintype "bidirectional")
 			(uuid "20ebf531-6ef3-441c-b5b2-73c8053486e2")
 		)
 		(pad "34" smd roundrect
@@ -8017,6 +9157,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOT_SCLK")
+			(pinfunction "SCL_M/SCLK_M/MP2_34")
+			(pintype "bidirectional")
 			(uuid "386a789d-d9a5-4459-897a-787a25515cba")
 		)
 		(pad "35" smd roundrect
@@ -8025,6 +9167,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOT_MISO")
+			(pinfunction "SDA_M/MISO_M/MP3_35")
+			(pintype "bidirectional")
 			(uuid "2c898b7b-2753-457d-b243-9c066fce9e52")
 		)
 		(pad "36" smd roundrect
@@ -8033,6 +9177,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_36")
+			(pintype "power_in")
 			(uuid "d26bdbed-3058-4f23-973a-b4c43228e828")
 		)
 		(pad "37" smd roundrect
@@ -8041,6 +9187,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "IOVDD_37")
+			(pintype "power_in")
 			(uuid "f8035753-f5cf-4284-8545-8d08fe1edc38")
 		)
 		(pad "38" smd roundrect
@@ -8049,6 +9197,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2C_SDA")
+			(pinfunction "MISO/SDA_38")
+			(pintype "bidirectional")
 			(uuid "24d3f0e3-7969-44ff-b26b-87e45c09a08a")
 		)
 		(pad "39" smd roundrect
@@ -8057,6 +9207,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2C_SCL")
+			(pinfunction "SCLK/SCL_39")
+			(pintype "input")
 			(uuid "a19cf74d-c056-46fc-b2e5-dbed6d4c23d9")
 		)
 		(pad "40" smd roundrect
@@ -8065,6 +9217,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "MOSI/ADDR1_40")
+			(pintype "input")
 			(uuid "f401dcae-ef53-4101-a924-4ca10049f1f4")
 		)
 		(pad "41" smd roundrect
@@ -8073,6 +9227,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "~{SS}/ADDR0_41")
+			(pintype "input")
 			(uuid "03b1f655-d3b7-470e-9b31-41e93930bc26")
 		)
 		(pad "42" smd roundrect
@@ -8081,6 +9237,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SELFBOOT")
+			(pinfunction "SELFBOOT_42")
+			(pintype "input")
 			(uuid "44844323-5081-4fb1-b9b4-1557b73b9a28")
 		)
 		(pad "43" smd roundrect
@@ -8089,6 +9247,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pinfunction "DVDD_43")
+			(pintype "power_in")
 			(uuid "951d8b66-149f-4687-a022-a169ee48a982")
 		)
 		(pad "44" smd roundrect
@@ -8097,6 +9257,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_44")
+			(pintype "power_in")
 			(uuid "db78a485-6d95-4dbd-a9fc-08f52d807b96")
 		)
 		(pad "45" smd roundrect
@@ -8105,6 +9267,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_45")
+			(pintype "power_in")
 			(uuid "0a13856d-cb2e-4018-8d81-218723e33bd7")
 		)
 		(pad "46" smd roundrect
@@ -8113,6 +9277,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "IOVDD_46")
+			(pintype "power_in")
 			(uuid "c39c256b-b1b7-44cb-912a-bd22f5ad6ac0")
 		)
 		(pad "47" smd roundrect
@@ -8121,6 +9287,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2S_WS")
+			(pinfunction "LRCLK_OUT0/MP4_47")
+			(pintype "bidirectional")
 			(uuid "07d42d41-94fb-4b95-8117-c725626083b8")
 		)
 		(pad "48" smd roundrect
@@ -8129,6 +9297,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2S_BCLK")
+			(pinfunction "BCLK_OUT0_48")
+			(pintype "bidirectional")
 			(uuid "d97ad41a-fc4c-49c9-a011-f65ec6f0d8c0")
 		)
 		(pad "49" smd roundrect
@@ -8137,6 +9307,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/HOST_SDI0")
+			(pinfunction "SDATA_OUT0_49")
+			(pintype "output")
 			(uuid "64260a0a-d1f1-4cec-a56b-55a22a41d847")
 		)
 		(pad "50" smd roundrect
@@ -8145,6 +9317,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-LRCLK_OUT1{slash}MP5-Pad50)")
+			(pinfunction "LRCLK_OUT1/MP5_50")
+			(pintype "bidirectional+no_connect")
 			(uuid "7aba4b7a-771c-45f3-9ee4-19771305f1da")
 		)
 		(pad "51" smd roundrect
@@ -8153,6 +9327,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-BCLK_OUT1-Pad51)")
+			(pinfunction "BCLK_OUT1_51")
+			(pintype "bidirectional+no_connect")
 			(uuid "361290e1-f110-47d4-9f0d-01f2c317939c")
 		)
 		(pad "52" smd roundrect
@@ -8161,6 +9337,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/HOST_SDI1")
+			(pinfunction "SDATA_OUT1_52")
+			(pintype "output")
 			(uuid "280c7ac8-67b4-4649-afbd-374822eb7f01")
 		)
 		(pad "53" smd roundrect
@@ -8169,6 +9347,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-MP6-Pad53)")
+			(pinfunction "MP6_53")
+			(pintype "bidirectional+no_connect")
 			(uuid "d08a01dd-df92-4e4d-8212-917147c5213e")
 		)
 		(pad "54" smd roundrect
@@ -8177,6 +9357,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-MP7-Pad54)")
+			(pinfunction "MP7_54")
+			(pintype "bidirectional+no_connect")
 			(uuid "2137cc51-def2-42f6-a788-0084cbfd5a5a")
 		)
 		(pad "55" smd roundrect
@@ -8185,6 +9367,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_LRCLK")
+			(pinfunction "LRCLK_OUT2/MP8_55")
+			(pintype "bidirectional")
 			(uuid "44ca91d5-d96e-4d86-82c3-6ec2636865e9")
 		)
 		(pad "56" smd roundrect
@@ -8193,6 +9377,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_BCLK")
+			(pinfunction "BCLK_OUT2_56")
+			(pintype "bidirectional")
 			(uuid "fb5368c8-1f37-41dc-8344-dfd1fd65facb")
 		)
 		(pad "57" smd roundrect
@@ -8201,6 +9387,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_DAC")
+			(pinfunction "SDATA_OUT2_57")
+			(pintype "output")
 			(uuid "6cb01056-c5ad-4047-8b76-f5f842c310ce")
 		)
 		(pad "58" smd roundrect
@@ -8209,6 +9397,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_SYNC")
+			(pinfunction "LRCLK_OUT3/MP9_58")
+			(pintype "bidirectional")
 			(uuid "7e9f441b-78b2-4b10-92fa-bb8db47defc3")
 		)
 		(pad "59" smd roundrect
@@ -8217,6 +9407,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BCLK")
+			(pinfunction "BCLK_OUT3_59")
+			(pintype "bidirectional")
 			(uuid "952e69e6-a57c-43af-97b2-5075fd9075ef")
 		)
 		(pad "60" smd roundrect
@@ -8225,6 +9417,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_DRX0")
+			(pinfunction "SDATA_OUT3_60")
+			(pintype "output")
 			(uuid "70e95f31-7b97-4f2b-a490-6a4b17efcd04")
 		)
 		(pad "61" smd roundrect
@@ -8233,6 +9427,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-SDATAIO7{slash}MP23-Pad61)")
+			(pinfunction "SDATAIO7/MP23_61")
+			(pintype "bidirectional+no_connect")
 			(uuid "3e92bece-886f-4707-a168-492178df8272")
 		)
 		(pad "62" smd roundrect
@@ -8241,6 +9437,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-SDATAIO6{slash}MP22-Pad62)")
+			(pinfunction "SDATAIO6/MP22_62")
+			(pintype "bidirectional+no_connect")
 			(uuid "226395d8-e8a3-4f65-aea4-b53c43eea542")
 		)
 		(pad "63" smd roundrect
@@ -8249,6 +9447,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_DTX1")
+			(pinfunction "SDATAIO5/MP21_63")
+			(pintype "bidirectional")
 			(uuid "809fc39c-72ff-438a-b436-afa012d1c890")
 		)
 		(pad "64" smd roundrect
@@ -8257,6 +9457,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_DRX1")
+			(pinfunction "SDATAIO4/MP20_64")
+			(pintype "bidirectional")
 			(uuid "482d1729-2ca4-43a9-8a47-530a561d8e16")
 		)
 		(pad "65" smd roundrect
@@ -8265,6 +9467,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pinfunction "DVDD_65")
+			(pintype "power_in")
 			(uuid "f19bb07d-20dc-4968-9a08-21e36b85b552")
 		)
 		(pad "66" smd roundrect
@@ -8273,6 +9477,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_66")
+			(pintype "power_in")
 			(uuid "071c7374-5e39-495d-81ae-086de5db4326")
 		)
 		(pad "67" smd roundrect
@@ -8281,6 +9487,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_67")
+			(pintype "power_in")
 			(uuid "af2972ba-72de-4e08-994c-0178ba92397b")
 		)
 		(pad "68" smd roundrect
@@ -8289,6 +9497,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "IOVDD_68")
+			(pintype "power_in")
 			(uuid "f8ca3fd1-8fc3-4bf7-bb90-64119de04e0d")
 		)
 		(pad "69" smd roundrect
@@ -8297,6 +9507,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/HOST_SDO3")
+			(pinfunction "SDATAIO3/MP19_69")
+			(pintype "bidirectional")
 			(uuid "5788b714-33d3-4bb0-96d9-e4f728e7d4a8")
 		)
 		(pad "70" smd roundrect
@@ -8305,6 +9517,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/HOST_SDI3")
+			(pinfunction "SDATAIO2/MP18_70")
+			(pintype "bidirectional")
 			(uuid "1b1ab2e5-180f-40a4-8102-badaf5cbb33b")
 		)
 		(pad "71" smd roundrect
@@ -8313,6 +9527,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/HOST_SDO2")
+			(pinfunction "SDATAIO1/MP17_71")
+			(pintype "bidirectional")
 			(uuid "094ec8e4-547e-48fa-a7d4-358a473226b1")
 		)
 		(pad "72" smd roundrect
@@ -8321,6 +9537,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/HOST_SDI2")
+			(pinfunction "SDATAIO0/MP16_72")
+			(pintype "bidirectional")
 			(uuid "2ad678df-6261-46b7-9b29-a88f5bffee7d")
 		)
 		(pad "73" smd roundrect
@@ -8329,6 +9547,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2S_BCLK")
+			(pinfunction "BCLK_IN0_73")
+			(pintype "bidirectional")
 			(uuid "f71ca83a-12cb-4ba3-af73-85a478ecb9de")
 		)
 		(pad "74" smd roundrect
@@ -8337,6 +9557,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2S_WS")
+			(pinfunction "LRCLK_IN0/MP10_74")
+			(pintype "bidirectional")
 			(uuid "ed5f738b-ca39-4524-b165-be3a9cc3f7ce")
 		)
 		(pad "75" smd roundrect
@@ -8345,6 +9567,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/HOST_SDO0")
+			(pinfunction "SDATA_IN0_75")
+			(pintype "input")
 			(uuid "474d6d0b-3450-4735-8fda-7b1410fc3ee1")
 		)
 		(pad "76" smd roundrect
@@ -8353,6 +9577,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-BCLK_IN1-Pad76)")
+			(pinfunction "BCLK_IN1_76")
+			(pintype "bidirectional+no_connect")
 			(uuid "91d2d051-95fe-468d-8c70-348e107f090e")
 		)
 		(pad "77" smd roundrect
@@ -8361,6 +9587,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-LRCLK_IN1{slash}MP11-Pad77)")
+			(pinfunction "LRCLK_IN1/MP11_77")
+			(pintype "bidirectional+no_connect")
 			(uuid "fd39e020-c704-4546-9417-1e05d05f86bb")
 		)
 		(pad "78" smd roundrect
@@ -8369,6 +9597,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/HOST_SDO1")
+			(pinfunction "SDATA_IN1_78")
+			(pintype "input")
 			(uuid "d073080b-5bf0-4e02-b501-ae6a713c7ecb")
 		)
 		(pad "79" smd roundrect
@@ -8377,6 +9607,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-THD_M-Pad79)")
+			(pinfunction "THD_M_79")
+			(pintype "passive+no_connect")
 			(uuid "be5f5efe-2b1a-4850-ba17-615161ac784f")
 		)
 		(pad "80" smd roundrect
@@ -8385,6 +9617,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-THD_P-Pad80)")
+			(pinfunction "THD_P_80")
+			(pintype "passive+no_connect")
 			(uuid "bf0cf6ad-e34f-4acc-980d-d8b22d60e266")
 		)
 		(pad "81" smd roundrect
@@ -8393,6 +9627,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_BCLK")
+			(pinfunction "BCLK_IN2_81")
+			(pintype "bidirectional")
 			(uuid "92709eb0-f744-4f03-bc85-7858dcfeb47a")
 		)
 		(pad "82" smd roundrect
@@ -8401,6 +9637,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_LRCLK")
+			(pinfunction "LRCLK_IN2/MP12_82")
+			(pintype "bidirectional")
 			(uuid "a675ac86-a589-45b8-a0d2-f95768ed0eb3")
 		)
 		(pad "83" smd roundrect
@@ -8409,6 +9647,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_ADC")
+			(pinfunction "SDATA_IN2_83")
+			(pintype "input")
 			(uuid "e3bd71cf-b6ff-415f-8972-c827a3c8244f")
 		)
 		(pad "84" smd roundrect
@@ -8417,6 +9657,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BCLK")
+			(pinfunction "BCLK_IN3_84")
+			(pintype "bidirectional")
 			(uuid "0ab4952e-e9c2-4ee7-be64-f52d82ea3118")
 		)
 		(pad "85" smd roundrect
@@ -8425,6 +9667,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_SYNC")
+			(pinfunction "LRCLK_IN3/MP13_85")
+			(pintype "bidirectional")
 			(uuid "42f37bc3-3af8-4f45-8385-73ae2ac6a4be")
 		)
 		(pad "86" smd roundrect
@@ -8433,6 +9677,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_DTX0")
+			(pinfunction "SDATA_IN3_86")
+			(pintype "input")
 			(uuid "47b33296-a217-4043-b9a7-c4af5968f9bd")
 		)
 		(pad "87" smd roundrect
@@ -8441,6 +9687,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pinfunction "DVDD_87")
+			(pintype "power_in")
 			(uuid "ec4b176e-a395-425e-9df9-6b81bcc659f2")
 		)
 		(pad "88" smd roundrect
@@ -8449,6 +9697,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "DGND_88")
+			(pintype "power_in")
 			(uuid "c2bb8679-6d13-4cc6-aab5-a26a16c91e96")
 		)
 		(pad "89" thru_hole circle
@@ -8458,6 +9708,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "a8ad814f-8c1f-4553-921e-f434019d3cc8")
 		)
 		(pad "89" thru_hole circle
@@ -8467,6 +9719,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "e3e57b84-dd69-449e-9156-b3902f093722")
 		)
 		(pad "89" thru_hole circle
@@ -8476,6 +9730,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "5ec78c03-523b-46d4-854b-6987b9567d62")
 		)
 		(pad "89" thru_hole circle
@@ -8485,6 +9741,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "7a151587-0a50-4e37-b69c-fc53e3933445")
 		)
 		(pad "89" thru_hole circle
@@ -8494,6 +9752,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "a3ed6467-58ed-4cc0-ae7b-31685cf4e607")
 		)
 		(pad "89" thru_hole circle
@@ -8503,6 +9763,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "bd591fad-2b70-4df1-8903-badc7ecc5230")
 		)
 		(pad "89" thru_hole circle
@@ -8512,6 +9774,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "0740ddfa-5ab7-42f2-8f3e-3621f3cc1eff")
 		)
 		(pad "89" thru_hole circle
@@ -8521,6 +9785,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "e00212fe-ef69-4d1c-900f-5f5f8867503b")
 		)
 		(pad "89" smd rect
@@ -8528,6 +9794,8 @@
 			(size 5.3 5.3)
 			(layers "F.Cu" "F.Mask")
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "9ab2ddcb-ab1e-419e-b0d6-670b1c9d814c")
 		)
 		(pad "89" thru_hole circle
@@ -8537,6 +9805,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "6220c413-10ae-4cc1-9bed-7c9d34694919")
 		)
 		(pad "89" thru_hole circle
@@ -8546,6 +9816,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "24714d32-0be4-46fc-b9d1-5f9276bfdfb5")
 		)
 		(pad "89" thru_hole circle
@@ -8555,6 +9827,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "da9943ee-a90e-44c5-af0d-29778a1de8e1")
 		)
 		(pad "89" thru_hole circle
@@ -8564,6 +9838,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "dc41a2b6-b5c9-46b5-9f63-68582600070e")
 		)
 		(pad "89" thru_hole circle
@@ -8573,6 +9849,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "4dfccf79-855e-400d-ae34-fb7bdbc44fc1")
 		)
 		(pad "89" thru_hole circle
@@ -8582,6 +9860,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "49f60047-e2b1-4346-956a-01ade965f2fb")
 		)
 		(pad "89" thru_hole circle
@@ -8591,6 +9871,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "711b75d9-0edb-4059-b9a0-049ee0dd5d61")
 		)
 		(pad "89" thru_hole circle
@@ -8600,6 +9882,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EP_89")
+			(pintype "power_in")
 			(uuid "87d125ef-0734-4ce6-b727-85994aeb9161")
 		)
 		(embedded_fonts no)
@@ -8666,7 +9950,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C19702"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c2d72aa2-b670-4a95-bf71-9facd36acf9c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/97825b4d-3682-42b2-a536-51b579944a79")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -8728,6 +10034,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_DVDD")
+			(pintype "passive")
 			(uuid "ca1b1256-2502-4063-94ea-c701b4a98aa0")
 		)
 		(pad "2" smd roundrect
@@ -8736,6 +10043,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "7b294bce-43b2-41c5-83ec-11ecdfffcea0")
 		)
 		(embedded_fonts no)
@@ -8802,7 +10110,28 @@
 				)
 			)
 		)
+		(property "LCSC" "C194022"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7712a07a-c7b9-40b9-abe1-a424641b3118")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/2893bcaa-41e5-4162-bbbd-a48d56720149")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "5" "4" "2" "1" "3")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.91 -1.56)
@@ -9076,6 +10405,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pinfunction "VIN_1")
+			(pintype "power_in")
 			(uuid "c7f369a4-df94-4fd7-aa00-2314b774147a")
 		)
 		(pad "2" smd roundrect
@@ -9084,6 +10415,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "GND_2")
+			(pintype "power_in")
 			(uuid "764afef4-f396-4775-9004-075b4f493c11")
 		)
 		(pad "3" smd roundrect
@@ -9092,6 +10425,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pinfunction "EN_3")
+			(pintype "input")
 			(uuid "c2caeefb-4bc2-4222-a2cb-e23c3101fde6")
 		)
 		(pad "4" smd roundrect
@@ -9100,6 +10435,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pinfunction "SENSE/ADJ_4")
+			(pintype "input")
 			(uuid "634fb2dd-e25a-4ae2-b557-1ec8f21ec43f")
 		)
 		(pad "5" smd roundrect
@@ -9108,6 +10445,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pinfunction "VOUT_5")
+			(pintype "power_out")
 			(uuid "8af47884-03bc-4b7b-ba58-fd88bcfa86dd")
 		)
 		(embedded_fonts no)
@@ -9174,7 +10513,44 @@
 				)
 			)
 		)
+		(property "Cable" "0.5 mm FFC, 24 cond, Type A (same-side contacts); pin n = AeroNode J9 pin 25-n"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b337d6e7-67f7-4041-a039-e2603df0a419")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "Cvilux CF31241D0R0-05-NH"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a8f52ce3-8a06-41fa-862f-9bb219f85da6")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "Connector*:*_1x??-1MP*")
 		(path "/646ca7e9-445c-48e2-8221-4e0364d6a21b")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" "11" "12" "13" "14" "15"
+					"16" "17" "18" "19" "20" "21" "22" "23" "24" "MP"
+				)
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -8.1 -0.8)
@@ -9249,6 +10625,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "Pin_1_1")
+			(pintype "passive")
 			(uuid "072f36c7-7440-452c-bb12-36506938ae17")
 		)
 		(pad "2" smd rect
@@ -9256,6 +10634,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/VBAT")
+			(pinfunction "Pin_2_2")
+			(pintype "passive")
 			(uuid "7d1147ae-f3a5-44cf-9f9d-68028b0180d5")
 		)
 		(pad "3" smd rect
@@ -9263,6 +10643,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "Pin_3_3")
+			(pintype "passive")
 			(uuid "443e59da-c85c-4d61-8f4a-16dbee8c1eb3")
 		)
 		(pad "4" smd rect
@@ -9270,6 +10652,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/I2C_SDA")
+			(pinfunction "Pin_4_4")
+			(pintype "passive")
 			(uuid "f182e4cf-81ee-4b6b-881d-79e02c2c3751")
 		)
 		(pad "5" smd rect
@@ -9277,6 +10661,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/I2C_SCL")
+			(pinfunction "Pin_5_5")
+			(pintype "passive")
 			(uuid "62d5d62b-7728-49fb-8352-7eb58a70d7f3")
 		)
 		(pad "6" smd rect
@@ -9284,6 +10670,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "Pin_6_6")
+			(pintype "passive")
 			(uuid "4d1919f9-37d2-4fc4-9d2b-2e20567af919")
 		)
 		(pad "7" smd rect
@@ -9291,6 +10679,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/CTL_MIC")
+			(pinfunction "Pin_7_7")
+			(pintype "passive")
 			(uuid "e4f1e8a7-20d8-447a-8839-149fe79cfbfb")
 		)
 		(pad "8" smd rect
@@ -9298,6 +10688,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/CTL_SPKR")
+			(pinfunction "Pin_8_8")
+			(pintype "passive")
 			(uuid "04a3a77a-6e55-462a-893e-99268cf29f15")
 		)
 		(pad "9" smd rect
@@ -9305,6 +10697,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "unconnected-(J1-Pin_9-Pad9)")
+			(pinfunction "Pin_9_9")
+			(pintype "passive+no_connect")
 			(uuid "55535b3e-8ccc-45a4-97df-2a0a5f39bde0")
 		)
 		(pad "10" smd rect
@@ -9312,6 +10706,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/HOST_SDO0")
+			(pinfunction "Pin_10_10")
+			(pintype "passive")
 			(uuid "161d593f-05ef-4540-9901-0df9fec75eee")
 		)
 		(pad "11" smd rect
@@ -9319,6 +10715,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/HOST_SDI0")
+			(pinfunction "Pin_11_11")
+			(pintype "passive")
 			(uuid "29aa39fa-2d85-421f-ab08-a290deb558fc")
 		)
 		(pad "12" smd rect
@@ -9326,6 +10724,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/I2S_WS")
+			(pinfunction "Pin_12_12")
+			(pintype "passive")
 			(uuid "8a275cd7-399d-4048-bb4d-bae561018a77")
 		)
 		(pad "13" smd rect
@@ -9333,6 +10733,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "Pin_13_13")
+			(pintype "passive")
 			(uuid "a9adb04d-ab99-4db1-8832-9d57302fa122")
 		)
 		(pad "14" smd rect
@@ -9340,6 +10742,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/I2S_BCLK")
+			(pinfunction "Pin_14_14")
+			(pintype "passive")
 			(uuid "7ba4adc3-ec41-49f0-82b0-938f18a300c2")
 		)
 		(pad "15" smd rect
@@ -9347,6 +10751,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "Pin_15_15")
+			(pintype "passive")
 			(uuid "eda50e77-7567-4f83-ad96-06794b461f1b")
 		)
 		(pad "16" smd rect
@@ -9354,6 +10760,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/HOST_SDO1")
+			(pinfunction "Pin_16_16")
+			(pintype "passive")
 			(uuid "a131d9d5-9d17-472a-8147-91ccf9370904")
 		)
 		(pad "17" smd rect
@@ -9361,6 +10769,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/HOST_SDI1")
+			(pinfunction "Pin_17_17")
+			(pintype "passive")
 			(uuid "7bcae50d-5cda-4a12-84d0-13635cafef76")
 		)
 		(pad "18" smd rect
@@ -9368,6 +10778,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/HOST_SDI2")
+			(pinfunction "Pin_18_18")
+			(pintype "passive")
 			(uuid "f7f49518-8a11-44d2-9336-b503a8eac2b0")
 		)
 		(pad "19" smd rect
@@ -9375,6 +10787,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "Pin_19_19")
+			(pintype "passive")
 			(uuid "4af68b91-1bd9-4db9-ae0e-1b48a6fca4e8")
 		)
 		(pad "20" smd rect
@@ -9382,6 +10796,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/HOST_SDO2")
+			(pinfunction "Pin_20_20")
+			(pintype "passive")
 			(uuid "a4c4ed75-c5c8-4553-af2c-09787f764ae4")
 		)
 		(pad "21" smd rect
@@ -9389,6 +10805,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/HOST_SDO3")
+			(pinfunction "Pin_21_21")
+			(pintype "passive")
 			(uuid "8f012461-d616-42d5-932a-7f114fa57db8")
 		)
 		(pad "22" smd rect
@@ -9396,6 +10814,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/HOST_SDI3")
+			(pinfunction "Pin_22_22")
+			(pintype "passive")
 			(uuid "3a085092-ca80-43c7-a1b4-8f42a434aae7")
 		)
 		(pad "23" smd rect
@@ -9403,6 +10823,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "unconnected-(J1-Pin_23-Pad23)")
+			(pinfunction "Pin_23_23")
+			(pintype "passive+no_connect")
 			(uuid "4e451600-5d9d-41b7-af83-9630eda4923f")
 		)
 		(pad "24" smd rect
@@ -9410,6 +10832,8 @@
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "Pin_24_24")
+			(pintype "passive")
 			(uuid "a9c0f521-4ff3-436a-bbf8-23a771df1a3f")
 		)
 		(pad "MP" smd rect
@@ -9417,6 +10841,8 @@
 			(size 1.9 1.6)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "MountPin_MP")
+			(pintype "passive")
 			(uuid "90160a41-63a1-4335-a073-e3e099e893a6")
 		)
 		(pad "MP" smd rect
@@ -9424,6 +10850,8 @@
 			(size 1.9 1.6)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "MountPin_MP")
+			(pintype "passive")
 			(uuid "a45123cf-4ba2-4a6c-8df1-6aa190fee9b5")
 		)
 		(embedded_fonts no)
@@ -9490,7 +10918,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15849"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "30de12fb-5d36-4f8a-9fbe-c07429a648e5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/02498d35-5ab0-4ea5-85e7-551d0065abbc")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -9552,6 +11002,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CABIN_MIC")
+			(pintype "passive")
 			(uuid "d97f06d5-b645-41af-8216-1c07d48ff9fb")
 		)
 		(pad "2" smd roundrect
@@ -9560,6 +11011,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/AIN0")
+			(pintype "passive")
 			(uuid "b02843a7-edcc-437e-856b-8dffd930ecfc")
 		)
 		(embedded_fonts no)
@@ -9626,7 +11078,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15849"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "96ef5cfd-6c75-4686-90ab-64debe6fa813")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/9c5f118b-09f1-4e3f-a02a-8af12f0360d2")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -9688,6 +11162,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/COMMS_TAP")
+			(pintype "passive")
 			(uuid "4bd93d91-f7a1-4a14-b533-26373a8a9b7b")
 		)
 		(pad "2" smd roundrect
@@ -9696,6 +11171,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/AIN1")
+			(pintype "passive")
 			(uuid "f71d10af-556e-4cac-93aa-4cd317057a7c")
 		)
 		(embedded_fonts no)
@@ -9762,7 +11238,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e4685382-b050-4eb4-a9fc-f664bc57b536")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/2feb96d4-bb2f-4b47-beda-c8c2bc45ca22")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.510001)
@@ -9824,6 +11322,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "323414b4-cc51-4cd6-8dbd-aaa286ba7495")
 		)
 		(pad "2" smd roundrect
@@ -9832,6 +11331,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "ee76c45e-7733-4536-831e-2d75faeb5960")
 		)
 		(embedded_fonts no)
@@ -9898,7 +11398,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "79675db3-1ba5-4d4d-8423-2609fc39a5bb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/b73ed3d1-b4a2-4146-86d3-dd3bd5ddef20")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -9960,6 +11482,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_CM")
+			(pintype "passive")
 			(uuid "7b79fe31-6a8d-4c05-b04a-a1f50329f0a5")
 		)
 		(pad "2" smd roundrect
@@ -9968,6 +11491,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "c9a5ae9f-d53c-41bf-ad6d-b5d1f593571d")
 		)
 		(embedded_fonts no)
@@ -10034,7 +11558,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "57aa27ec-992e-488f-8085-74c4cfccfca1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/e789d788-bc10-4d67-8123-d527d2689094")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -10096,6 +11642,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pintype "passive")
 			(uuid "59e1499f-4871-4029-92e6-8b68aa4fcbed")
 		)
 		(pad "2" smd roundrect
@@ -10104,6 +11651,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "cdc1bacf-852b-4451-85e0-ab024bb6f8cd")
 		)
 		(embedded_fonts no)
@@ -10170,7 +11718,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C440183"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7a20d4ff-597f-421d-b0b4-548340a544be")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/c53721b4-f8a6-4dab-9803-4b45b73b16ee")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -10232,6 +11802,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pintype "passive")
 			(uuid "8772d687-0ac6-41de-bfaf-da561d39f942")
 		)
 		(pad "2" smd roundrect
@@ -10240,6 +11811,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PLL_RC")
+			(pintype "passive")
 			(uuid "067e0d2e-898e-4238-bf38-b5b81ee5814b")
 		)
 		(embedded_fonts no)
@@ -10306,7 +11878,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "660e0864-6475-44b9-8f97-d77e9285d803")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/b5ac7544-28e5-403f-9a78-b5f2477fb0d8")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 0.51)
@@ -10368,6 +11962,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VIN")
+			(pintype "passive")
 			(uuid "2df0b795-8416-4ffd-be68-b9e0b152ddd7")
 		)
 		(pad "2" smd roundrect
@@ -10376,6 +11971,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "ea21b8ac-d584-47eb-a557-36f727abb89c")
 		)
 		(embedded_fonts no)
@@ -10442,7 +12038,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Choke_* *Coil* Inductor_* L_*")
 		(path "/d57e51cd-ce37-49cc-b43a-4c7e3673d487")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.602064 -1.36)
@@ -10504,6 +12109,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/A2B_BIASP")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "3f770e5e-4bf3-4b34-896b-e38708145987")
 		)
 		(pad "2" smd roundrect
@@ -10512,6 +12119,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/A2B_LINE_P")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "7df19177-3a80-40fe-8b32-b97bbd7a32ed")
 		)
 		(embedded_fonts no)
@@ -10578,7 +12187,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C82344"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6838a31a-f596-4510-93f6-cb3d5c5c54fd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "*SOIC*5.3x5.3mm*P1.27mm*")
 		(path "/eca05c8d-357e-4ce2-b56f-6d7a0914e34b")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "6" "5" "2" "3" "7" "8" "4")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 2.76 -2.76)
@@ -10802,6 +12433,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOT_CS")
+			(pinfunction "~{CS}_1")
+			(pintype "input")
 			(uuid "63c82dc5-29b4-40ed-b4cd-b1bc4e20d46b")
 		)
 		(pad "2" smd roundrect
@@ -10810,6 +12443,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOT_MISO")
+			(pinfunction "DO/IO_{1}_2")
+			(pintype "bidirectional")
 			(uuid "df96e625-7ed5-4407-b668-fb7b82de01c2")
 		)
 		(pad "3" smd roundrect
@@ -10818,6 +12453,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "~{WP}/IO_{2}_3")
+			(pintype "bidirectional")
 			(uuid "1ed79cda-4399-4fbc-ab03-920a12265fae")
 		)
 		(pad "4" smd roundrect
@@ -10826,6 +12463,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "GND_4")
+			(pintype "power_in")
 			(uuid "5a2c8eba-7242-4bed-9e3a-4608f99674b9")
 		)
 		(pad "5" smd roundrect
@@ -10834,6 +12473,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOT_MOSI")
+			(pinfunction "DI/IO_{0}_5")
+			(pintype "bidirectional")
 			(uuid "b3b5a29f-407c-481b-b4c8-ee51977b87aa")
 		)
 		(pad "6" smd roundrect
@@ -10842,6 +12483,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOT_SCLK")
+			(pinfunction "CLK_6")
+			(pintype "input")
 			(uuid "07931fd3-2e44-4b1f-b3bb-181084ac3eb9")
 		)
 		(pad "7" smd roundrect
@@ -10850,6 +12493,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "~{HOLD}/~{RESET}/IO_{3}_7")
+			(pintype "bidirectional")
 			(uuid "294a9a39-1e50-455a-95cc-615d7fe1e422")
 		)
 		(pad "8" smd roundrect
@@ -10858,6 +12503,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "VCC_8")
+			(pintype "power_in")
 			(uuid "d338b71b-ae66-4412-90ea-13773493f833")
 		)
 		(embedded_fonts no)
@@ -10924,7 +12571,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C1613"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1d7a37f1-4930-448d-838c-a7c1b906323b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/f795dd35-d618-4230-b877-498968aabdf6")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -10986,6 +12655,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_GATE")
+			(pintype "passive")
 			(uuid "bfb62e21-739e-4825-8a6a-e98ae4e3e480")
 		)
 		(pad "2" smd roundrect
@@ -10994,6 +12664,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BIASP")
+			(pintype "passive")
 			(uuid "d57c4a3e-bf79-413b-8484-b0e1d262099d")
 		)
 		(embedded_fonts no)
@@ -11060,7 +12731,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C22978"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "33126f04-eef1-4aca-8196-3e541cab4d7e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/1482de34-fff7-495a-8508-1668751df6e8")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -11122,6 +12815,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_SWP")
+			(pintype "passive")
 			(uuid "d9bc3f42-3dab-4812-b625-ba165dadbdee")
 		)
 		(pad "2" smd roundrect
@@ -11130,6 +12824,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_GATE")
+			(pintype "passive")
 			(uuid "4b82dd77-1417-42ee-bdd6-28b55de2f820")
 		)
 		(embedded_fonts no)
@@ -11196,7 +12891,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "04b2f08d-c15c-4e7d-8b19-f3c64cb31f89")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/922fb94e-1e8e-4852-bf24-449c2a27eb58")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -11258,6 +12975,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VIN")
+			(pintype "passive")
 			(uuid "eaa221ce-e9ef-4e81-b632-7deeb3d7689a")
 		)
 		(pad "2" smd roundrect
@@ -11266,6 +12984,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "01ad7262-0ef8-4f64-8421-58827199f2d1")
 		)
 		(embedded_fonts no)
@@ -11341,6 +13060,29 @@
 					(size 1 1)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC" "C189895"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1712c16a-6f88-4b05-98ab-4afc9f060239")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
+		(path "/6cf979d5-fba7-4179-8d4e-3f719ad491e4")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4")
 			)
 		)
 		(attr smd)
@@ -11642,6 +13384,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SPK_R_A")
+			(pinfunction "Pin_1_1")
+			(pintype "passive")
 			(uuid "b1e03fc7-975d-4ab4-a84f-3064a719f2bc")
 		)
 		(pad "2" smd roundrect
@@ -11650,6 +13394,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SPK_R_B")
+			(pinfunction "Pin_2_2")
+			(pintype "passive")
 			(uuid "1600e2d3-e19f-4088-8a22-0a7295fe6a47")
 		)
 		(pad "3" smd roundrect
@@ -11658,6 +13404,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/ELEC_HI")
+			(pinfunction "Pin_3_3")
+			(pintype "passive")
 			(uuid "8dbcc45a-028e-49f0-8ccc-b11e99979e1d")
 		)
 		(pad "4" smd roundrect
@@ -11666,6 +13414,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/ELEC_LO")
+			(pinfunction "Pin_4_4")
+			(pintype "passive")
 			(uuid "d3945d93-ae0c-4d60-a52b-3b1002c4c646")
 		)
 		(pad "MP" smd roundrect
@@ -11746,7 +13496,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C1664"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "64625d5e-9a63-4655-97c2-962d28c0d937")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/147a2232-16e5-49cc-9855-f735190eecdf")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -11808,6 +13580,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBUS8")
+			(pintype "passive")
 			(uuid "b6878e2c-afd2-4b8f-870c-cda04ae1a8ad")
 		)
 		(pad "2" smd roundrect
@@ -11816,6 +13589,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOST_FB")
+			(pintype "passive")
 			(uuid "30856806-d7ea-4e80-94a8-3a5f7f9b5379")
 		)
 		(embedded_fonts no)
@@ -11882,7 +13656,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "45681387-7cf9-4a3d-939a-cea05c0af643")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/95cd16f5-9c34-4591-a554-a1672738b88d")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -11944,6 +13740,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pintype "passive")
 			(uuid "079a9434-add1-48bb-9612-3d309e73294e")
 		)
 		(pad "2" smd roundrect
@@ -11952,6 +13749,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "41b3c4c3-3a0b-42a9-b98f-1ada2e2d4a02")
 		)
 		(embedded_fonts no)
@@ -12018,7 +13816,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C2886023"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "edd7fb18-2a06-4f16-a935-41fb8fe7fb2b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "TO-???* *_Diode_* *SingleDiode* D_*")
 		(path "/4a448165-a748-4869-a5f6-68afe5860f5b")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 0.8 -0.735)
@@ -12129,6 +13949,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VIN")
+			(pinfunction "K_1")
+			(pintype "passive")
 			(uuid "9479069d-1448-4af6-a2bf-3e3a0317bfd5")
 		)
 		(pad "2" smd roundrect
@@ -12137,6 +13959,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBUS8")
+			(pinfunction "A_2")
+			(pintype "passive")
 			(uuid "8ac532ae-ed39-4bcc-98b7-cac4407f6153")
 		)
 		(embedded_fonts no)
@@ -12181,7 +14005,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-IM68A130A-DataSheet-v01_00-EN.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12203,7 +14027,28 @@
 				)
 			)
 		)
+		(property "LCSC" "C19188583"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "72a2dd7c-fe02-4e1a-94c7-df58d0716adb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/626215e3-46b5-4f7c-a59f-1b14e4f266d7")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "2" "3" "4" "1")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -2.2 -1.21)
@@ -12315,6 +14160,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/CABIN_MIC")
+			(pinfunction "OUT_1")
+			(pintype "output")
 			(uuid "8671e754-ea61-42c2-8405-81f6873300d0")
 		)
 		(pad "2" smd roundrect
@@ -12323,6 +14170,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/GND")
+			(pinfunction "GND_2")
+			(pintype "power_in")
 			(uuid "018080b9-26aa-4175-a0af-2702979def3e")
 		)
 		(pad "3" smd roundrect
@@ -12331,6 +14180,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/MIC_VDD")
+			(pinfunction "VDD_3")
+			(pintype "power_in")
 			(uuid "caf04c19-3451-4abc-b7ea-6ba54fdcb0b9")
 		)
 		(pad "4" thru_hole circle
@@ -12340,6 +14191,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "GND_4")
+			(pintype "power_in")
 			(uuid "28e75271-d190-4575-9bd5-2a883fe4c6fd")
 		)
 		(embedded_fonts no)
@@ -12406,7 +14259,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3b7f2ac3-6cee-4d30-ab63-5b7eefcc51e3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/3cf03b80-4d84-434e-9af6-232ffe1d1625")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -12468,6 +14343,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pintype "passive")
 			(uuid "554640eb-1b72-4ab5-8f1a-06a16badc6c5")
 		)
 		(pad "2" smd roundrect
@@ -12476,6 +14352,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "515483bb-d7c1-471b-8cfc-8afd8cf0bde6")
 		)
 		(embedded_fonts no)
@@ -12542,7 +14419,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C21117"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "80d50f05-a0bf-4d5b-b083-5ed7f5466d66")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/b0933c3d-61e7-4cb0-9520-d8dc5f90af24")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -12604,6 +14503,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_LINE_N")
+			(pintype "passive")
 			(uuid "c9bebbe7-faba-4c42-b424-1df456b21892")
 		)
 		(pad "2" smd roundrect
@@ -12612,6 +14512,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "a5e24193-606c-4aa1-8881-9e326f7b3038")
 		)
 		(embedded_fonts no)
@@ -12678,7 +14579,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "bf2942bc-5c13-483c-8c91-48922c4db0ef")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/1f0e2a1f-f2f4-4a69-89c9-b7b2771b7078")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -12740,6 +14663,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pintype "passive")
 			(uuid "70e9650c-9041-437c-b7e1-8954f5856f15")
 		)
 		(pad "2" smd roundrect
@@ -12748,6 +14672,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "1e5ebda5-6e6f-403b-9442-b73cc50a77ca")
 		)
 		(embedded_fonts no)
@@ -12814,7 +14739,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C40256"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a59fb12c-2760-4e32-b74a-866dbb76fa80")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "WSON*EP*2x2mm*P0.5mm*")
 		(path "/7ea53f2c-bec2-4608-9c41-a49df570e976")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "2" "3" "8" "9" "1" "4" "7" "6" "5")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.01 -1.14)
@@ -12968,6 +14915,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "PGND_1")
+			(pintype "power_in")
 			(uuid "fd019dc9-15a6-4e00-a91a-d010fcb06d05")
 		)
 		(pad "2" smd roundrect
@@ -12976,6 +14925,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pinfunction "VIN_2")
+			(pintype "power_in")
 			(uuid "c59bb4f6-865c-4e62-b227-2e14f5051fd9")
 		)
 		(pad "3" smd roundrect
@@ -12984,6 +14935,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pinfunction "EN_3")
+			(pintype "input")
 			(uuid "948ccf84-466a-4225-84eb-918e84bf7897")
 		)
 		(pad "4" smd roundrect
@@ -12992,6 +14945,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "AGND_4")
+			(pintype "power_in")
 			(uuid "2b590595-0046-4a0b-ae9b-b70082b07769")
 		)
 		(pad "5" smd roundrect
@@ -13000,6 +14955,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "FB_5")
+			(pintype "input")
 			(uuid "8ca8052b-4f42-4fb9-bbb0-c5a2f91d67de")
 		)
 		(pad "6" smd roundrect
@@ -13008,6 +14965,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "VOS_6")
+			(pintype "input")
 			(uuid "d7953005-e679-4bdc-96ce-3a38de4ab51d")
 		)
 		(pad "7" smd roundrect
@@ -13016,6 +14975,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SW3V3")
+			(pinfunction "SW_7")
+			(pintype "output")
 			(uuid "c20b730a-2130-4434-8db4-96c7c85d24b2")
 		)
 		(pad "8" smd roundrect
@@ -13024,6 +14985,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U1-PG-Pad8)")
+			(pinfunction "PG_8")
+			(pintype "open_collector+no_connect")
 			(uuid "9da1ae3b-5baf-423c-a879-2bc360fe39e3")
 		)
 		(pad "9" thru_hole circle
@@ -13033,6 +14996,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "PAD_9")
+			(pintype "power_in")
 			(uuid "de5ab106-7822-4213-be85-1b06c922e369")
 		)
 		(pad "9" smd rect
@@ -13040,6 +15005,8 @@
 			(size 0.9 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/GND")
+			(pinfunction "PAD_9")
+			(pintype "power_in")
 			(uuid "59fe4028-74d1-411a-9589-52623b85175d")
 		)
 		(pad "9" smd rect
@@ -13047,6 +15014,8 @@
 			(size 0.9 1.6)
 			(layers "B.Cu")
 			(net "/GND")
+			(pinfunction "PAD_9")
+			(pintype "power_in")
 			(uuid "3ee2b9bf-8a99-4ddd-9b24-66e315d757dd")
 		)
 		(pad "9" thru_hole circle
@@ -13056,6 +15025,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "PAD_9")
+			(pintype "power_in")
 			(uuid "8b04b544-830c-4d32-a0ac-66f7bdbbdc2a")
 		)
 		(embedded_fonts no)
@@ -13122,7 +15093,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C23159"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "49cdc2c7-97b0-4a5a-b482-3e790e0bbe8b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/2364a6c5-0096-46a0-9169-2026cf0fa199")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -13184,6 +15177,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PLL_RC")
+			(pintype "passive")
 			(uuid "6a9cd221-f24e-443e-ab61-5f95a9982ba9")
 		)
 		(pad "2" smd roundrect
@@ -13192,6 +15186,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PLLFILT")
+			(pintype "passive")
 			(uuid "5a2b3975-7d6f-4d63-b78f-acddb5911460")
 		)
 		(embedded_fonts no)
@@ -13258,7 +15253,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "bfc59c95-30ff-4fbe-acad-c976470e118d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/cf1dbfb9-f96f-4e03-8c21-2601927b8c00")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.509999)
@@ -13320,6 +15337,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "5fa444fe-493b-42ab-8697-4c25561be929")
 		)
 		(pad "2" smd roundrect
@@ -13328,6 +15346,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "867e7bd1-259a-48c0-b7dc-cdd30851ecd2")
 		)
 		(embedded_fonts no)
@@ -13394,7 +15413,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "54a4331b-dc92-4c1f-b2be-b8deabcc959b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/7d1db6e6-ca32-4f71-bdec-2d2d3a96c0c2")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -13456,6 +15497,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CODEC_DVDD")
+			(pintype "passive")
 			(uuid "010fe0d2-91ee-41c0-af2e-9c0d7b44337e")
 		)
 		(pad "2" smd roundrect
@@ -13464,6 +15506,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "bd631c9c-d3a1-4b52-87d0-ab874a78b237")
 		)
 		(embedded_fonts no)
@@ -13530,7 +15573,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "70dcc1d2-3f16-4a85-996f-60657a9ea13c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/91d0fd2b-56c3-4bb0-8d75-6c7f42d51325")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.509999)
@@ -13592,6 +15657,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "a70c9442-6d8e-4c65-800e-33f96167fd04")
 		)
 		(pad "2" smd roundrect
@@ -13600,6 +15666,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "19770dea-6fe2-4715-bac6-44563161e608")
 		)
 		(embedded_fonts no)
@@ -13666,7 +15733,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "MountingHole*")
 		(path "/00c74aa6-3161-404e-94eb-e7a2e8c82d72")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins)
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
@@ -13762,7 +15838,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C25803"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b8dd35a9-7b11-4135-8ac9-cbb513d362cf")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/e2874b1f-b718-481c-b3e5-3ed85db2b2f7")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -13824,6 +15922,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "7c214f40-f82d-4ba2-9345-9eeab8ddd655")
 		)
 		(pad "2" smd roundrect
@@ -13832,6 +15931,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/RESET_N")
+			(pintype "passive")
 			(uuid "73051d4b-829a-4eed-9727-cf1bc0a56947")
 		)
 		(embedded_fonts no)
@@ -13898,7 +15998,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C22775"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7e2620c5-effb-46b1-b620-adbfc9afc19b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/bf56e133-4fe5-4183-b581-0047f53b5730")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -13960,6 +16082,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pintype "passive")
 			(uuid "4fce1531-eb69-47f1-abd1-b2964103d910")
 		)
 		(pad "2" smd roundrect
@@ -13968,6 +16091,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/MIC_VDD")
+			(pintype "passive")
 			(uuid "5af31fdd-409c-48c9-9ca2-b79ee6f7ed60")
 		)
 		(embedded_fonts no)
@@ -14034,7 +16158,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "MountingHole*")
 		(path "/f75f4d1e-2310-4d5b-b57c-f75ee347c52b")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins)
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
@@ -14130,7 +16263,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C17928"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "326ceade-9bcd-410b-9041-4ae2858f4b76")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/df5e7ceb-ab94-4b78-850b-a0a3fec271df")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.727064 -0.91)
@@ -14192,6 +16347,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.222222)
 			(net "/A2B_VPWR")
+			(pintype "passive")
 			(uuid "443beb8d-bb12-45c1-9f3d-f598fe79bf7f")
 		)
 		(pad "2" smd roundrect
@@ -14200,6 +16356,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.222222)
 			(net "/A2B_QS")
+			(pintype "passive")
 			(uuid "f8fa2713-a970-49d5-a276-dc797dd93d17")
 		)
 		(embedded_fonts no)
@@ -14266,7 +16423,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15849"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d7ecbf72-f9bd-44f2-85ac-c623ba43c733")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/c7365ff1-8bdd-4f48-874f-5a089738249d")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -14328,6 +16507,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/MIC_VDD")
+			(pintype "passive")
 			(uuid "ecfd22da-3a7b-4ba1-ae5f-62b7c617de06")
 		)
 		(pad "2" smd roundrect
@@ -14336,6 +16516,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "e10905c2-4b3d-4460-9c95-28b021120e24")
 		)
 		(embedded_fonts no)
@@ -14402,7 +16583,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "bbc6ab95-6b57-4834-81f6-e41e371ce26d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/416d75ad-00ff-42d2-bf40-38c07453ed84")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -14464,6 +16667,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pintype "passive")
 			(uuid "cbf582cd-f7c5-49e3-9cd7-49f5b2c7be8a")
 		)
 		(pad "2" smd roundrect
@@ -14472,6 +16676,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "b4442e91-abfd-4f29-aafb-de7e871dc817")
 		)
 		(embedded_fonts no)
@@ -14538,7 +16743,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C25803"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ce9ff027-c908-4236-8131-d0ba8dbeeb2d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/550dd935-eb17-46b2-933f-87ce7130fc3e")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -14600,6 +16827,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CTL_MIC")
+			(pintype "passive")
 			(uuid "dfc3c09e-22c0-463e-9431-1e5ae42018dc")
 		)
 		(pad "2" smd roundrect
@@ -14608,6 +16836,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "a62afac5-6b22-4c70-9dc2-92efa2fe1d4a")
 		)
 		(embedded_fonts no)
@@ -14674,7 +16903,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C485804"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7be729fb-53d4-4a86-8f8d-eb326b53e7be")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "SOT?23*")
 		(path "/069e7afa-6080-4503-8ac6-d6728184a2fc")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "5" "4" "2" "1" "3")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 0.91 1.56)
@@ -14948,6 +17199,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOST_SW")
+			(pinfunction "SW_1")
+			(pintype "output")
 			(uuid "2fbd8f0c-8771-4fb8-be18-e883c525d6b5")
 		)
 		(pad "2" smd roundrect
@@ -14956,6 +17209,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "GND_2")
+			(pintype "power_in")
 			(uuid "cdfcaed1-2fbb-40f8-973e-63588153c829")
 		)
 		(pad "3" smd roundrect
@@ -14964,6 +17219,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOST_FB")
+			(pinfunction "FB_3")
+			(pintype "input")
 			(uuid "f469f433-e0eb-4427-9b32-9b3803360e46")
 		)
 		(pad "4" smd roundrect
@@ -14972,6 +17229,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pinfunction "EN_4")
+			(pintype "input")
 			(uuid "3d4a081b-eda8-466d-a8c4-7f235cf5415c")
 		)
 		(pad "5" smd roundrect
@@ -14980,6 +17239,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pinfunction "VIN_5")
+			(pintype "input")
 			(uuid "c5016c88-32a2-406f-ae8a-d5b34e66b4de")
 		)
 		(embedded_fonts no)
@@ -15046,7 +17307,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C57112"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "75e346e0-3098-4ce5-b09c-f86d7b357a03")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/87063684-7a69-4788-8f46-dc382c336b84")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -15108,6 +17391,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BPT")
+			(pintype "passive")
 			(uuid "de418953-94a5-4bc3-b7b9-f3efd35c22d4")
 		)
 		(pad "2" smd roundrect
@@ -15116,6 +17400,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_LINE_P")
+			(pintype "passive")
 			(uuid "0766565e-701e-4448-84b8-d49a1cfa2c1e")
 		)
 		(embedded_fonts no)
@@ -15182,7 +17467,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C86092"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1cd83a10-a485-4035-a6ef-bb81b28e5859")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "Choke_* *Coil* Inductor_* L_*")
 		(path "/548d7c13-f3e4-4fff-88f3-faedde8c0dad")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -1.11)
@@ -15244,6 +17551,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/SW3V3")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "8b32f9f0-95a5-4ab4-b681-438d981b5141")
 		)
 		(pad "2" smd roundrect
@@ -15252,6 +17561,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/+3V3")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "81b9dd2b-bad3-4aed-bbcb-a1e762aa3e8e")
 		)
 		(embedded_fonts no)
@@ -15318,7 +17629,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C21117"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a34ba96f-74da-4f4d-a4b5-d83bb34bc7a4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/6e5956b3-8c6a-40bc-949b-fa6e7337bccc")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -15380,6 +17713,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_LINE_P")
+			(pintype "passive")
 			(uuid "7be0bad3-3615-4fd7-b607-57fb3495ad4e")
 		)
 		(pad "2" smd roundrect
@@ -15388,6 +17722,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_LINE_N")
+			(pintype "passive")
 			(uuid "92b32f91-c00c-4ecc-940a-475e67b65cb6")
 		)
 		(embedded_fonts no)
@@ -15454,7 +17789,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C189893"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0bb94e19-76bd-435a-a407-9fc9ab6e3edc")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/302af401-02fc-47c2-9092-8751d761e2f5")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.715 2.56)
@@ -15754,6 +18111,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/ELEC_HI")
+			(pinfunction "Pin_1_1")
+			(pintype "passive")
 			(uuid "f7aa190f-c702-4538-8c43-b5b2f0f6e3db")
 		)
 		(pad "2" smd roundrect
@@ -15762,6 +18121,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/ELEC_LO")
+			(pinfunction "Pin_2_2")
+			(pintype "passive")
 			(uuid "adfc3287-4bbc-4dd1-b4d9-c9e658645d7b")
 		)
 		(pad "MP" smd roundrect
@@ -15842,7 +18203,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2439f0c9-2227-4114-b424-48c7e3a0711a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/bd55e28c-4596-46c9-9b79-b466aa40b214")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -15904,6 +18287,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pintype "passive")
 			(uuid "f30ca153-4f80-4774-8f9d-4ec65dd0c35b")
 		)
 		(pad "2" smd roundrect
@@ -15912,6 +18296,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "0a920656-bf8f-4052-94e9-5f27b62d5d92")
 		)
 		(embedded_fonts no)
@@ -15978,7 +18363,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C324077"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a7afd5ac-0e5e-4e76-84fe-5332bf5bda3c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "WSON*EP*2x2mm*P0.5mm*")
 		(path "/7248426e-b95c-47de-939a-87824223c575")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "2" "3" "8" "9" "1" "4" "7" "6" "5")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.01 -1.14)
@@ -16132,6 +18539,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "PGND_1")
+			(pintype "power_in")
 			(uuid "5a56b8d2-a95c-4b2e-9d40-5cc009d644af")
 		)
 		(pad "2" smd roundrect
@@ -16140,6 +18549,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pinfunction "VIN_2")
+			(pintype "power_in")
 			(uuid "ae0767a5-5257-46d5-974a-225ebf1db407")
 		)
 		(pad "3" smd roundrect
@@ -16148,6 +18559,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "EN_3")
+			(pintype "input")
 			(uuid "f12f53d2-bd05-4f98-a19c-6c1e619e878f")
 		)
 		(pad "4" smd roundrect
@@ -16156,6 +18569,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "AGND_4")
+			(pintype "power_in")
 			(uuid "f9d80415-99f3-4f33-941a-1d5e0d8acca4")
 		)
 		(pad "5" smd roundrect
@@ -16164,6 +18579,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/FB1V2")
+			(pinfunction "FB_5")
+			(pintype "input")
 			(uuid "44ff3fce-dd2a-438a-b990-52bcf3b30a40")
 		)
 		(pad "6" smd roundrect
@@ -16172,6 +18589,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pinfunction "VOS_6")
+			(pintype "input")
 			(uuid "92da0f9f-c197-4d73-b21c-7524914865b0")
 		)
 		(pad "7" smd roundrect
@@ -16180,6 +18599,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SW1V2")
+			(pinfunction "SW_7")
+			(pintype "output")
 			(uuid "ca5f5995-abcb-442a-9f8e-dc0e01d4cfdd")
 		)
 		(pad "8" smd roundrect
@@ -16188,6 +18609,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/RESET_N")
+			(pinfunction "PG_8")
+			(pintype "open_collector")
 			(uuid "3d0bd287-776f-45e7-b7eb-d1d24d1f9bf8")
 		)
 		(pad "9" thru_hole circle
@@ -16197,6 +18620,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "PAD_9")
+			(pintype "power_in")
 			(uuid "f6be870a-d6b8-4a21-9f2e-4b3dc938d81e")
 		)
 		(pad "9" smd rect
@@ -16204,6 +18629,8 @@
 			(size 0.9 1.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/GND")
+			(pinfunction "PAD_9")
+			(pintype "power_in")
 			(uuid "6f87c386-4fc9-4b1c-9132-90b44df44792")
 		)
 		(pad "9" smd rect
@@ -16211,6 +18638,8 @@
 			(size 0.9 1.6)
 			(layers "B.Cu")
 			(net "/GND")
+			(pinfunction "PAD_9")
+			(pintype "power_in")
 			(uuid "b6a426e2-9686-4902-ae36-ec2b7d4392a6")
 		)
 		(pad "9" thru_hole circle
@@ -16220,6 +18649,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "PAD_9")
+			(pintype "power_in")
 			(uuid "9080762b-a0a0-42a0-b53a-d4f46de0d9d9")
 		)
 		(embedded_fonts no)
@@ -16286,7 +18717,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C25804"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f5044456-586a-4bc1-8b79-6f8638c1f1c9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/0a561772-7403-436b-aff1-c92f554fad41")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -16348,6 +18801,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "b61c32b8-2c7e-459f-b6d0-f473950ed281")
 		)
 		(pad "2" smd roundrect
@@ -16356,6 +18810,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SELFBOOT")
+			(pintype "passive")
 			(uuid "1b23bbf6-8429-40a4-a0c8-b3e9244ff6a5")
 		)
 		(embedded_fonts no)
@@ -16422,7 +18877,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C21190"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "650ce13d-9d3d-466b-9ef7-d5f96178b8c1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/04a99a7f-0641-4681-a5db-b12c1b767066")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -16484,6 +18961,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BIASP")
+			(pintype "passive")
 			(uuid "2f5b024d-c632-47bf-b068-60d628df4f60")
 		)
 		(pad "2" smd roundrect
@@ -16492,6 +18970,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_SENSE")
+			(pintype "passive")
 			(uuid "2d4c6bc5-cb9e-4a20-88df-b8f8dd2fecf5")
 		)
 		(embedded_fonts no)
@@ -16558,7 +19037,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Choke_* *Coil* Inductor_* L_*")
 		(path "/5588a0c6-91a3-4ea5-a2c8-84b6656311e5")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.602064 -1.36)
@@ -16620,6 +19108,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/A2B_LINE_N")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "435704f5-7850-4a98-a029-97d7f152645f")
 		)
 		(pad "2" smd roundrect
@@ -16628,6 +19118,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/A2B_VSSN")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "c33e6e7f-ed5f-4adb-b26f-11dac6998ad1")
 		)
 		(embedded_fonts no)
@@ -16694,7 +19186,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C45783"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "68c2faac-2b1a-4985-9ed4-4e8bb58ae0c1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/94238e5a-7924-4a2d-80ac-b89deb7fc957")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -16756,6 +19270,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pintype "passive")
 			(uuid "1486c246-10a1-432b-9f23-07703f167682")
 		)
 		(pad "2" smd roundrect
@@ -16764,6 +19279,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "014b5d03-ab6c-4e70-b875-02cd0298afe5")
 		)
 		(embedded_fonts no)
@@ -16830,7 +19346,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C38523"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3fd2d115-b8c7-48d1-a074-0e4d3a542db8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/ad4725ad-07a6-4845-b560-91489ee5e3ad")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -16892,6 +19430,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BP")
+			(pintype "passive")
 			(uuid "174114fc-bfdb-4b75-9724-cf5704ab3bbb")
 		)
 		(pad "2" smd roundrect
@@ -16900,6 +19439,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BN")
+			(pintype "passive")
 			(uuid "3914f201-70f1-44c6-9dc6-afb4405548a3")
 		)
 		(embedded_fonts no)
@@ -16966,7 +19506,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C21189"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "dde6c9d8-3ef8-4916-8d23-9e3feb3a5b04")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/f44a09d9-71d7-4f51-ba29-739a9135e3c7")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -17028,6 +19590,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SPK_L_B")
+			(pintype "passive")
 			(uuid "9f0fca7c-7d85-4a20-b733-fc65e6e07307")
 		)
 		(pad "2" smd roundrect
@@ -17036,6 +19599,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "ad0bfdb6-ba83-42de-b775-16dde4621965")
 		)
 		(embedded_fonts no)
@@ -17103,6 +19667,14 @@
 			)
 		)
 		(path "/07a3a08c-d934-4817-bfa0-73ce94c0524b")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "3" "2" "4")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.709999 -1.06)
@@ -17177,6 +19749,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BPF")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "044d54f0-a6b2-4622-9aa0-62b3fbf00405")
 		)
 		(pad "2" smd roundrect
@@ -17185,6 +19759,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BPT")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "3d7f57c4-f777-4cda-99f1-b00f2f1eb21f")
 		)
 		(pad "3" smd roundrect
@@ -17193,6 +19769,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BNF")
+			(pinfunction "3_3")
+			(pintype "passive")
 			(uuid "bc64f345-6697-4bee-bdb7-c1abf3be0b6d")
 		)
 		(pad "4" smd roundrect
@@ -17201,6 +19779,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BNT")
+			(pinfunction "4_4")
+			(pintype "passive")
 			(uuid "e2e9f720-82e4-4c26-89dc-7bcbb9b43472")
 		)
 		(embedded_fonts no)
@@ -17267,7 +19847,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C342302"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9720cb08-bde9-4592-917d-501f9205ad01")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/2df76faa-5a96-44f1-935c-54899fe920e3")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.161252 -1.71)
@@ -17329,6 +19931,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.178571)
 			(net "/PV_ATT")
+			(pintype "passive")
 			(uuid "4113947d-ae58-413e-a8fa-60d4f0240fbc")
 		)
 		(pad "2" smd roundrect
@@ -17337,6 +19940,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.178571)
 			(net "/PV_OUT")
+			(pintype "passive")
 			(uuid "f8c65b3c-99b7-4a9b-a697-3864600df51c")
 		)
 		(embedded_fonts no)
@@ -17368,7 +19972,7 @@
 				)
 			)
 		)
-		(property "Value" "AD2428WBCPZ"
+		(property "Value" "AD2428WCCSZ-RL"
 			(at 0 3.8 270)
 			(unlocked yes)
 			(layer "F.SilkS")
@@ -17381,7 +19985,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "docs/datasheets/AD242x_RevC.pdf"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -17403,7 +20007,31 @@
 				)
 			)
 		)
+		(property "LCSC" "C649112"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "326c3a8a-12db-496d-b6fd-889279529270")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/7db47257-e010-4f8b-9ae4-50a950484864")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "17" "18" "19" "24" "23" "22" "27" "28" "1" "32" "2" "29" "3" "26"
+					"9" "25" "20" "31" "21" "33" "30" "4" "5" "6" "7" "8" "10" "11" "12"
+					"13" "14" "15" "16"
+				)
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -2.61 2.61)
@@ -17790,6 +20418,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT1")
+			(pinfunction "PLLVDD_1")
+			(pintype "power_in")
 			(uuid "eeeb97f0-41db-4605-a4be-1307c324faec")
 		)
 		(pad "2" smd roundrect
@@ -17798,6 +20428,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT1")
+			(pinfunction "DVDD_2")
+			(pintype "power_in")
 			(uuid "5d83279c-61fb-4647-92de-6308621c4ec9")
 		)
 		(pad "3" smd roundrect
@@ -17806,6 +20438,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT1")
+			(pinfunction "DVDD_3")
+			(pintype "power_in")
 			(uuid "77240e68-cb64-436f-b4a6-fc5b3ac28b76")
 		)
 		(pad "4" smd roundrect
@@ -17814,6 +20448,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2C_SCL")
+			(pinfunction "SCL_4")
+			(pintype "bidirectional")
 			(uuid "02103447-fc59-4fd6-95a9-2f9636a3a4ba")
 		)
 		(pad "5" smd roundrect
@@ -17822,6 +20458,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/I2C_SDA")
+			(pinfunction "SDA_5")
+			(pintype "bidirectional")
 			(uuid "b2d52460-8bc5-490f-82ce-7a2fad5defb3")
 		)
 		(pad "6" smd roundrect
@@ -17830,6 +20468,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U9-IRQ{slash}IO0-Pad6)")
+			(pinfunction "IRQ/IO0_6")
+			(pintype "bidirectional+no_connect")
 			(uuid "021e7af5-9932-44f2-a5dc-b56cd39377b7")
 		)
 		(pad "7" smd roundrect
@@ -17838,6 +20478,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "ADR1/IO1_7")
+			(pintype "bidirectional")
 			(uuid "8786527e-251b-4959-b9cf-97bba0dcee54")
 		)
 		(pad "8" smd roundrect
@@ -17846,6 +20488,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "ADR2/IO2_8")
+			(pintype "bidirectional")
 			(uuid "79a4125c-0258-46cf-bb99-0b073e9906f9")
 		)
 		(pad "9" smd roundrect
@@ -17854,6 +20498,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "IOVDD_9")
+			(pintype "power_in")
 			(uuid "2f01f053-b03f-4a50-a5d1-ab8f3db34f98")
 		)
 		(pad "10" smd roundrect
@@ -17862,6 +20508,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BCLK")
+			(pinfunction "BCLK_10")
+			(pintype "bidirectional")
 			(uuid "1a82bfe7-99a1-42c8-be86-42691d9e34bb")
 		)
 		(pad "11" smd roundrect
@@ -17870,6 +20518,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_SYNC")
+			(pinfunction "SYNC_11")
+			(pintype "bidirectional")
 			(uuid "026f7b43-489c-4db8-b63f-9d40bf1a47a0")
 		)
 		(pad "12" smd roundrect
@@ -17878,6 +20528,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_DTX0")
+			(pinfunction "DTX0/IO3_12")
+			(pintype "bidirectional")
 			(uuid "4537ecb6-4567-4355-b82e-60e244fce066")
 		)
 		(pad "13" smd roundrect
@@ -17886,6 +20538,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_DTX1")
+			(pinfunction "DTX1/IO4_13")
+			(pintype "bidirectional")
 			(uuid "11476e47-aca7-42c0-b88c-3bf220952940")
 		)
 		(pad "14" smd roundrect
@@ -17894,6 +20548,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_DRX0")
+			(pinfunction "DRX0/IO5_14")
+			(pintype "bidirectional")
 			(uuid "c734b839-c1cd-489a-b674-0460bfd094f8")
 		)
 		(pad "15" smd roundrect
@@ -17902,6 +20558,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_DRX1")
+			(pinfunction "DRX1/IO6_15")
+			(pintype "bidirectional")
 			(uuid "906d7e7e-7027-486c-a5d3-263f00dabde9")
 		)
 		(pad "16" smd roundrect
@@ -17910,6 +20568,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CTL_SPKR")
+			(pinfunction "PDMCLK/IO7_16")
+			(pintype "bidirectional")
 			(uuid "35e341eb-0583-4408-ae9a-c8a5ff0ed7de")
 		)
 		(pad "17" smd roundrect
@@ -17918,6 +20578,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U9-ACM-Pad17)")
+			(pinfunction "ACM_17")
+			(pintype "input+no_connect")
 			(uuid "120de5ca-b262-4329-bb18-224523f528df")
 		)
 		(pad "18" smd roundrect
@@ -17926,6 +20588,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U9-AN-Pad18)")
+			(pinfunction "AN_18")
+			(pintype "bidirectional+no_connect")
 			(uuid "b8205a6f-4874-4361-b5fb-73e451aa6477")
 		)
 		(pad "19" smd roundrect
@@ -17934,6 +20598,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U9-AP-Pad19)")
+			(pinfunction "AP_19")
+			(pintype "bidirectional+no_connect")
 			(uuid "29f9bcc4-65ed-462c-a69d-13f574fcca44")
 		)
 		(pad "20" smd roundrect
@@ -17942,6 +20608,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT2")
+			(pinfunction "ATRXVDD_20")
+			(pintype "power_in")
 			(uuid "f867333b-ba64-4094-ba29-c8022399c71f")
 		)
 		(pad "21" smd roundrect
@@ -17950,6 +20618,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT2")
+			(pinfunction "BTRXVDD_21")
+			(pintype "power_in")
 			(uuid "51cf9843-cf87-4000-84d2-2dee3f52eba9")
 		)
 		(pad "22" smd roundrect
@@ -17958,6 +20628,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BP")
+			(pinfunction "BP_22")
+			(pintype "bidirectional")
 			(uuid "28bd45b2-7d56-4883-bdd7-46ab3a4580ec")
 		)
 		(pad "23" smd roundrect
@@ -17966,6 +20638,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BN")
+			(pinfunction "BN_23")
+			(pintype "bidirectional")
 			(uuid "c849ae76-a7dc-4c45-a17f-9722620d999a")
 		)
 		(pad "24" smd roundrect
@@ -17974,6 +20648,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BCM")
+			(pinfunction "BCM_24")
+			(pintype "input")
 			(uuid "f5d658fa-e5c8-4d12-bf12-d92ae7ac7592")
 		)
 		(pad "25" smd roundrect
@@ -17982,6 +20658,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "VSS_25")
+			(pintype "power_in")
 			(uuid "16c4d39a-2e7e-40e3-adbf-0221cfbfe016")
 		)
 		(pad "26" smd roundrect
@@ -17990,6 +20668,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VSSN")
+			(pinfunction "VSSN_26")
+			(pintype "passive")
 			(uuid "08fd5d75-89d1-45b9-bd93-1cb16fb4e16f")
 		)
 		(pad "27" smd roundrect
@@ -17998,6 +20678,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_SWP")
+			(pinfunction "SWP_27")
+			(pintype "output")
 			(uuid "7cffc679-e3a5-4dcb-a3f5-b98655b4f2a4")
 		)
 		(pad "28" smd roundrect
@@ -18006,6 +20688,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_SENSE")
+			(pinfunction "SENSE_28")
+			(pintype "input")
 			(uuid "00f78ee7-7087-4f97-bc8b-e370aa46bf80")
 		)
 		(pad "29" smd roundrect
@@ -18014,6 +20698,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT2")
+			(pinfunction "VOUT2_29")
+			(pintype "power_out")
 			(uuid "02365020-dcaa-4e4d-a394-931f972370da")
 		)
 		(pad "30" smd roundrect
@@ -18022,6 +20708,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VIN")
+			(pinfunction "VIN_30")
+			(pintype "power_in")
 			(uuid "c6218d40-5cf6-479b-9deb-83e7262b251a")
 		)
 		(pad "31" smd roundrect
@@ -18030,6 +20718,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "VSS_31")
+			(pintype "power_in")
 			(uuid "8d3538a1-a245-4211-9322-667896f11590")
 		)
 		(pad "32" smd roundrect
@@ -18038,6 +20728,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT1")
+			(pinfunction "VOUT1_32")
+			(pintype "power_out")
 			(uuid "f98469d6-388a-4b63-ba7c-d12c01632469")
 		)
 		(pad "33" thru_hole circle
@@ -18047,6 +20739,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "e76e5ad9-6b12-49ea-9943-4460ffec6c55")
 		)
 		(pad "33" thru_hole circle
@@ -18056,6 +20750,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "7a757c23-2edd-4ed8-952c-c39d1a9d10bb")
 		)
 		(pad "33" thru_hole circle
@@ -18065,6 +20761,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "1feaa283-827a-49b6-9aae-67cdb7900e6a")
 		)
 		(pad "33" thru_hole circle
@@ -18074,6 +20772,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "10c4b667-6139-4c65-8870-05e739a746be")
 		)
 		(pad "33" thru_hole circle
@@ -18083,6 +20783,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "ea905946-ab77-4286-a11d-8cc262878347")
 		)
 		(pad "33" smd rect
@@ -18090,6 +20792,8 @@
 			(size 2.5 2.5)
 			(layers "B.Cu")
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "3340aed2-cd0d-43a1-93b5-4ee1fd2c40bc")
 		)
 		(pad "33" smd rect
@@ -18097,6 +20801,8 @@
 			(size 3.6 3.6)
 			(layers "F.Cu" "F.Mask")
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "68b13f3a-1d8d-4215-9db2-d311e2554226")
 		)
 		(pad "33" thru_hole circle
@@ -18106,6 +20812,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "7da5d81f-5edf-4817-bff9-91b127116e1c")
 		)
 		(pad "33" thru_hole circle
@@ -18115,6 +20823,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "94faa4a2-a608-4d64-9736-456a61254cd9")
 		)
 		(pad "33" thru_hole circle
@@ -18124,6 +20834,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "2145a300-6e73-4565-a1a6-db094cf7db7a")
 		)
 		(pad "33" thru_hole circle
@@ -18133,6 +20845,8 @@
 			(layers "*.Cu")
 			(remove_unused_layers no)
 			(net "/GND")
+			(pinfunction "EPAD_33")
+			(pintype "power_in")
 			(uuid "0eb5c4d3-45c5-4f5a-9061-3413f830b792")
 		)
 		(embedded_fonts no)
@@ -18199,7 +20913,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C4216"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0da62b13-ec30-408f-9d2c-3d28569a431b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/e487e0f9-cb50-4863-941b-2fc7e7d3574a")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -18261,6 +20997,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VPWR")
+			(pintype "passive")
 			(uuid "7962b3cc-4a47-4a1a-84ad-7f29b7ed5be4")
 		)
 		(pad "2" smd roundrect
@@ -18269,6 +21006,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_GATE")
+			(pintype "passive")
 			(uuid "ff95e5d7-2eb7-43de-94aa-eb82fed30b14")
 		)
 		(embedded_fonts no)
@@ -18335,7 +21073,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "02f90f5d-a010-45f9-9794-cfa277472f0c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/eef03949-8d91-4603-b4a8-c156916b17ba")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -18397,6 +21157,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "e3d8ee6f-733e-4e1a-b231-efc7caf38b34")
 		)
 		(pad "2" smd roundrect
@@ -18405,6 +21166,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "4a97cd9d-e2b5-42e0-a272-6607e9163af3")
 		)
 		(embedded_fonts no)
@@ -18471,7 +21233,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C86092"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "258c30c0-ef69-4d63-b227-81d751b3b5c4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "Choke_* *Coil* Inductor_* L_*")
 		(path "/df514968-1b70-4dd7-b9bc-b2dc7b91aefb")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -1.11)
@@ -18533,6 +21317,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/SW1V2")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "0ac2c2a7-8b78-4fd5-8ab0-d2b67d45d321")
 		)
 		(pad "2" smd roundrect
@@ -18541,6 +21327,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.2)
 			(net "/+1V2")
+			(pinfunction "2_2")
+			(pintype "passive")
 			(uuid "b4a03e9e-71f3-47c6-bb0c-433793bf4680")
 		)
 		(embedded_fonts no)
@@ -18616,6 +21404,29 @@
 					(size 1 1)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC" "C133065"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f736585f-ac62-4859-8054-af3d6611af68")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
+		(path "/02223ef1-3b28-440a-a783-4cf2cd1f17b5")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "5" "6")
 			)
 		)
 		(attr smd)
@@ -18917,6 +21728,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_LINE_P")
+			(pinfunction "Pin_1_1")
+			(pintype "passive")
 			(uuid "3a7e0f52-8ecd-4c31-8012-bfaac9e64909")
 		)
 		(pad "2" smd roundrect
@@ -18925,6 +21738,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_LINE_N")
+			(pinfunction "Pin_2_2")
+			(pintype "passive")
 			(uuid "4584169e-e88e-4b42-96cb-79e84977a8cc")
 		)
 		(pad "3" smd roundrect
@@ -18933,6 +21748,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SPK_L_A")
+			(pinfunction "Pin_3_3")
+			(pintype "passive")
 			(uuid "63739b30-48f7-4041-b51e-5c7f87ce7167")
 		)
 		(pad "4" smd roundrect
@@ -18941,6 +21758,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SPK_L_B")
+			(pinfunction "Pin_4_4")
+			(pintype "passive")
 			(uuid "2fc0d0bc-00df-4466-8a7d-58150fce26b1")
 		)
 		(pad "5" smd roundrect
@@ -18949,6 +21768,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/ELEC_HI")
+			(pinfunction "Pin_5_5")
+			(pintype "passive")
 			(uuid "1a326502-8657-4337-b6ee-cf963411aaf8")
 		)
 		(pad "6" smd roundrect
@@ -18957,6 +21778,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/ELEC_LO")
+			(pinfunction "Pin_6_6")
+			(pintype "passive")
 			(uuid "294a1bb2-554f-40ab-8ab2-7c41fbde02f3")
 		)
 		(pad "MP" smd roundrect
@@ -19037,7 +21860,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14890"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "950ab41c-5e10-4907-b149-5f30b04f384d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/7ea5d962-30b5-4c45-87b1-233fd65f1402")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -19099,6 +21944,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBUS8")
+			(pintype "passive")
 			(uuid "df76537f-0b3f-4c12-9625-62479d62049b")
 		)
 		(pad "2" smd roundrect
@@ -19107,6 +21953,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/BOOST_FB")
+			(pintype "passive")
 			(uuid "b22ec52c-006d-44ad-a595-48439ad6aafb")
 		)
 		(embedded_fonts no)
@@ -19173,7 +22020,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C25804"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1931e360-6d89-4e2a-b447-a7ec1c487df8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/85c38865-77b7-46b7-a397-47293020618f")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -19235,6 +22104,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SPK_L_A")
+			(pintype "passive")
 			(uuid "4383cc2b-c610-4a53-8381-cc5e2a500c59")
 		)
 		(pad "2" smd roundrect
@@ -19243,6 +22113,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/COMMS_TAP")
+			(pintype "passive")
 			(uuid "81451136-22ce-4da2-a8b9-7dc69b931635")
 		)
 		(embedded_fonts no)
@@ -19309,7 +22180,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C21117"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d5487f06-6d1a-4916-98ee-c7535a0195d9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/22713939-1761-4c10-9fad-880776eb239b")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -19371,6 +22264,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VPWR")
+			(pintype "passive")
 			(uuid "8f5bc6cd-93c6-4921-9c4b-15fd976146e4")
 		)
 		(pad "2" smd roundrect
@@ -19379,6 +22273,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "7964de1e-660c-4e37-898a-0902c6d28125")
 		)
 		(embedded_fonts no)
@@ -19445,7 +22340,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ec271434-a795-471e-8ca2-31d30aad3cbf")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/7ecefec5-9839-44f5-a70e-a4aaf774ec82")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -19507,6 +22424,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBUS8")
+			(pintype "passive")
 			(uuid "8b6f160c-0fa3-4eeb-8fe3-382e31de4fc8")
 		)
 		(pad "2" smd roundrect
@@ -19515,6 +22433,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "912d96f9-a628-4bba-91f1-4b0c7dbff3e5")
 		)
 		(embedded_fonts no)
@@ -19581,7 +22500,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a5bbcb05-8751-4def-b791-2b2a1bd18395")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/8011f227-7d75-42fa-ae97-75fe39e640bd")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -19643,6 +22584,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT1")
+			(pintype "passive")
 			(uuid "2d79554c-c7dc-474c-a15c-98406e55a426")
 		)
 		(pad "2" smd roundrect
@@ -19651,6 +22593,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "e49e75c1-9ac4-4430-b404-d1cba3a99f81")
 		)
 		(embedded_fonts no)
@@ -19717,7 +22660,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "977150f8-b521-491d-9661-9a014d476aa4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/2c7fbc06-4750-48cd-b539-8286d331bd61")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -19779,6 +22744,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pintype "passive")
 			(uuid "a0fa86db-8445-410a-b14e-8f281d59d95a")
 		)
 		(pad "2" smd roundrect
@@ -19787,6 +22753,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "11b8dc5e-3b99-42e6-94f4-1b416a2e71d8")
 		)
 		(embedded_fonts no)
@@ -19853,7 +22820,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C8545"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9444a7ee-c396-44dc-a29c-f6b15d5d53cb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "SOT?23*")
 		(path "/6433f74c-7ca5-4dae-9cc6-a1e6a4706cb4")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "3" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.76 -1.56)
@@ -20127,6 +23116,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CTL_MIC")
+			(pinfunction "G_1")
+			(pintype "input")
 			(uuid "64034a8d-8f9c-409a-adcf-72cad3d0b988")
 		)
 		(pad "2" smd roundrect
@@ -20135,6 +23126,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "S_2")
+			(pintype "passive")
 			(uuid "43800419-0955-4bb5-8870-18e4d93a7688")
 		)
 		(pad "3" smd roundrect
@@ -20143,6 +23136,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1_DRV")
+			(pinfunction "D_3")
+			(pintype "passive")
 			(uuid "d568148b-6e9b-4ad3-bd42-5f9f2cef4a92")
 		)
 		(embedded_fonts no)
@@ -20209,7 +23204,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C107038"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f1830ff5-7378-422e-adf7-ba9be58b782f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/89733de1-be11-461f-91b8-ffc77df672e2")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -20271,6 +23288,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3A")
+			(pintype "passive")
 			(uuid "0353d214-ed2d-4158-92c7-b401b3a8d682")
 		)
 		(pad "2" smd roundrect
@@ -20279,6 +23297,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PLLFILT")
+			(pintype "passive")
 			(uuid "771cb4ef-66c2-45d6-9e1a-24f8bad002d0")
 		)
 		(embedded_fonts no)
@@ -20345,7 +23364,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C57895"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "04803a47-40d5-4af6-b03b-8f43fc4f5a50")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/65fa37bc-f709-4a4d-b3ea-710d49459fd4")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -20407,6 +23448,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pintype "passive")
 			(uuid "2b60c439-452c-4d82-b8cd-e2f7bb44c9d7")
 		)
 		(pad "2" smd roundrect
@@ -20415,6 +23457,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "b5123f7b-2ee9-4d2e-bae3-39b53a668fbd")
 		)
 		(embedded_fonts no)
@@ -20481,7 +23524,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "27fb06d4-ac15-4d4a-a5f7-a5d030cd63c3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/0a927c0c-8547-4dc5-b438-dc1970aa4a0e")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -20543,6 +23608,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBUS8")
+			(pintype "passive")
 			(uuid "a527ae7e-c7da-49c2-8102-1eee1f686d4a")
 		)
 		(pad "2" smd roundrect
@@ -20551,6 +23617,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "a45ce2e4-356c-4420-b085-12e38992c100")
 		)
 		(embedded_fonts no)
@@ -20617,7 +23684,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C21189"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "eec81872-aa7c-467a-ba0f-8cf1d72b95cd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/3e6f28a5-c029-4e3f-831b-007bd2c6d1f3")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -20679,6 +23768,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VDRIVE")
+			(pintype "passive")
 			(uuid "77408ef2-18c6-4366-a838-8c0066572c6a")
 		)
 		(pad "2" smd roundrect
@@ -20687,6 +23777,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "2103f09c-9422-4809-98da-0b4c8b83ee4d")
 		)
 		(embedded_fonts no)
@@ -20753,7 +23844,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C19666"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e2ef3f95-2990-4ed1-a6d0-ae1e17e85811")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/392783d9-6ae3-4847-a42a-9c22b9dcf25d")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 0.51)
@@ -20815,6 +23928,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT1")
+			(pintype "passive")
 			(uuid "eee9dea7-0873-45b4-8c2d-dbe2dc3245fb")
 		)
 		(pad "2" smd roundrect
@@ -20823,6 +23937,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "4e02b249-8422-41ef-8f60-b01e28b9d7b6")
 		)
 		(embedded_fonts no)
@@ -20890,6 +24005,14 @@
 			)
 		)
 		(path "/89ef5fe8-6452-4148-a595-aabb00cad17b")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "5" "6")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -4.710001 -3.44)
@@ -20967,6 +24090,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/EAR_HI")
+			(pinfunction "AA_1")
+			(pintype "passive")
 			(uuid "7f541982-c348-44c0-b01a-2ace711efb49")
 		)
 		(pad "2" thru_hole circle
@@ -20976,6 +24101,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/EAR_RTN")
+			(pinfunction "AB_2")
+			(pintype "passive")
 			(uuid "e553e37c-44cd-427d-8892-e3827bff1da5")
 		)
 		(pad "3" thru_hole circle
@@ -20985,6 +24112,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SPK_L_A")
+			(pinfunction "SA_3")
+			(pintype "passive")
 			(uuid "123cb7c1-86ac-4d04-9857-ac43b3e0c0cb")
 		)
 		(pad "4" thru_hole circle
@@ -20994,6 +24123,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SPK_L_B")
+			(pinfunction "SB_4")
+			(pintype "passive")
 			(uuid "30ab6ec5-feef-4f09-b786-342b665b208c")
 		)
 		(pad "5" thru_hole circle
@@ -21003,6 +24134,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SPK_L_A")
+			(pinfunction "SC_5")
+			(pintype "passive")
 			(uuid "145cf4f4-1726-460f-961d-848289fac4db")
 		)
 		(pad "6" thru_hole circle
@@ -21012,6 +24145,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/SPK_L_B")
+			(pinfunction "SD_6")
+			(pintype "passive")
 			(uuid "2a523f28-e5ce-4105-92f4-70884297d6a5")
 		)
 		(embedded_fonts no)
@@ -21078,7 +24213,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C23151"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a6cbcb36-20a8-4884-a56b-e1ef9e4d58f2")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/5848189a-3381-405c-bd52-4db098637ffd")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -21140,6 +24297,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pintype "passive")
 			(uuid "c3d4654a-70b4-424a-8c40-b270b10b06d6")
 		)
 		(pad "2" smd roundrect
@@ -21148,6 +24306,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/K1B_LED")
+			(pintype "passive")
 			(uuid "8bb197ad-f610-4119-a0a9-ef11b4a7a522")
 		)
 		(embedded_fonts no)
@@ -21214,7 +24373,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C25804"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b55b5ac4-9111-40d4-8635-80b02ad3754a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/32723b63-be15-465d-b6ab-05a59fe7b554")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.237258 -0.5225)
@@ -21276,6 +24457,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/COMMS_TAP")
+			(pintype "passive")
 			(uuid "f5ca4943-f2f7-4a7a-9ee0-9f4750d32e04")
 		)
 		(pad "2" smd roundrect
@@ -21284,6 +24466,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "110c9b43-b244-4999-b742-3264c68a0715")
 		)
 		(embedded_fonts no)
@@ -21350,7 +24533,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C21117"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "39f8779a-ea15-4044-a0bf-288c6313e5b7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/6700c005-6c0c-4f6c-88c0-21aad038b0c1")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -21412,6 +24617,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_TCT")
+			(pintype "passive")
 			(uuid "90636bc9-d8d0-4412-be01-507318ea118f")
 		)
 		(pad "2" smd roundrect
@@ -21420,6 +24626,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "9f82fd6b-6e07-4e2d-83c9-a2a9e8939bf2")
 		)
 		(embedded_fonts no)
@@ -21486,7 +24693,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "cc997e23-09ec-44a4-8f2d-fbec9fc71fff")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/5a34c80a-ed29-4b31-aa29-ce76c828012f")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 0.51)
@@ -21548,6 +24777,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_VOUT2")
+			(pintype "passive")
 			(uuid "8e107101-d9ed-4581-b62f-fb26093ba3b0")
 		)
 		(pad "2" smd roundrect
@@ -21556,6 +24786,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "bdc1fa2c-963b-42c5-b79b-262dd2495b1d")
 		)
 		(embedded_fonts no)
@@ -21622,7 +24853,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C15850"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4b75e470-d9b6-4414-aef5-ec3d9e098d1d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/05fe096b-b701-4a85-94dc-03ca09b215f1")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.261252 -0.735)
@@ -21684,6 +24937,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/VBAT")
+			(pintype "passive")
 			(uuid "9f0df7b6-31f1-4330-a916-64ef0a83877c")
 		)
 		(pad "2" smd roundrect
@@ -21692,6 +24946,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "7ff0d7d8-51d0-491e-ab78-b1e5f983d3e6")
 		)
 		(embedded_fonts no)
@@ -21758,7 +25013,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C57112"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ef7569b3-e891-4133-b842-36492b77c7e8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/f7e43dbd-d9f0-4bf8-9dc3-d345812ff3b7")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -21820,6 +25097,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_BNT")
+			(pintype "passive")
 			(uuid "693710f9-f67c-42a9-b5dc-a7796a0a3470")
 		)
 		(pad "2" smd roundrect
@@ -21828,6 +25106,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/A2B_LINE_N")
+			(pintype "passive")
 			(uuid "85d3ae7e-c579-42c6-95aa-451144b36099")
 		)
 		(embedded_fonts no)
@@ -21894,7 +25173,29 @@
 				)
 			)
 		)
+		(property "LCSC" "C14663"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "08939b0a-51b5-42c7-891c-20f8b33a4018")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "C_*")
 		(path "/7169e037-acc4-429b-a9ad-fae2a2dd65a8")
+		(sheetname "/")
+		(sheetfile "audio-board.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.14058 -0.51)
@@ -21956,6 +25257,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+1V2")
+			(pintype "passive")
 			(uuid "77b3a6de-fa1d-4e47-883b-9dc10f42036e")
 		)
 		(pad "2" smd roundrect
@@ -21964,6 +25266,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "010b21c5-21a0-41b2-a40f-43f9e99c5049")
 		)
 		(embedded_fonts no)

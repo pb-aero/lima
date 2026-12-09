@@ -2112,3 +2112,10 @@ pinouts; REF** silk on custom footprints (4 cup, ~9 audio); AeroNode F1 vs audio
   items, filter F.SilkS — those were the only such items). Find/Delete was NOT usable: KiCad's Find selects the parent
   footprint. `[measured]` no user text left on silk on either board; cup tracks/vias/zones identical as sets (KiCad only
   reordered them); DRC 0 errors/0 unconnected (audio silk warnings 210→198). Fab outputs regenerated.
+- **2026-12-09 (later):** Peter: "add the LCSC part numbers" → `LCSC` field on 184 symbols (audio 102, cup 82+U6) via Konnect
+  `edit_schematic_component` (batch_edit can't add fields), all checked against the map `[measured]`; then KiCad Update PCB
+  from Schematic on both boards (report read first: fields/metadata only, no net/position change `[measured]`; the audio PCB
+  had never had its sheet/filter/unit metadata or J3/J4 symbol links synced — now done). Parts DB: Konnect download (Peter
+  OK'd), `~/.konnect/jlcpcb.db`. Peter: "check the AD2428WCCSZ footprint" → fits (see audio README Fab outputs); "Yes, set
+  it" → U9/U6 = AD2428WCCSZ-RL C649112. Open: A2B magnetics (ADI eval uses 0805/0402/ACT1210 — footprint decision),
+  L7, J1, SP-74, AQW612S, Y1 unassigned; stock flags ADAU1372=0, SM02B=3. Parity DRC clean, ERC 0.
