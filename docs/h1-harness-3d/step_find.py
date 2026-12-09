@@ -7,7 +7,7 @@ ents = {}
 for m in re.finditer(r"#(\d+)\s*=\s*(.*?);\s*(?=#\d+\s*=|ENDSEC)", txt, re.S):
     ents[int(m.group(1))] = " ".join(m.group(2).split())
 refs = lambda s: [int(x) for x in re.findall(r"#(\d+)", s)]
-def nums(s): return [float(x) for x in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", s)]
+def nums(s): return [float(x) for x in re.findall(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", s)]
 by_kind = {}
 for i, s in ents.items(): by_kind.setdefault(s.split("(", 1)[0].strip(), []).append(i)
 pdf_of_product = {refs(ents[i])[-1]: i for i in by_kind.get("PRODUCT_DEFINITION_FORMATION", [])}
