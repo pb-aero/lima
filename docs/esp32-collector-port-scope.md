@@ -110,6 +110,9 @@ lines: what remains is perhaps a quarter of it `[assumed]`.
    device token travels unencrypted; TLS on the S3 costs RAM, section 8.)
 5. **Which extra sensors stay**: HR/SpO2, SPL meter, AltIMU.
 6. **Airspeed**: a pitot sensor, or synthetic from the wind (both mean AP_AHRS or a rewrite of its estimate).
+   **Ruled 2026-12-09, Peter: "estimate from the wind"** (no pitot). How is still open: AP_AHRS's own
+   `EKF3_SYNTHETIC` path (ArduPilot's proven code, plus the DCM fallback; costs code and RAM) or our own rewrite from
+   EKF3's wind. The RAM build (section 9, step 2) settles whether AP_AHRS fits.
 7. **Cues**: which of stall cue, DSMA, LED status and auto-record move onto the box.
 
 ## 8. Risks and unknowns
