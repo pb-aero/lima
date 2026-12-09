@@ -250,7 +250,7 @@
 		(fp_text user "REF**"
 			(at 0 -4.55 0)
 			(unlocked yes)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "aaf6137d-1c22-4c33-bf6b-f481128cd726")
 			(effects
 				(font
@@ -1422,11 +1422,11 @@
 			(layer "F.Fab")
 			(uuid "c0f077f5-2605-4e1e-8bea-eb8728061aa2")
 		)
-		(fp_text user "REF**"
-			(at 0 -5.46 180)
+		(fp_text user "Panasonic_GU-SOP8_4.4x9.37mm_P2.54mm_AQW61xS"
+			(at 0 5.46 180)
 			(unlocked yes)
-			(layer "F.SilkS")
-			(uuid "94cb4c9b-3ecc-4f3a-9b34-23aa377ec216")
+			(layer "F.Fab")
+			(uuid "bd3d79c3-a05c-4e78-be54-378f79ac3614")
 			(effects
 				(font
 					(size 1 1)
@@ -1434,11 +1434,11 @@
 				)
 			)
 		)
-		(fp_text user "Panasonic_GU-SOP8_4.4x9.37mm_P2.54mm_AQW61xS"
-			(at 0 5.46 180)
+		(fp_text user "REF**"
+			(at 0 -5.46 180)
 			(unlocked yes)
 			(layer "F.Fab")
-			(uuid "bd3d79c3-a05c-4e78-be54-378f79ac3614")
+			(uuid "94cb4c9b-3ecc-4f3a-9b34-23aa377ec216")
 			(effects
 				(font
 					(size 1 1)
@@ -2569,11 +2569,11 @@
 			(layer "F.Fab")
 			(uuid "602d93d2-b58b-4db5-8198-137f2f67e005")
 		)
-		(fp_text user "REF**"
-			(at 0 -4.54 180)
+		(fp_text user "Bourns_SM-LP-5001_12.8x9.0mm_P2.54mm"
+			(at 0 4.54 180)
 			(unlocked yes)
-			(layer "F.SilkS")
-			(uuid "d979ed95-d4e7-4e0b-a687-42303eb7aea7")
+			(layer "F.Fab")
+			(uuid "4ef684df-94ca-44e7-9f42-e1ecfdd59c97")
 			(effects
 				(font
 					(size 1 1)
@@ -2581,11 +2581,11 @@
 				)
 			)
 		)
-		(fp_text user "Bourns_SM-LP-5001_12.8x9.0mm_P2.54mm"
-			(at 0 4.54 180)
+		(fp_text user "REF**"
+			(at 0 -4.54 180)
 			(unlocked yes)
 			(layer "F.Fab")
-			(uuid "4ef684df-94ca-44e7-9f42-e1ecfdd59c97")
+			(uuid "d979ed95-d4e7-4e0b-a687-42303eb7aea7")
 			(effects
 				(font
 					(size 1 1)
@@ -3966,11 +3966,11 @@
 			(layer "F.Fab")
 			(uuid "aa8445af-7cce-4e4e-8ff1-3cf4f5ae7879")
 		)
-		(fp_text user "REF**"
-			(at 0 -5.46 180)
+		(fp_text user "Panasonic_GU-SOP8_4.4x9.37mm_P2.54mm_AQW61xS"
+			(at 0 5.46 180)
 			(unlocked yes)
-			(layer "F.SilkS")
-			(uuid "3c498855-64c0-4d8d-a343-a3ec584af5b4")
+			(layer "F.Fab")
+			(uuid "6de5cccd-7176-4b5d-9187-f46d44c223d6")
 			(effects
 				(font
 					(size 1 1)
@@ -3978,11 +3978,11 @@
 				)
 			)
 		)
-		(fp_text user "Panasonic_GU-SOP8_4.4x9.37mm_P2.54mm_AQW61xS"
-			(at 0 5.46 180)
+		(fp_text user "REF**"
+			(at 0 -5.46 180)
 			(unlocked yes)
 			(layer "F.Fab")
-			(uuid "6de5cccd-7176-4b5d-9187-f46d44c223d6")
+			(uuid "3c498855-64c0-4d8d-a343-a3ec584af5b4")
 			(effects
 				(font
 					(size 1 1)
@@ -6274,7 +6274,7 @@
 		(fp_text user "REF**"
 			(at 0 -4.79 90)
 			(unlocked yes)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "c428d325-48d6-4b0f-8484-d487ae06b7f4")
 			(effects
 				(font
@@ -7663,7 +7663,7 @@
 		(fp_text user "REF**"
 			(at 0 -7.55 0)
 			(unlocked yes)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "dcac77bb-6d8c-4ba1-b0c9-3e216e8aabb3")
 			(effects
 				(font
@@ -9220,11 +9220,11 @@
 			(layer "F.Fab")
 			(uuid "fe252a64-281c-4037-a261-0b7c0e0fb7dc")
 		)
-		(fp_text user "REF**"
-			(at 0 -1.9 180)
+		(fp_text user "Cvilux_CF31241D0R0-05-NH_1x24-1MP_P0.5mm_Horizontal"
+			(at 0 4.8 180)
 			(unlocked yes)
-			(layer "F.SilkS")
-			(uuid "b9f9b37c-ab76-4345-ba17-fb3799fc3552")
+			(layer "F.Fab")
+			(uuid "ff07b4cd-fcdb-425d-918e-336be71d0066")
 			(effects
 				(font
 					(size 1 1)
@@ -9232,11 +9232,11 @@
 				)
 			)
 		)
-		(fp_text user "Cvilux_CF31241D0R0-05-NH_1x24-1MP_P0.5mm_Horizontal"
-			(at 0 4.8 180)
+		(fp_text user "REF**"
+			(at 0 -1.9 180)
 			(unlocked yes)
 			(layer "F.Fab")
-			(uuid "ff07b4cd-fcdb-425d-918e-336be71d0066")
+			(uuid "b9f9b37c-ab76-4345-ba17-fb3799fc3552")
 			(effects
 				(font
 					(size 1 1)
@@ -12252,7 +12252,7 @@
 		(fp_text user "REF**"
 			(at -0.6125 -2.21 0)
 			(unlocked yes)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "784e9304-2940-49af-8226-8e719347cb21")
 			(effects
 				(font
@@ -20939,7 +20939,7 @@
 		(fp_text user "REF**"
 			(at 0 -4.79 0)
 			(unlocked yes)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "7a20f010-208d-41d8-bc0a-ef25b9732491")
 			(effects
 				(font

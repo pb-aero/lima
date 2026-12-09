@@ -2107,3 +2107,8 @@ ends (J2/J9/J11/J12) NOT checkable: repo `kicad/aeronode` is another design (J1�
 `scripts/jlc_fab.py` → `kicad/<board>/fab/` (gerbers+drill, JLC BOM/CPL, renders, zip gitignored). Cup R = `--drop J11`
 (CUP_R variant still undefined). **Blockers listed in both READMEs:** no LCSC numbers anywhere; cup J9–J11 placeholder
 pinouts; REF** silk on custom footprints (4 cup, ~9 audio); AeroNode F1 vs audio load; FH12/FL1/FL2 unchosen.
+- **2026-12-09 (later):** Peter: "Fix REF** silkscreen" — 13 stray `fp_text user "REF**"` on F.SilkS (audio 9, cup 4; a
+  placement quirk, library footprints are fine) moved to F.Fab via Edit Text & Graphics Properties (scope footprint text
+  items, filter F.SilkS — those were the only such items). Find/Delete was NOT usable: KiCad's Find selects the parent
+  footprint. `[measured]` no user text left on silk on either board; cup tracks/vias/zones identical as sets (KiCad only
+  reordered them); DRC 0 errors/0 unconnected (audio silk warnings 210→198). Fab outputs regenerated.

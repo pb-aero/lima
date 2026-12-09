@@ -289,5 +289,8 @@ Counts `[measured]`: BOM 69 lines / 116 parts (H1–H4 left out), CPL 116. ERC 0
   board can't run from J9 until it's made.
 - J1 tab-pad x (±7.00 mm) derived, not dimensioned — check against the drawing or a sample.
 - SP-74 secondary polarity unverified; no pin-to-pad check of the custom footprints recorded.
-- **`REF**` silkscreen** on about 9 custom footprints (see `fab/audio-board-top.png`), plus silk overlaps.
+- ~~**`REF**` silkscreen**~~ **fixed 2026-12-09:** the stray `REF**` user texts on U4, U6, U7, U10, U11, T2, T3, T4, J1 (a placement quirk — the library
+  footprints are fine) were moved F.SilkS → F.Fab with Edit Text & Graphics Properties (footprint text items on F.SilkS:
+  only those existed). The real reference designators were already on silk. Tracks/vias/zones unchanged `[measured]`.
+  Silk overlaps remain (65 overlap, 133 over-copper warnings, down from 72/138).
 - Schematic and layout not reviewed (status at the top). CPL rotations unchecked against JLC's previews.

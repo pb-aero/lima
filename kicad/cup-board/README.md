@@ -624,8 +624,8 @@ left, 8–14 up the right (top view). Pins 6/7/8 (LED cathodes) are soldered but
   | DMIC_CLK / DATA | 22.0 / 21.7 mm | fine for 3 MHz PDM |
   | I2S0 BCLK / FSYNC / SDATAI / SDATAO | 86 / 68 / 68 / 90 mm, 8 / 10 / 8 / 3 vias | long way round U6 → U1; fine at I2S rates, but the via counts are ugly |
   | HPOUTP / N | 58 / 48 mm | to the U4/U5 speaker switch |
-- **Open (before fab):** ZIF pinout check against a kit; FH12 LCSC part; MK1 pair onto one layer; silkscreen tidy and
-  "REF\*\*" on custom footprints; enclosure fit of the 72/38 ring and the flex tails.
+- **Open (before fab):** ZIF pinout check against a kit; FH12 LCSC part; MK1 pair onto one layer; silkscreen tidy (the
+  "REF\*\*" part closed 2026-12-09, see "Fab outputs"); enclosure fit of the 72/38 ring and the flex tails.
 
 ## Boom electret pass-through — 2026-10-29, per Peter
 
@@ -670,6 +670,9 @@ BOM 48 lines / 99 parts (J12 excluded, H1–H2 holes left out), CUP_R 98; CPL 99
 **Still open before ordering** (from the sections above, none fixed by generating files):
 - **No LCSC part numbers** on any part — JLC assembly needs them (or manual matching on their site). FH12 and FL1/FL2 unchosen.
 - **J9–J11 flex pinouts are placeholders** — check against a kit.
-- **`REF**` silkscreen** on 4 custom footprints (shows in `fab/cup-board-top.png`), plus the silk overlaps DRC reports.
+- ~~**`REF**` silkscreen**~~ **fixed 2026-12-09:** the stray `REF**` user texts on U1, U3, U4, U5 (a placement quirk — the library
+  footprints are fine) were moved F.SilkS → F.Fab with Edit Text & Graphics Properties (footprint text items on F.SilkS:
+  only those existed). The real reference designators were already on silk. Tracks/vias/zones unchanged `[measured]`.
+  Silk overlaps DRC reports (71 overlap, 135 over-copper — JLC clips silk off pads) remain.
 - MK1 pair onto one layer; enclosure fit of the ring and flex tails; VLED 3.3 V sufficiency; CPL rotations unchecked against
   JLC's part previews (check them in JLC's placement viewer before paying).
