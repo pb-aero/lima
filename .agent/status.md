@@ -2095,3 +2095,5 @@ pattern removed same day in KiCad Board Setup (it matched nothing). Konnect less
   (`copper_finish "None"` → `"ENIG"`); DRC unchanged. README: pick ENIG on the JLC order too.
 - **2026-12-09 (later):** Peter: "set the solder mask colour to black" — F.Mask + B.Mask colour Black in Physical Stackup,
   saved. Diff = two `(color "Black")` lines; DRC unchanged. Silkscreen colour left unset. README: choose Black on the order.
+- **2026-12-09 (later):** Peter: "set the silkscreen colour to white" — F/B.Silkscreen colour White, saved. Diff = two
+  `(color "White")` lines; DRC unchanged. README order checklist now: JLC04161H-7628, ENIG, black mask, white silk.
