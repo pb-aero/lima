@@ -39,7 +39,7 @@ U5 BP  (22) ─┬─ FB1 1000R ─── U5 BCM (24) ─── FB2 1000R ─┬
              ├─ C27 12pF ─────────────────────────────────┤
              └─ L1 180nH ─┬─ C28 27pF → AGND              └─ L2 180nH ─┐
                           └─ FL1 pin1        FL1 pin3 ─────────────────┘
-                             (common-mode choke, 2600R @ 100 MHz)
+                             (common-mode choke, 2600R @ 10 MHz)
              FL1 pin2 ─┬─ R8 120R ─┬─ C29 0.033uF → AGND     (split termination,
              FL1 pin4 ─┼─ R9 120R ─┘                          centre tap AC-grounded)
                        │
@@ -56,7 +56,7 @@ U5 BP  (22) ─┬─ FB1 1000R ─── U5 BCM (24) ─── FB2 1000R ─┬
 | C64 | `C27` | 12 pF | across the pair |
 | L2 / L3 | `L1` / `L2` | 180 nH | series, each line |
 | C66 | `C28` | 27 pF | line+ to AGND |
-| FER12 | `FL1` | 2600 Ω @ 100 MHz | common-mode choke |
+| FER12 | `FL1` | 2600 Ω @ 10 MHz (corrected 2026-12-09: ACT1210-510 is specified at 10 MHz, not 100 MHz) | common-mode choke |
 | R17 / R18 | `R8` / `R9` | 120 Ω | split termination |
 | C57 | `C29` | 0.033 µF | termination centre tap to AGND |
 | C52 / C53 | `C30` / `C31` | 0.01 µF | AC coupling onto the line |

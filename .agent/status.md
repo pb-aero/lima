@@ -2129,3 +2129,9 @@ pinouts; REF** silk on custom footprints (4 cup, ~9 audio); AeroNode F1 vs audio
   FL1; C28, C29 vs FL2). Waiting on Peter: L7/L8 as 0603 (no TDK 0603 180 nH at LCSC; Sunlord SDCL1608CR18JTDF C21430)
   or relayout. Fab outputs + READMEs NOT yet regenerated. Cup B side has C28 (BPF-GND) but no BNF-GND cap, unlike A
   side C14/C15 `[assumed]` an omission — ask Peter.
+- **2026-12-09 (later) · A2B magnetics — DONE.** Peter: "Use 0603 for L7/L8" → cup L7/L8 = Sunlord SDCL1608CR18JTDF 0603
+  C21430 (old 0603 routing fits again). Cup DRC on the saved, refilled file `[measured]`: 0 unconnected, parity 0, **4
+  courtyard_overlap errors accepted** (R10/C16 vs FL1, C28/C29 vs FL2; bodies ~0.33 mm apart; a 0.27 mm move-out shorted
+  V_NODE/B_TCT and was undone). Audio 0 errors. Fab outputs regenerated (audio 109/116 parts with LCSC, cup 97/99).
+  READMEs updated; coupling note FL1 spec corrected to @10 MHz. Earlier "missing BNF cap" flag withdrawn: ADI's B side
+  also has one cap (C66). Note: `scripts/jlc_fab.py` does not refill zones — refill + save in KiCad before running it.

@@ -547,7 +547,7 @@ ERC 0 errors, every symbol pin has a pad in its footprint (read from the .kicad_
 | U4/U5 AQW612S | `Panasonic:Panasonic_GU-SOP8_…` (from the audio board) | Panasonic ASCTB137E |
 | U6 AD2428 | stock QFN-32 5×5 EP3.6 | AD242x Rev C CP-32-12 |
 | U7 / U8, U9 / Q1, Q2 / D1 | stock WSON-8 2×2 / TSOT-23-5 / SOT-23 / SOD-323 | |
-| FL1, FL2 | stock ACM3216 | **same caveat as the audio board: MPN unchosen, winding 1–2/3–4 assumed** |
+| FL1, FL2 | ~~stock ACM3216~~ → `TDK:L_CommonModeChoke_TDK_ACT1210` (2026-12-09) | TDK ACT1210 datasheet; see Fab outputs below |
 | L, FB, C, R | 0603 (10/22 µF 0805, R12 1206, 3.3 µH 1210, L9 1008) | packages by value, not chosen parts |
 | J2, J7, J8 | JST GH | see 2026-10-26 above |
 
@@ -664,11 +664,13 @@ Mounting holes are left out of the BOM/CPL. Order settings (not in any file): **
 white silk**, 1.6 mm, 1 oz outer / 0.5 oz inner.
 Cup L uses `cup-board-*`; **cup R uses `cup-board-CUP_R-*`** = the same minus J11 (the voice-mic ZIF), made by the script's
 `--drop J11` because the eeschema `CUP_R` variant is still not defined. Same gerbers for both cups. Counts `[measured]`:
-BOM 48 lines / 99 parts (J12 excluded, H1–H2 holes left out), CUP_R 98; CPL 99 / 98. DRC 0 errors, 0 unconnected,
-304 warnings (silk/lib only); ERC 0 errors.
+BOM 49 lines / 99 parts (J12 excluded, H1–H2 holes left out), CUP_R 98; CPL 99 / 98. DRC (saved file, zones as filled)
+**4 errors — the accepted FL1/FL2 courtyard overlaps below** — 0 unconnected, schematic parity 0, 294 warnings (silk/lib
+only); ERC 0 errors.
 
 **Still open before ordering** (from the sections above, none fixed by generating files):
-- ~~**No LCSC part numbers**~~ **2026-12-09: 83 of 99 parts carry an LCSC number (43 of 48 BOM lines).** FH12 = C202118
+- ~~**No LCSC part numbers**~~ **2026-12-09: 97 of 99 parts carry an LCSC number (48 of 49 BOM lines; only U4/U5
+  AQW612S lack one).** FH12 = C202118
   (FH12-6S-0.5SH(55), the MPN field).
   Picked from JLC's parts database (bouni kicad-jlcpcb-tools cache, 2026-12-09) `[fetched]`: exact MPN where the value names
   a part; otherwise value + package with the voltage set by the highest rail the part touches (8 V A2B bus / 7.3 V VBAT →
@@ -680,10 +682,27 @@ BOM 48 lines / 99 parts (J12 excluded, H1–H2 holes left out), CUP_R 98; CPL 99
   `QFN-32-1EP_5x5mm_P0.5mm_EP3.6x3.6mm_ThermalVias`: same 0.5 mm pitch, 5.70 mm outer pad span, 3.6 mm EP, one pin map for
   both packages `[measured]`. Our pads are 0.25 × 0.80 vs ADI's 0.304 × 0.889 (same outer edge); our EP vias are 0.2 mm
   open where ADI asks for 0.254 mm tented/plugged — **order with via plugging or accept wicking.**
-  **A2B bus magnetics not assigned (open):** ADI's EVAL-AD2428WD1BZ BOM `[fetched]` uses TDK MPZ2012S102A beads and
-  MLZ2012M3R3H 3.3 µH in **0805**, 180 nH in **0402**, and a 4-pin ACT1210-type 2.6 kΩ choke (spec is @10 MHz, not 100 MHz) —
-  our footprints are 0603 / 1210 / 0603 / ACM3216, so choosing these is a footprint decision, not a lookup.
-  **Still without one:** FB1–FB4, FL1/FL2, L1–L8 (A2B magnetics, above); U4/U5 AQW612S (not at JLC — consign).
+  ~~**A2B bus magnetics not assigned**~~ **2026-12-09, Peter "Match ADI's parts": set to ADI's EVAL-AD2428WD1BZ parts
+  `[fetched]`, with two deviations:**
+
+  | Ref | Part | LCSC | Package | Note |
+  |---|---|---|---|---|
+  | FL1, FL2 | TDK ACT1210-510-2P-TL00, 2.6 kΩ CM @ 10 MHz | C95572 | ACT1210 4-pad | new footprint `kicad/lib/TDK.pretty/L_CommonModeChoke_TDK_ACT1210` (pads 1=T1, 2=T4, 3=T2, 4=T3; windings T1–T4 and T2–T3; no 3D model) |
+  | L3–L6 | TDK MLZ2012M3R3HT000, 3.3 µH | C383407 | 0805 | as ADI (was 1210) |
+  | L1, L2 | TDK MLG1005SR18JTD25, 180 nH | C694570 | 0402 | as ADI (was 0603) |
+  | L7, L8 | **Sunlord SDCL1608CR18JTDF**, 180 nH ±5 %, 200 mA, 1.9 Ω | C21430 | **0603** | **deviation (Peter, "Use 0603 for L7/L8"):** at 0402 the B_BN track that runs between L7's pads no longer fits; no TDK 0603 180 nH is stocked at LCSC |
+  | FB1–FB4 | **TDK MPZ1608S102ATA00**, 1 kΩ @ 100 MHz | C76814 | **0603** | **deviation (Peter, "0603 MPZ1608"):** ADI uses 0805 MPZ2012S102A; same family and impedance, footprints kept |
+
+  Re-routed around the 4.6 × 3.0 mm choke courtyards. **On FL1 and FL2 the P and N lines swap windings** compared with
+  the schematic before (P now on pins 3/4, N on 1/2): it keeps each winding's direction, so the choke works the same,
+  and it was what let the routes fit. Netlist checked against the schematic (parity 0). **Accepted DRC errors:** the
+  courtyards of R10/C16 (FL1) and C28/C29 (FL2) overlap the choke's by 0.25 mm. The bodies are ~0.33 mm apart (choke body
+  ±1.25 mm, 0603 body 0.33 mm inside its courtyard) and the pads are well clear. Moving the four parts 0.27 mm outward was
+  tried and undone: it shorted them to V_NODE and B_TCT and hit R9, C17 and R15 `[measured]`.
+  **Asymmetry noted, not changed:** the B side has one 27 pF cap to GND (C28, B_BPF), the A side two (C14/C15). The B side
+  matches ADI's B-side circuit, which also has one (C66, line+ to AGND; `docs/a2b-bus-coupling-note.md`) `[repo]`. Whether
+  C14 and C15 both match ADI's A side was not re-checked.
+  **Still without one:** U4/U5 AQW612S (not at JLC — consign).
   **Stock flags:** J2/J8 SM02B-GHS-TB C189893 = 3 in stock (5 per set); U1 ADAU1861 C20047603 = 16; U3 MAXM86161 C3178309 = 9.
 - **J9–J11 flex pinouts are placeholders** — check against a kit.
 - ~~**`REF**` silkscreen**~~ **fixed 2026-12-09:** the stray `REF**` user texts on U1, U3, U4, U5 (a placement quirk — the library

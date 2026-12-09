@@ -16112,7 +16112,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_0402_1005Metric"
+		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
 			(at 546.1 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -16144,7 +16144,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C694570"
+		(property "LCSC" "C21430"
 			(at 546.1 86.36 0)
 			(hide yes)
 			(effects
@@ -16153,7 +16153,7 @@
 				)
 			)
 		)
-		(property "MPN" "MLG1005SR18JTD25"
+		(property "MPN" "SDCL1608CR18JTDF"
 			(at 546.1 86.36 0)
 			(hide yes)
 			(effects
@@ -19989,7 +19989,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_0402_1005Metric"
+		(property "Footprint" "Inductor_SMD:L_0603_1608Metric"
 			(at 561.34 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -20021,7 +20021,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C694570"
+		(property "LCSC" "C21430"
 			(at 561.34 86.36 0)
 			(hide yes)
 			(effects
@@ -20030,7 +20030,7 @@
 				)
 			)
 		)
-		(property "MPN" "MLG1005SR18JTD25"
+		(property "MPN" "SDCL1608CR18JTDF"
 			(at 561.34 86.36 0)
 			(hide yes)
 			(effects

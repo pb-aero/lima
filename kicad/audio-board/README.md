@@ -284,7 +284,8 @@ white silk**, 1.6 mm, 1 oz outer / 0.5 oz inner.
 Counts `[measured]`: BOM 69 lines / 116 parts (H1–H4 left out), CPL 116. ERC 0 errors.
 
 **Still open before ordering:**
-- ~~**No LCSC part numbers**~~ **2026-12-09: 102 of 116 parts carry an LCSC number (58 of 69 BOM lines).**
+- ~~**No LCSC part numbers**~~ **2026-12-09: 102 of 116 parts carry an LCSC number (58 of 69 BOM lines)** — 109 / 62 after
+  the A2B magnetics below.
   Picked from JLC's parts database (bouni kicad-jlcpcb-tools cache, 2026-12-09) `[fetched]`: exact MPN where the value names
   a part; otherwise value + package with the voltage set by the highest rail the part touches (8 V A2B bus / 7.3 V VBAT →
   50 V for 0603 ≤100 nF, ≥16–25 V for bulk), stated ratings and dielectrics kept, Basic parts preferred. The field is
@@ -295,10 +296,15 @@ Counts `[measured]`: BOM 69 lines / 116 parts (H1–H4 left out), CPL 116. ERC 0
   `QFN-32-1EP_5x5mm_P0.5mm_EP3.6x3.6mm_ThermalVias`: same 0.5 mm pitch, 5.70 mm outer pad span, 3.6 mm EP, one pin map for
   both packages `[measured]`. Our pads are 0.25 × 0.80 vs ADI's 0.304 × 0.889 (same outer edge); our EP vias are 0.2 mm
   open where ADI asks for 0.254 mm tented/plugged — **order with via plugging or accept wicking.**
-  **A2B bus magnetics not assigned (open):** ADI's EVAL-AD2428WD1BZ BOM `[fetched]` uses TDK MPZ2012S102A beads and
-  MLZ2012M3R3H 3.3 µH in **0805**, 180 nH in **0402**, and a 4-pin ACT1210-type 2.6 kΩ choke (spec is @10 MHz, not 100 MHz) —
-  our footprints are 0603 / 1210 / 0603 / ACM3216, so choosing these is a footprint decision, not a lookup.
-  **Still without one:** FB1/FB2, FL1, L3–L6 (A2B magnetics, above); L7 10 µH (no XAL4030-103 at JLC; other 4×4 parts
+  ~~**A2B bus magnetics not assigned**~~ **2026-12-09, Peter "Match ADI's parts": set to ADI's EVAL-AD2428WD1BZ parts
+  `[fetched]`:** FL1 TDK ACT1210-510-2P-TL00 (2.6 kΩ CM @ 10 MHz, C95572) on the new footprint
+  `kicad/lib/TDK.pretty/L_CommonModeChoke_TDK_ACT1210` (pads 1=T1, 2=T4, 3=T2, 4=T3; no 3D model); L3/L4 TDK
+  MLZ2012M3R3HT000 3.3 µH **0805** (C383407); L5/L6 TDK MLG1005SR18JTD25 180 nH **0402** (C694570). **Deviation (Peter,
+  "0603 MPZ1608"):** FB1/FB2 are TDK MPZ1608S102ATA00 (1 kΩ @ 100 MHz, **0603**, C76814), not ADI's 0805 MPZ2012S102A;
+  the 0603 footprints are kept. The A2B area was re-routed for the new footprints; DRC on the saved file **0 errors, 0
+  unconnected, schematic parity 0** `[measured]`. Fab outputs regenerated: 109 of 116 parts now carry an LCSC number (62 of
+  69 BOM lines). The cup board's L7/L8 are 0603 Sunlord parts; this board's L5/L6 stay at ADI's 0402.
+  **Still without one:** L7 10 µH (no XAL4030-103 at JLC; other 4×4 parts
   have different pads); J1 Cvilux FFC, T2/T3 SP-74, U10/U11 AQW612S, Y1 SiT8008 12.288 MHz 3.3 V 3225 (none at JLC —
   consign or substitute). **Stock flags:** U6 ADAU1372BCPZ C654391 = 0; J6 SM02B-GHS-TB C189893 = 3 (5 per set).
   **C37 "220nF film"** is TDK C4532C0G1H224J (C0G 50 V 1812, C342302) — JLC has no usable SMD film; C0G is allowed by
