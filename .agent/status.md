@@ -2086,3 +2086,8 @@ pattern removed same day in KiCad Board Setup (it matched nothing). Konnect less
 - **2026-12-09 (later):** Peter: "commit the stackup too" — KiCad's default 4-layer stackup (4 × 35 µm Cu, 3 × 0.48 mm
   FR4, 1.6 mm, finish None) saved from the open PCB Editor and committed. Diff = stackup + empty zone_defaults only;
   DRC unchanged. README flags it as a placeholder: set the fab's real stack before ordering.
+- **2026-12-09 (later):** Peter: "set the stackup to JLC's 4-layer 1.6 mm build" — set to **JLC04161H-7628** in KiCad Board
+  Setup (computer use; type dropdowns needed full-screen control). Values `[fetched]` from JLC's impedance-calculator
+  template API (21 4L/1.6 mm options; plain -7628 is the standard one): 7628 PP 0.2104 εr4.4 / NP-155F core 1.065 εr4.38 /
+  7628 PP 0.2104; Cu 0.035/0.0152/0.0152/0.035; masks 0.0152. Total 1.6166 mm with masks. DRC unchanged. Mask εr not
+  saved by KiCad (no mask material named); Df + finish left default. README says to pick the same stackup on the order.
