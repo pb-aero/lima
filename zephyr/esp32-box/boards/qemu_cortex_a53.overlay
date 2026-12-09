@@ -1,0 +1,9 @@
+/* QEMU: a 16 MiB RAM disk stands in for the card */
+/ {
+	ramdisk0 {
+		compatible = "zephyr,ram-disk";
+		disk-name = "RAM";
+		sector-size = <512>;
+		sector-count = <32768>;
+	};
+};

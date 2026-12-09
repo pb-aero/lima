@@ -140,3 +140,15 @@ lines: what remains is perhaps a quarter of it `[assumed]`.
 2. Build-only RAM check: trial app + Wi-Fi + BLE + FAT + AP_AHRS, to see what fits before writing features.
 3. Pieces 2–4 with the SITL oracle and the Python store gate as tests (host + QEMU, no hardware).
 4. Pieces 5–7, then 1, 8, 9 once a board is here.
+
+## 10. Progress
+
+- **2026-12-09, phase 1 test image** (Peter: "yes please"): `zephyr/esp32-box/`, see its README. Pieces 2–4 in C:
+  the decoders for the six EKF3 streams, the store gate, the session JSONL. Parity with aeronode @450cc88's own Python
+  on 30,622 real MAVLink messages + edge cases (0 differ, 33/33 mutants caught) `[measured]`; a 20 s QEMU session that
+  aeronode's `db_import` takes in whole (4,474/4,474 rows) `[measured]`; the S3 image (SD card standing in for the
+  eMMC, Wi-Fi AP + `/api/app/record`, `/api/app/status`) builds at 79 % of internal DRAM `[measured: build only]`.
+  Not yet: the vault ring, sensors, AP_AHRS, any run on an S3.
+- Found while porting `_should_store` `[repo]`: `int(data.get("severity", 7) or 7)` turns severity 0 (EMERGENCY) into
+  7, so an EMERGENCY statustext is deduplicated like an INFO one instead of always kept. The box copies it (parity);
+  the fix belongs in aeronode's collector first.

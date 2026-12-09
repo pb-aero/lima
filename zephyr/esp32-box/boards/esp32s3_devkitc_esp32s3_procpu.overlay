@@ -1,0 +1,36 @@
+/* ESP32-S3-DevKitC-1 (N16R8): a micro-SD card on the S3's SD host, slot 0, 4-bit, standing in for the box's eMMC
+ * (the same host driver; the eMMC is zephyr,mmc-disk on these pins: zephyr/ekf3-sizecheck/esp32/emmc.overlay).
+ * Wiring: CMD GPIO38, CLK GPIO39, D0 GPIO40, D1 GPIO41, D2 GPIO42, D3 GPIO4, 3V3, GND; a breakout with SDIO pins
+ * (not an SPI-only one), pull-ups on CMD and D0-D3. */
+#include <zephyr/dt-bindings/pinctrl/esp32s3-pinctrl.h>
+
+&pinctrl {
+	sdhc0_default: sdhc0_default {
+		group1 {
+			pinmux = <SDHC0_CMD_GPIO38>, <SDHC0_CLKOUT_GPIO39>, <SDHC0_DATA0_GPIO40>,
+				 <SDHC0_DATA1_GPIO41>, <SDHC0_DATA2_GPIO42>, <SDHC0_DATA3_GPIO4>;
+			bias-pull-up;
+			output-high;
+		};
+	};
+};
+
+&sdhc {
+	status = "okay";
+	sdhc0: sdhc@0 {
+		status = "okay";
+		pinctrl-0 = <&sdhc0_default>;
+		pinctrl-names = "default";
+		max-bus-freq = <40000000>;
+		bus-width = <4>;
+		sdmmc {
+			compatible = "zephyr,sdmmc-disk";
+			disk-name = "SD";
+			status = "okay";
+		};
+	};
+};
+
+&wifi {
+	status = "okay";
+};

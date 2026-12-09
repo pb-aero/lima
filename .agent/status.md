@@ -26,6 +26,12 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   **RAM check DONE 2026-12-09 (build only):** AP_AHRS + sensors + Wi-Fi/HTTP + TLS + BLE + FAT/eMMC = 93 % of S3
   internal DRAM, 81 % with Wi-Fi bufs in PSRAM (`zephyr/ekf3-sizecheck/RESULTS-ESP32S3-RAM-2026-12-09.md`). LIMA's own
   C = 642 KB static as sized for CM5 -> rings to PSRAM. Open: AP heap at start-up (needs a board), a real S3 HAL.
+  **Phase 1 test image DONE 2026-12-09 (Peter: "yes please"): `zephyr/esp32-box/`** — EKF3 on a synthetic IMU ->
+  ArduPilot's 6 messages -> aeronode's decoders + `_should_store` + session JSONL in C. tests/run.sh: parity with
+  aeronode's own Python 114,797 lines 0 differ, 33/33 mutants; tests/qemu.sh: 20 s session, on-target repr/round
+  selftest 3000/3000 (picolibc), aeronode db_import 4,474/4,474 rows, checker 4/4 negative controls. S3 image builds
+  (SD + Wi-Fi AP + HTTP, 79 % DRAM). NOT run on an S3. Vault ring not ported (phase 2). Collector bug found: severity
+  0 statustext deduped (`or 7`), reported, not fixed (aeronode is read-only to us).
 - **ESP32-S3 trial, 2026-12-09** (Peter: ArduPilot for AHRS/airspeed only, no servos/RC): EKF3 library builds for
   esp32s3_devkitc: 347 KB image, 209 KB of 399 KB DRAM (160 KiB of it arena+stack), single precision (control:
   double = +76 % code). Not run: no S3 board. `zephyr/ekf3-sizecheck/RESULTS-ESP32S3-2026-12-09.md`.

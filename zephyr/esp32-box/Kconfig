@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+mainmenu "aeronode collector box, phase 1 test image"
+
+config BOX_DISK
+	string "the FAT disk's name (its mount point is /<name>:)"
+	default "RAM"
+
+config BOX_AIRCRAFT
+	string "the session header's aircraft (the collector's device_name)"
+	default "esp32-box-test"
+
+config BOX_DEVICE_ID
+	string "the session header's device_id"
+	default "esp32-box-test"
+
+config BOX_EPOCH
+	int "the wall clock at sensor time 0, Unix seconds (no GPS or RTC yet: time_source is \"uptime\")"
+	default 1796774400
+	help
+	  2026-12-09T00:00:00Z.
+
+config BOX_AUTOSTART_S
+	int "record one session of this many seconds as soon as EKF3 runs (0: only on request)"
+	default 20
+
+config BOX_DUMP
+	bool "print the session file to the console after it stops (with its size and CRC-32)"
+
+config BOX_EXIT
+	bool "end the run after the autostart session (QEMU)"
+
+config BOX_REALTIME
+	bool "pace the IMU frames at 400 Hz (hardware); off, they run flat out"
+
+config BOX_SELFTEST
+	bool "check repr() and round() against CPython's vectors at boot"
+	default y
+
+config BOX_HTTP
+	bool "Wi-Fi access point and HTTP control (/api/app/record, /api/app/status)"
+	depends on WIFI
+
+config BOX_AP_SSID
+	string "the access point's SSID"
+	default "aerobox-test"
+	depends on BOX_HTTP
+
+config BOX_AP_PSK
+	string "the access point's WPA2 passphrase (empty: an open network)"
+	default ""
+	depends on BOX_HTTP
+
+source "Kconfig.zephyr"

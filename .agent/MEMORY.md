@@ -2473,3 +2473,14 @@ Peter: ArduPilot is wanted for AHRS/airspeed, no servos/RC; "Yes, trial build" o
 - Zephyr's Wi-Fi/BT drivers reserve their heap at build time (HEAP_MEM_POOL_ADD_SIZE_ESP_WIFI 51,200,
   _ESP_BT 25,600): static numbers include it. Wi-Fi/BT/TLS need modules mbedtls + tf-psa-crypto; FAT needs fatfs.
 - LIMA's own C holds 642 KB static on the CM5 (rings sized for 2 GB) — check before porting anything to a small MCU.
+
+### 2026-12-09 — collector box phase 1 (`zephyr/esp32-box/`) [measured]
+- **`tail -f LOG | grep -q` never returns once the writer goes quiet** (tail only dies on its next write). To wait on
+  a QEMU log, poll the file (`until grep -q ... LOG; do sleep 1; done`). Cost one 10-minute hang.
+- **Zephyr's RAM disk on qemu_cortex_a53 maps its buffer again into the kernel VM window**: a 16 MiB disk needs
+  `CONFIG_KERNEL_VM_SIZE` > image + disk (64 MiB) and `CONFIG_MAX_XLAT_TABLES=64`, else k_panic in
+  k_mem_map_phys_bare before main (no output at all).
+- ArduPilot headers poison double `sin()` etc. (`DO_NOT_USE_DOUBLE_MATHS`) in any C++ file that includes them.
+- `vm_pyround` (cm5-firstlight vault_mav.c) returns x unrounded when x*10^nd >= 2^52; Python still rounds. Harmless
+  for vault values, fixed in esp32-box's `cs_pyround` (printf+strtod path). Python json escapes DEL as \u007f.
+- `CONFIG_SD_STACK` has no prompt: set `CONFIG_SDMMC_STACK` (or MMC_STACK) instead.
