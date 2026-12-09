@@ -2097,3 +2097,13 @@ pattern removed same day in KiCad Board Setup (it matched nothing). Konnect less
   saved. Diff = two `(color "Black")` lines; DRC unchanged. Silkscreen colour left unset. README: choose Black on the order.
 - **2026-12-09 (later):** Peter: "set the silkscreen colour to white" — F/B.Silkscreen colour White, saved. Diff = two
   `(color "White")` lines; DRC unchanged. README order checklist now: JLC04161H-7628, ENIG, black mask, white silk.
+
+## 2026-12-09 · Audio board matched to cup board; harness re-checked; JLC fab outputs for both — DONE (not orderable)
+Peter: "check this is all done for the audio board as well and that the h1 harness is still correct then lets do the
+fab outputs for both". **Audio:** stackup JLC04161H-7628 + ENIG + black mask + white silk set in Board Setup (computer
+use), stackup block byte-identical to cup's; DRC unchanged (324 warn, 0 err, 0 unconnected). **Harness page:**
+`[measured]` every audio/cup pin end on docs/h1-harness-3d (107) matches the current netlists — 0 mismatches. AeroNode
+ends (J2/J9/J11/J12) NOT checkable: repo `kicad/aeronode` is another design (J1–J3 only). **Fab:** new
+`scripts/jlc_fab.py` → `kicad/<board>/fab/` (gerbers+drill, JLC BOM/CPL, renders, zip gitignored). Cup R = `--drop J11`
+(CUP_R variant still undefined). **Blockers listed in both READMEs:** no LCSC numbers anywhere; cup J9–J11 placeholder
+pinouts; REF** silk on custom footprints (4 cup, ~9 audio); AeroNode F1 vs audio load; FH12/FL1/FL2 unchosen.
