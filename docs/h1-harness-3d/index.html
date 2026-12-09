@@ -177,7 +177,7 @@ const C = {a2bP:'#7a5ad6', a2bN:'#c9bbf3', spkA:'#0f8a72', spkB:'#86d6c3', elecH
 // ---- cables: each wire = [from pin label, to pin label, net, what, colour]
 const AUD = 'Audio', CL = 'Cup L', CR = 'Cup R';
 const J1NET = ['GND','VBAT','GND','I2C_SDA','I2C_SCL','GND','CTL_MIC','CTL_SPKR','NC','HOST_SDO0','HOST_SDI0','I2S_WS','GND','I2S_BCLK','GND','HOST_SDO1','HOST_SDI1','HOST_SDI2','GND','HOST_SDO2','HOST_SDO3','HOST_SDI3','NC','GND'];
-const J1WHAT = {GND:'Ground', VBAT:'Battery supply from the AeroNode (Vsys via Q1/D1/F1)', I2C_SDA:'I²C data, CM5 control', I2C_SCL:'I²C clock, CM5 control',
+const J1WHAT = {GND:'Ground', VBAT:'Battery supply from the AeroNode: switched Vsys on J9.23, via Q1/D1/F1. ⚠ F1 is a 100 mA hold / 250 mA trip polyfuse, but this board draws ~327 mA normally and 606 mA worst case (201 mA in bypass), so F1 trips in every mode. Open with the AeroNode designers: needs 2–3 power contacts and a bigger fuse, or the fuse moved onto the breakout', I2C_SDA:'I²C data, CM5 control', I2C_SCL:'I²C clock, CM5 control',
   CTL_MIC:'K1 drive: panel mic from DAC (on) or failsafe electret (off)', CTL_SPKR:'Cup K2 drive via A2B GPIO: speaker from DAC or panel audio',
   NC:'Not connected', I2S_WS:'I²S word clock', I2S_BCLK:'I²S bit clock', HOST_SDO0:'I²S data, CM5 → hub', HOST_SDO1:'I²S data, CM5 → hub (coefficients lane)', HOST_SDO2:'I²S data, CM5 → hub', HOST_SDO3:'I²S data, CM5 → hub',
   HOST_SDI0:'I²S data, hub → CM5', HOST_SDI1:'I²S data, hub → CM5', HOST_SDI2:'I²S data, hub → CM5', HOST_SDI3:'I²S data, hub → CM5'};
@@ -257,12 +257,12 @@ const CABLES = [
          ['jack sleeve','J2401.35','PILOT MIC AUDIO IN LO','Mic return; H1’s PJ-068 sleeve (MIC_LO)','#e2832b']], ends:['Mic jack', 'GMA 245R']},
  {id:'ff', title:'Feed-forward mic flex (J9)', sub:'6-contact flex tail, both cups. IM73A135 analog, differential into U1 AINP0/AINN0. Contact order is a placeholder until checked on a kit', flex:true,
   inst:[flexInst(CUPL_AT,'J9'), flexInst(CUPR_AT,'J9')], r:0.13, sp:0.5,
-  wires:[['J9.1','flex 1','3V3_MIC','Mic supply, 2.75 V class rail (U8)',C.red],['J9.2','flex 2','MK1_OUTP','Feed-forward mic output +, to U1 AINP0','#3d6fd6'],
+  wires:[['J9.1','flex 1','3V3_MIC','Mic supply: carries 2.5 V despite the name (U8 ADP7118-2.5; the IM73A135 maximum is 3.0 V)',C.red],['J9.2','flex 2','MK1_OUTP','Feed-forward mic output +, to U1 AINP0','#3d6fd6'],
          ['J9.3','flex 3','MK1_OUTN','Feed-forward mic output −, to U1 AINN0','#9db8ef'],['J9.4','flex 4','NC','Not used (placeholder order)',C.ffc],
          ['J9.5','flex 5','GND','Ground',C.gnd],['J9.6','flex 6','GND','Ground',C.gnd]], ends:['Cup', 'FF mic']},
  {id:'fb', title:'Feedback mic flex (J10)', sub:'6-contact flex tail, both cups. IM73A135 analog error mic, differential into U1 AINP1/AINN1. Contact order is a placeholder until checked on a kit', flex:true,
   inst:[flexInst(CUPL_AT,'J10'), flexInst(CUPR_AT,'J10')], r:0.13, sp:0.5,
-  wires:[['J10.1','flex 1','3V3_MIC','Mic supply (U8)',C.red],['J10.2','flex 2','MK2_OUTP','Feedback (error) mic output +, to U1 AINP1','#3d6fd6'],
+  wires:[['J10.1','flex 1','3V3_MIC','Mic supply: carries 2.5 V despite the name (U8 ADP7118-2.5)',C.red],['J10.2','flex 2','MK2_OUTP','Feedback (error) mic output +, to U1 AINP1','#3d6fd6'],
          ['J10.3','flex 3','MK2_OUTN','Feedback mic output −, to U1 AINN1','#9db8ef'],['J10.4','flex 4','NC','Not used (placeholder order)',C.ffc],
          ['J10.5','flex 5','GND','Ground',C.gnd],['J10.6','flex 6','GND','Ground',C.gnd]], ends:['Cup', 'FB mic']},
  {id:'voice', title:'Voice mic flex (J11), cup L only', sub:'6-contact flex tail, cup L only (cup R: J11 not fitted). IM72D128 PDM into U1 DMIC. Contact order is a placeholder until checked on a kit', flex:true,

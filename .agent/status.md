@@ -2061,3 +2061,12 @@ Wi-Fi radio is on; tests T1 baseline, T2 1/2/4 cores, T3 lowest CPU clock, T4 on
 end-to-end against a fake UBX receiver on a pty; runner `bash -n` only — **never run on BB1**. Open, Peter's call: Ig's
 login on BB1 (his public key to a separate account, never our key) and whether to strip secrets before BB1 leaves
 (AssistNow token in ~/.config/aeronode/assistnow/, home Wi-Fi PSK in NetworkManager).
+
+## 2026-12-09 · H1 harness 3D page: PTT removed, nets audited, two voltage notes fixed
+`docs/h1-harness-3d/index.html`. Peter: "lets remove the ptt button" → yoke PTT switch, label and its J2401-34 wire gone
+(`2fd7bc6`); mic jack tip → J2401-34 kept (aircraft wiring). Peter: "are there any voltage levels or nets that need to be
+fixed?" → `[measured]` every connector pin on the page == netlists exported by kicad-cli from audio-board and cup-board
+schematics; FFC == AeroNode HW 0.0.2 rev 1 J9 (25−n); IMU/Vault/battery nets == Black Maverick V1 page. Fixed (Peter:
+"Yes, fix both"): FF/FB mic `3V3_MIC` said 2.75 V → carries 2.5 V (U8 ADP7118-2.5); J1.2 VBAT now warns F1 is 100 mA
+hold vs 327/606 mA draw (still OPEN with the AeroNode designers, see audio-board README). Not re-landed on the shelf (H1
+page isn't a shelf report). Local preview: `.claude/launch.json` serves a scratchpad copy (python can't read ~/Documents).
