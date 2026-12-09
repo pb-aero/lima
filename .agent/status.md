@@ -2093,3 +2093,5 @@ pattern removed same day in KiCad Board Setup (it matched nothing). Konnect less
   saved by KiCad (no mask material named); Df + finish left default. README says to pick the same stackup on the order.
 - **2026-12-09 (later):** Peter: "set the copper finish to ENIG" — Board Setup → Board Finish → ENIG, saved. Diff = one line
   (`copper_finish "None"` → `"ENIG"`); DRC unchanged. README: pick ENIG on the JLC order too.
+- **2026-12-09 (later):** Peter: "set the solder mask colour to black" — F.Mask + B.Mask colour Black in Physical Stackup,
+  saved. Diff = two `(color "Black")` lines; DRC unchanged. Silkscreen colour left unset. README: choose Black on the order.
