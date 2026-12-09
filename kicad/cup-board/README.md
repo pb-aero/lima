@@ -567,6 +567,10 @@ left, 8–14 up the right (top view). Pins 6/7/8 (LED cathodes) are soldered but
   had no source and cannot be right as written, since a 38 mm opening is smaller than a 40 mm driver. The driver size and how the
   ring mounts relative to it are not established. Check the opening against the real driver and the cup CAD.**
 - **Stackup:** 4 layers — F.Cu / In1 (power) / In2 (mixed) / B.Cu. JLC 4-layer rules; Default 0.2/0.127, Power 0.4/0.127.
+  **2026-12-09:** the board file now carries a stackup block — **KiCad's own default**, written when Board Setup was
+  confirmed (Peter: commit it): 35 µm copper on all four layers, three 0.48 mm FR4 dielectrics (εr 4.5), 1.6 mm total,
+  finish "None". It is **not** a fab house's stack — set the real one (e.g. JLC's 4-layer 1.6 mm build, inner copper
+  weight, finish) in Board Setup before ordering. DRC unchanged with it: 0 unconnected, 304 warnings.
 - **Holes:** H1–H3 M2 on the 26.5 mm mid-radius, as schematic symbols (no board-only footprints to trip the sync).
 - **Placement:** `doc/ring_placement.py` packs parts round the ring in signal order, each turned to follow the circle,
   and checks exact courtyard corners against the ring and every pair for overlap (359.9° used — tight). Clockwise from

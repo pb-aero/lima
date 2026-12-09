@@ -2083,3 +2083,6 @@ fab files); KiCad Update PCB from Schematic with re-link by reference (driven by
 (silk/lib only). `design_nets.py` + `route/build.sh` renamed; check passes on new, fails on old (neg control).
 KiCad 10 re-saved .kicad_sch/.kicad_pcb in its own format (large diffs). **Left:** stale `/3V3_MIC` netclass
 pattern removed same day in KiCad Board Setup (it matched nothing). Konnect lesson → MEMORY.
+- **2026-12-09 (later):** Peter: "commit the stackup too" — KiCad's default 4-layer stackup (4 × 35 µm Cu, 3 × 0.48 mm
+  FR4, 1.6 mm, finish None) saved from the open PCB Editor and committed. Diff = stackup + empty zone_defaults only;
+  DRC unchanged. README flags it as a placeholder: set the fab's real stack before ordering.
