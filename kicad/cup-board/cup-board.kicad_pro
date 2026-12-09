@@ -596,6 +596,10 @@
       {
         "netclass": "Aircraft",
         "pattern": "/ELEC_LO"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/2V5_MIC"
       }
     ]
   },
@@ -724,13 +728,18 @@
       {
         "filename": "cup-board.kicad_sch",
         "name": "cup-board",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "uuid": "790ac8fa-b8c8-432b-bc66-3eedd04170ff"
       }
     ],
     "used_designators": "",
     "variants": []
   },
-  "sheets": [],
+  "sheets": [
+    [
+      "790ac8fa-b8c8-432b-bc66-3eedd04170ff",
+      "cup-board"
+    ]
+  ],
   "text_variables": {},
   "tuning_profiles": {
     "meta": {

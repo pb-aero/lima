@@ -31,7 +31,7 @@ NETS = {'1V8': ['C1.1',
          'C42.1',
          'U6.9',
          'C40.1'],
- '3V3_MIC': ['J9.1', 'J10.1', 'U8.4', 'U8.5', 'C44.1'],
+ '2V5_MIC': ['J9.1', 'J10.1', 'U8.4', 'U8.5', 'C44.1'],
  # ADAU1861 internal regulator output; DS pin 54: "decouple DVDD to DGND with a 1 uF and 0.1 uF capacitor"
  'U1_DVDD': ['U1.54', 'C47.1', 'C48.1'],
  'ADC2_N': ['R5.2', 'R6.2', 'U1.23'],

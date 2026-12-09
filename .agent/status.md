@@ -2070,3 +2070,16 @@ schematics; FFC == AeroNode HW 0.0.2 rev 1 J9 (25−n); IMU/Vault/battery nets =
 "Yes, fix both"): FF/FB mic `3V3_MIC` said 2.75 V → carries 2.5 V (U8 ADP7118-2.5); J1.2 VBAT now warns F1 is 100 mA
 hold vs 327/606 mA draw (still OPEN with the AeroNode designers, see audio-board README). Not re-landed on the shelf (H1
 page isn't a shelf report). Local preview: `.claude/launch.json` serves a scratchpad copy (python can't read ~/Documents).
+
+## 2026-12-09 · Cup board: 3V3_MIC renamed 2V5_MIC, PCB brought up to date — DONE
+Peter: "Yes, do it" / "can you please run this". **Found:** the cup PCB had never been updated after `87c68cc`
+(U8 → ADP7118-2.5, 2026-10-30): PCB U8 still read ADP7118AUJZ-**3.3** — a BOM/CPL from the board would have
+fitted a part over the IM73A135's 3.0 V max. Also J7/J9/J10/J11/J12 had no symbol link since the 10-29 swap.
+**Done:** 5 labels renamed via Konnect (delete+add in place); netclass `/2V5_MIC` → Power; sheet note text
+updated; J12 symbol set exclude-from-BOM + position files (in KiCad, so the update keeps the solder pads out of
+fab files); KiCad Update PCB from Schematic with re-link by reference (driven by computer use), saved.
+`[measured]`: netlist identical apart from the name (112 nets); ERC unchanged (6 warnings); PCB 34 segments +
+6 vias + 5 pads on /2V5_MIC, 0 left on /3V3_MIC; U8 = 2.5 V part; DRC 0 unconnected, same 304 warnings
+(silk/lib only). `design_nets.py` + `route/build.sh` renamed; check passes on new, fails on old (neg control).
+KiCad 10 re-saved .kicad_sch/.kicad_pcb in its own format (large diffs). **Left:** stale `/3V3_MIC` netclass
+pattern in .kicad_pro (Konnect can't delete one; matches nothing). Konnect lesson → MEMORY.

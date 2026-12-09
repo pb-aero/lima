@@ -27,7 +27,7 @@ been updated to match — see open items.
 | Ref | Part | Connection |
 |---|---|---|
 | U1 | ADAU1861 | Codec, 3 ADC + 1 DAC (ruled 2026-09-22). REG_EN (pin 28) on 1V8, so the internal regulator makes DVDD (pin 54, net `U1_DVDD`, C47 1 µF + C48 100 nF) |
-| J9, J10 | 6-pin 0.5 mm ZIF | MK1 feed-forward and MK2 feedback IM73A135 on Infineon flex: 1 `3V3_MIC` (carries 2.5 V), 2–3 output → AINP0/AINN0 and AINP1/AINN1, 4 NC, 5–6/MP GND. **Pinout is a placeholder** |
+| J9, J10 | 6-pin 0.5 mm ZIF | MK1 feed-forward and MK2 feedback IM73A135 on Infineon flex: 1 `2V5_MIC` (2.5 V; was `3V3_MIC` until 2026-12-09), 2–3 output → AINP0/AINN0 and AINP1/AINN1, 4 NC, 5–6/MP GND. **Pinout is a placeholder** |
 | J11 | 6-pin 0.5 mm ZIF | MK3 IM72D128 PDM voice mic on flex, cup L only: 1 `1V8`, 2 `DMIC_DATA` → U1 DMIC01, 3 `DMIC_CLK` ← U1, 4–6/MP GND. **Pinout is a placeholder** |
 | C11 | 1 µF | 1V8 decoupling, kept on both cups |
 | J7 | 6-pin JST GH | In: 1–2 `A_LINE_P/N` (A2B), 3–4 `XF_SEC_A/B` (this cup's SP-74 secondary, from the audio board), 5–6 `ELEC_HI/LO` (boom electret) |
@@ -40,7 +40,7 @@ been updated to match — see open items.
 | U2 | LSM6DSV16BX | DVNC reference, TDM slave into U1's SPT1 (`TDM_DATA/BCLK/WCLK`); I²C for config |
 | U3 | MAXM86161 | In-ear optical HR/SpO₂ module. I²C on the local bus, `PPG_INT` → U6 IO0, LED supply from U9 |
 | U6 | AD2428 | Bus-powered A2B sub-node. I²S master to U1's SPT0, I²C master on SDA/SCL. See "A2B sub-node" |
-| U7, U8, U9 | TPS62161, ADP7118-2.5, ADP7118-3.3 | From `VIN_CUP`: `1V8`; `3V3_MIC` (**net carries 2.5 V**); `VLED` |
+| U7, U8, U9 | TPS62161, ADP7118-2.5, ADP7118-3.3 | From `VIN_CUP`: `1V8`; `2V5_MIC` (2.5 V); `VLED` |
 | R1/R2, R3 | 10 kΩ | I²C pull-ups to 1V8; U3 INTB pull-up to 1V8 |
 | H1, H2 | M2 | Mounting holes |
 
@@ -57,7 +57,7 @@ or sync input; pins 6/7/8 are internally tied to the LED cathodes and must be le
 
 *Note 2026-11-09: VLED now comes from U9 on this board, J4 is gone, and `PPG_INT` goes to U6 IO0. The reasoning below stands.*
 
-- **VLED has its own rail and connector (J4), deliberately not the 3V3_MIC rail.** 3.3 V would
+- **VLED has its own rail and connector (J4), deliberately not the mic rail (`2V5_MIC`, formerly `3V3_MIC`).** 3.3 V would
   just meet the 3.0 V minimum, but the LED driver pulses up to 124 mA, and putting that on the
   bias supply of all three ANC/voice mics would inject LED-rate noise into the audio path.
 - **I²C shares SDA/SCL with U1 and U2, no address clash:** U3 0x62 `[fetched]`, U1 0x64
@@ -113,7 +113,7 @@ ERC 0 errors; 6 warnings, all strap pins tied to rails (the 4 old ones plus U6 A
 | B side (downstream, J8) | Q1 AO3401A switched by SWP (R11–R14, C25/C26), L5/L6, same coupling as the audio board's main node | DS Fig. 36 + eval B side |
 | U6 | I²S master: DTX0 → `I2S0_SDATAI`, DRX0 ← `I2S0_SDATAO`, BCLK/SYNC → `I2S0_BCLK`/`I2S0_FSYNC`; I²C master on SDA/SCL; IOVDD on 1V8; VOUT1/VOUT2 decoupled | AD242x TRM |
 | K2 drive | U6 IO7 → R17 2.2k → Q2 MMBT3904 (R18 100k pull-down) switches U4/U5 LED returns; R7/R8 **680R** from VIN_CUP (220R until the 8 V bus) | audio-board rulings 11, 12 |
-| Power | U7 TPS62161 → 1V8, U8 ADP7118-**2.5** → 3V3_MIC (**2.5 V since 2026-10-30**; the 3.3 V part exceeded the IM73A135's 3.0 V abs max; net name kept to spare the routing), U9 ADP7118-3.3 → VLED (separate, as before, to keep PPG pulses off the mic rail) | TPS6216x DS, ADP7118 |
+| Power | U7 TPS62161 → 1V8, U8 ADP7118-**2.5** → 2V5_MIC (**2.5 V since 2026-10-30**; the 3.3 V part exceeded the IM73A135's 3.0 V abs max; net renamed from 3V3_MIC 2026-12-09), U9 ADP7118-3.3 → VLED (separate, as before, to keep PPG pulses off the mic rail) | TPS6216x DS, ADP7118 |
 
 **Removed:** J3 (1V8/3V3_MIC in), J4 (VLED in), J6 (`SW_DRV` in), and the PWR_FLAGs on 3V3_MIC/VLED (the LDOs drive
 them now). **Why a BJT for K2:** U6's IO is 1.8 V, too low to turn a 2N7002 on reliably. **Why 680R:** with the AeroNode's 8 V bus (ruling 12) VIN_CUP is 6.4–7.2 V, giving 5.1–7.2 mA per string
@@ -497,6 +497,17 @@ term by roughly HPVDD_L/1.8, at the cost of output swing.
     0 unconnected**. The one new item is a parity *warning* that the PCB's U8 still shows the old value text: set it
     in pcbnew (double-click U8 → Value), no Update-from-Schematic needed. The sheet's A2B text note still says
     "U8 ADP7118 -> 3V3_MIC", which is now right about the net name.
+  - **2026-12-09: net renamed `3V3_MIC` → `2V5_MIC`, and the PCB brought up to date** (Peter: "Yes, do it").
+    The PCB had never been updated after the 2.5 V swap: its U8 still read ADP7118AUJZ-**3.3**, so a BOM/CPL taken
+    from the board would have fitted the part that exceeds the mic's 3.0 V max. Schematic: the 5 labels renamed
+    in place through Konnect; netlist `[measured]` identical pin-for-pin apart from the name (112 nets, the same 5
+    pins); ERC unchanged (6 pre-existing pin-type warnings). Power netclass pattern `/2V5_MIC` added (the stale
+    `/3V3_MIC` pattern is still in the .kicad_pro, matching nothing — delete it in Schematic Setup when convenient).
+    PCB: KiCad Update PCB from Schematic with re-link by reference — J7, J9, J10, J11, J12 had **no symbol link**
+    since the 2026-10-29 footprint swap; J12's symbol now carries exclude-from-BOM / exclude-from-position-files
+    so the update keeps the solder pads out of the fab files. Result `[measured]`: 34 segments + 6 vias + 5 pads
+    on `/2V5_MIC`, none left on `/3V3_MIC`; U8 value = ADP7118AUJZ-2.5-R7; DRC 0 unconnected and the same
+    304 warnings as before (silk/lib-mismatch only, 0 errors). KiCad 10 re-saved both files in its own format.
 
 ## Open items — real gaps, not decisions
 
@@ -579,7 +590,7 @@ left, 8–14 up the right (top view). Pins 6/7/8 (LED cathodes) are soldered but
 - **Mics moved off-board onto Infineon's flex evaluation boards** (Peter): KIT_IM73A135V01_FLEX for MK1 (FF) and MK2 (FB),
   KIT_IM72D128V01_FLEX for MK3 (PDM voice). On the cup board each is a 6-pin 0.5 mm ZIF: **J9 (MK1), J10 (MK2), J11 (MK3)**,
   footprint Hirose FH12-6S-0.5SH. **Pinout is a PLACEHOLDER** (Peter: "verify later") — Infineon does not publish the
-  flex-tail contact order and its adapter tables differ between 2020 and 2022. Current assignment: J9/J10 1 = 3V3_MIC,
+  flex-tail contact order and its adapter tables differ between 2020 and 2022. Current assignment: J9/J10 1 = 2V5_MIC,
   2 = OUT+, 3 = OUT−, 4 = NC, 5/6/MP = GND; J11 1 = 1V8, 2 = DATA, 3 = CLK, 4/5/6/MP = GND. **Check against a real kit
   (continuity) before fab**; the JLC/LCSC part for the FH12 is not chosen yet.
 - **Routed `[measured]`:** `kicad-cli pcb drc --refill-zones --schematic-parity` on the saved file: **0 unconnected,

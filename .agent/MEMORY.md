@@ -2445,3 +2445,9 @@ Peter: "add the i2c sensors and the i2s mic"; rulings: BMP581 + MMC5983MA into A
 - zsh does not word-split an unquoted `$args`: a test loop passed one argument and printed usage. Use `${=args}` or bash.
 - Installed into `~/zephyrproject/.venv`: scipy 1.18.1, soundfile 0.14.0 (libsndfile 1.2.2), for BB2's Decimator and
   vault2.decode_audio in `tests/mic`.
+- **Konnect `update_pcb_from_schematic` refuses a net rename on routed copper** (`routed_pad_net_change`) and any
+  footprint with no schematic link (`reference_identity_conflict`); it has no label-rename or netclass-pattern-delete
+  tool either. Rename = delete+add each label at the same x/y/rotation. For the PCB, KiCad's own F8 dialog handles
+  both (renames tracks/vias with the net; "re-link by reference" fixes unlinked footprints) — but **save its report
+  and read every line first**: it also applies symbol attributes (it would have stripped J12's exclude-from-BOM).
+  Drive it with computer use: KiCad's canvas and menus ignore background clicks, so it needs full-screen control.

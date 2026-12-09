@@ -22,5 +22,5 @@ q $G/decaps.py "$B" U6 C35:30 C39:20 C37:1 C38:21 C36:2 --r 4
 q $G/planes.py "$B" /GND=In1.Cu /1V8=In2.Cu
 FANOUT_NETS=/GND,/1V8 q $G/fanout.py "$B"
 q $G/dsn.py "$B" "$T/cup_raw.dsn"
-PROTECT=1 PLANE_LAYERS=In2.Cu EDGE_INSET=0.4 FINE_NETS="/VIN_CUP /3V3_MIC /VLED" /usr/bin/python3 -I $G/dsn_tweak.py "$T/cup_raw.dsn" "$T/cup.dsn"
+PROTECT=1 PLANE_LAYERS=In2.Cu EDGE_INSET=0.4 FINE_NETS="/VIN_CUP /2V5_MIC /VLED" /usr/bin/python3 -I $G/dsn_tweak.py "$T/cup_raw.dsn" "$T/cup.dsn"
 echo "DSN ready: $T/cup.dsn"
