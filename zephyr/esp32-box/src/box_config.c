@@ -32,3 +32,4 @@ const struct box_stream box_streams[] = {
 	{"wind", 10},
 };
 const unsigned box_n_streams = sizeof(box_streams) / sizeof(box_streams[0]);
+_Static_assert(sizeof(box_streams) / sizeof(box_streams[0]) <= BOX_MAX_STREAMS, "BOX_MAX_STREAMS");

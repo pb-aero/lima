@@ -17,6 +17,8 @@ cases.txt (read by tests/parity_main.c), one item per line, strings hex-encoded:
     REPR <float.hex()>                       print repr(x) as json.dumps writes it
     DEC <stream> <mav_seq> <v>...            decode one MAVLink message of a box stream (fields in DEC_FIELDS order;
                                              ints in decimal, floats as the float32's float.hex()): print json.dumps
+    ENC <stream> <seq> <v>...                the same fields as a MAVLink 2 frame (src/box_mavlink.c): print its hex,
+                                             against pymavlink's own MAVLink_message.pack (sysid 1, compid 1)
 expect.txt / got.txt: one line per REC/NONE ("stored", "dropped_cap", ...) followed by the json.dumps line of the
 session record {"ts", "stream", "data", "ts_mono", "boot_id"}; one line per REPR.
 """
@@ -298,6 +300,8 @@ def dec_cases(ms, rng, n):
                 else:
                     v = struct.unpack("<f", rng.randbytes(4))[0]
                 v = f32(v)
+                if math.isnan(v):
+                    v = float("nan")       # the one NaN float.hex() can say ("nan"): C reads back the same bits
                 toks.append(v.hex())
             vals[f] = v
         seq = rng.randrange(256)
@@ -307,7 +311,27 @@ def dec_cases(ms, rng, n):
         data = ms._sanitize(stream, dec(Msg(vals)))
         data["mav_seq"] = seq
         expect.append(json.dumps(data))
+        if stream in ENC_MSG:
+            lines.append(f"ENC {stream} {seq} " + " ".join(toks))
+            expect.append(pymav_frame(stream, vals, seq).hex())
     return lines, expect
+
+
+# the box streams the vault rows come from, as pymavlink names their messages
+ENC_MSG = {"attitude": "attitude", "global_position": "global_position_int", "vfr_hud": "vfr_hud",
+           "ekf_status": "ekf_status_report"}
+_PYMAV = {}
+
+
+def pymav_frame(stream, vals, seq):
+    if not _PYMAV:
+        from pymavlink.dialects.v20 import ardupilotmega as mav
+        _PYMAV["mod"] = mav
+        _PYMAV["link"] = mav.MAVLink(None, srcSystem=1, srcComponent=1)
+    mav, link = _PYMAV["mod"], _PYMAV["link"]
+    msg = getattr(mav, f"MAVLink_{ENC_MSG[stream]}_message")(**vals)
+    link.seq = seq
+    return bytes(msg.pack(link))
 
 
 def gen(src_dir, sample, config_toml, cases_path, expect_path):
@@ -358,7 +382,9 @@ def gen(src_dir, sample, config_toml, cases_path, expect_path):
     open(expect_path, "w").write("\n".join(expect) + "\n")
     n_rec = sum(1 for l in lines if l.startswith(("REC", "NONE")))
     outs = expect[0:2 * n_rec:2]
-    print(f"parity gen: {n_rec} records, {len(expect) - 2 * n_rec - len(dl)} floats, {len(dl)} decodes; outcomes "
+    n_enc = sum(1 for l in dl if l.startswith("ENC"))
+    print(f"parity gen: {n_rec} records, {len(expect) - 2 * n_rec - len(dl)} floats, {len(dl) - n_enc} decodes, "
+          f"{n_enc} frames; outcomes "
           + ", ".join(f"{k} {outs.count(k)}" for k in ("stored", "dropped_dup", "dropped_cap", "dropped_list")))
 
 

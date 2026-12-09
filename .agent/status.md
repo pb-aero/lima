@@ -32,6 +32,10 @@ Everything here is **built and host-tested on the Mac, never run on a CM5** (Pet
   selftest 3000/3000 (picolibc), aeronode db_import 4,474/4,474 rows, checker 4/4 negative controls. S3 image builds
   (SD + Wi-Fi AP + HTTP, 79 % DRAM). NOT run on an S3. Vault ring not ported (phase 2). Collector bug found: severity
   0 statustext deduped (`or 7`), reported, not fixed (aeronode is read-only to us).
+  **Vault ring DONE 2026-12-09 (Peter: "Yes, port the vault"):** `box_vault.c` + `box_mavlink.c`: frames = pymavlink
+  (20,128, 0 differ; mutants 37/37) -> cm5-firstlight vault_mav.c + aerovault_ring.c unchanged -> `vault/chip.bin`
+  (FileNand format). QEMU: aeronode vault2.read_ring reads it (`tests/check_vault.py` ALL PASS, 3/3 damaged copies
+  caught; reopen appends at find_head's spot). S3 86.75 % DRAM. No CLOCK / landing lock / audio yet; not on an S3.
 - **ESP32-S3 trial, 2026-12-09** (Peter: ArduPilot for AHRS/airspeed only, no servos/RC): EKF3 library builds for
   esp32s3_devkitc: 347 KB image, 209 KB of 399 KB DRAM (160 KiB of it arena+stack), single precision (control:
   double = +76 % code). Not run: no S3 board. `zephyr/ekf3-sizecheck/RESULTS-ESP32S3-2026-12-09.md`.

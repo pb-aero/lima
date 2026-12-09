@@ -149,6 +149,13 @@ lines: what remains is perhaps a quarter of it `[assumed]`.
   aeronode's `db_import` takes in whole (4,474/4,474 rows) `[measured]`; the S3 image (SD card standing in for the
   eMMC, Wi-Fi AP + `/api/app/record`, `/api/app/status`) builds at 79 % of internal DRAM `[measured: build only]`.
   Not yet: the vault ring, sensors, AP_AHRS, any run on an S3.
+- **2026-12-09, the vault ring** (Peter: "Yes, port the vault"): `zephyr/esp32-box` `box_vault.c`, always on beside
+  the JSONL. The box's messages go out as MAVLink 2 frames (20,128 frames byte-identical to pymavlink's `[measured]`)
+  through cm5-firstlight's tested `vault_mav.c` and `aerovault_ring.c`, unchanged, into a chip file on FAT in
+  aeronode's `vault2_nand.FileNand` format. In QEMU, aeronode's `vault2.read_ring` reads it whole: 344 sectors valid,
+  rows at `V2_RATES`, IMU at 400 Hz, a reopen that appends exactly where `vault2.find_head` says, and 501 attitude rows
+  equal to the session JSONL's `[measured]`. S3 DRAM 86.75 % `[measured: build only]`. Not yet: CLOCK, the landing
+  lock, audio, health values (they need a GPS, gps_raw and real sensors).
 - Found while porting `_should_store` `[repo]`: `int(data.get("severity", 7) or 7)` turns severity 0 (EMERGENCY) into
   7, so an EMERGENCY statustext is deduplicated like an INFO one instead of always kept. The box copies it (parity);
   the fix belongs in aeronode's collector first.

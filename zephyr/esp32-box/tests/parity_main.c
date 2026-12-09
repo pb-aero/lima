@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "box_mavlink.h"
 #include "cs_decode.h"
 #include "cs_json.h"
 #include "cs_store.h"
@@ -71,8 +72,17 @@ static struct cs_rec *read_fields(FILE *f, unsigned n)
 }
 
 /* DEC <stream> <seq> <v>...: the fields in tests/parity.py DEC_FIELDS order */
-static void decode_line(char *rest, char *out, size_t cap)
+static void hex(char *out, size_t cap, const uint8_t *b, size_t n)
 {
+	for (size_t i = 0; i < n && 2 * i + 2 < cap; i++) {
+		snprintf(out + 2 * i, 3, "%02x", b[i]);
+	}
+}
+
+/* enc: print the MAVLink 2 frame (box_mavlink.c) instead of the decoded record */
+static void decode_line(char *rest, char *out, size_t cap, bool enc)
+{
+	uint8_t fr[BOX_MAV_FRAME_MAX];
 	char *tok[16];
 	int n = 0;
 
@@ -89,6 +99,10 @@ static void decode_line(char *rest, char *out, size_t cap)
 	if (strcmp(stream, "attitude") == 0) {
 		struct mv_attitude m = {(uint32_t)I(0), D(1), D(2), D(3), D(4), D(5), D(6)};
 
+		if (enc) {
+			hex(out, cap, fr, box_mav_attitude(fr, &m, (uint8_t)sq, 1, 1));
+			return;
+		}
 		cs_dec_attitude(&r, &m, sq);
 	} else if (strcmp(stream, "attitude_q") == 0) {
 		struct mv_attitude_q m = {(uint32_t)I(0), D(1), D(2), D(3), D(4), D(5), D(6), D(7)};
@@ -97,6 +111,10 @@ static void decode_line(char *rest, char *out, size_t cap)
 	} else if (strcmp(stream, "ekf_status") == 0) {
 		struct mv_ekf_status m = {(uint16_t)I(0), D(1), D(2), D(3), D(4), D(5), D(6)};
 
+		if (enc) {
+			hex(out, cap, fr, box_mav_ekf_status(fr, &m, (uint8_t)sq, 1, 1));
+			return;
+		}
 		cs_dec_ekf_status(&r, &m, sq);
 	} else if (strcmp(stream, "wind") == 0) {
 		struct mv_wind m = {D(0), D(1), D(2)};
@@ -105,11 +123,19 @@ static void decode_line(char *rest, char *out, size_t cap)
 	} else if (strcmp(stream, "vfr_hud") == 0) {
 		struct mv_vfr_hud m = {D(0), D(1), (int16_t)I(2), (uint16_t)I(3), D(4), D(5)};
 
+		if (enc) {
+			hex(out, cap, fr, box_mav_vfr_hud(fr, &m, (uint8_t)sq, 1, 1));
+			return;
+		}
 		cs_dec_vfr_hud(&r, &m, sq);
 	} else if (strcmp(stream, "global_position") == 0) {
 		struct mv_global_position m = {(uint32_t)I(0), (int32_t)I(1), (int32_t)I(2), (int32_t)I(3), (int32_t)I(4),
 					       (int16_t)I(5), (int16_t)I(6), (int16_t)I(7), (uint16_t)I(8)};
 
+		if (enc) {
+			hex(out, cap, fr, box_mav_global_position(fr, &m, (uint8_t)sq, 1, 1));
+			return;
+		}
 		cs_dec_global_position(&r, &m, sq);
 	} else {
 		snprintf(out, cap, "UNKNOWN STREAM %s", stream);
@@ -166,7 +192,10 @@ int main(int argc, char **argv)
 		} else if (strcmp(line, "NEW") == 0) {
 			cs_store_new_session(&st);
 		} else if (strncmp(line, "DEC ", 4) == 0) {
-			decode_line(line + 4, out, sizeof(out));
+			decode_line(line + 4, out, sizeof(out), false);
+			puts(out);
+		} else if (strncmp(line, "ENC ", 4) == 0) {
+			decode_line(line + 4, out, sizeof(out), true);
 			puts(out);
 		} else if (strncmp(line, "REPR ", 5) == 0) {
 			cs_float_repr(out, sizeof(out), strtod(line + 5, NULL));

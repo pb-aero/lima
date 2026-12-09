@@ -28,7 +28,9 @@
 #include "box.h"
 #include "box_config.h"
 #include "box_ekf.h"
+#include "box_mavlink.h"
 #include "box_session.h"
+#include "box_vault.h"
 #include "cs_decode.h"
 #include "cs_json.h"
 
@@ -124,6 +126,79 @@ static int dump_file(const char *p)
 	return 0;
 }
 
+#if defined(CONFIG_BOX_VAULT)
+/* the vault's chip file, its programmed pages only (an erased page is all 0xFF and is not printed), in hex, then the
+ * whole file's size and CRC-32: tests/check_vault.py rebuilds the file from them and checks that CRC */
+static int dump_vault(const char *p)
+{
+	struct fs_file_t f;
+	static uint8_t b[2048];
+	static char h[2 * 64 + 2];
+	uint32_t crc = 0, size = 0, pages = 0;
+	ssize_t n;
+
+	fs_file_t_init(&f);
+	if (fs_open(&f, p, FS_O_READ) != 0) {
+		printk("dump: cannot open %s\n", p);
+		return -1;
+	}
+	printk("=== BOX VAULT BEGIN %s ===\n", p);
+	for (uint32_t pg = 0; (n = fs_read(&f, b, sizeof(b))) > 0; pg++) {
+		bool ff = true;
+
+		crc = crc32_ieee_update(crc, b, n);
+		size += n;
+		for (ssize_t i = 0; i < n && ff; i++) {
+			ff = b[i] == 0xFF;
+		}
+		if (ff) {
+			continue;
+		}
+		pages++;
+		printk("P %u\n", pg);
+		for (ssize_t i = 0; i < n; i += 64) {
+			for (int k = 0; k < 64 && i + k < n; k++) {
+				snprintf(&h[2 * k], 3, "%02x", b[i + k]);
+			}
+			printk("%s\n", h);
+		}
+	}
+	fs_close(&f);
+	printk("=== BOX VAULT END size=%u crc32=%08x pages=%u ===\n", size, crc, pages);
+	return 0;
+}
+#endif
+
+/* the frames the box puts on its link, one seq each: the vault reads them (box_vault.c); the session JSONL records
+ * the same seq as mav_seq */
+static void vault_frames(const struct box_msgs *m, uint32_t i, uint8_t *seq, int64_t t_us)
+{
+#if defined(CONFIG_BOX_VAULT)
+	static uint8_t fr[4 * BOX_MAV_FRAME_MAX];
+	size_t n = 0;
+
+	for (unsigned s = 0; s < box_n_streams; s++) {
+		const char *nm = box_streams[s].name;
+
+		if (i % (BOX_IMU_HZ / box_streams[s].hz) != 0) {
+			continue;
+		}
+		if (strcmp(nm, "attitude") == 0) {
+			n += box_mav_attitude(fr + n, &m->att, seq[s], 1, 1);
+		} else if (strcmp(nm, "vfr_hud") == 0) {
+			n += box_mav_vfr_hud(fr + n, &m->hud, seq[s], 1, 1);
+		} else if (strcmp(nm, "global_position") == 0) {
+			n += box_mav_global_position(fr + n, &m->gp, seq[s], 1, 1);
+		} else if (strcmp(nm, "ekf_status") == 0 && m->ekf_ok) {
+			n += box_mav_ekf_status(fr + n, &m->ekf, seq[s], 1, 1);
+		}
+	}
+	box_vault_mavlink(fr, n, t_us);
+#else
+	(void)m; (void)i; (void)seq; (void)t_us;
+#endif
+}
+
 int main(void)
 {
 	printk("aeronode collector box, phase 1 test image, on %s\n", CONFIG_BOARD_TARGET);
@@ -142,12 +217,18 @@ int main(void)
 
 	malloc_runtime_stats_get(&ms);
 	box_ekf_begin(ms.free_bytes);
+#if defined(CONFIG_BOX_VAULT)
+	if (rc == 0) {
+		box_vault_open(ROOT, 1000000LL);
+	}
+	uint32_t vault_tail = UINT32_MAX;       /* QEMU: the frame the reopened (appending) vault stops at */
+#endif
 
 	const int64_t epoch_ms = (int64_t)CONFIG_BOX_EPOCH * 1000;
 	int64_t t_start = k_uptime_ticks();
 	bool auto_done = CONFIG_BOX_AUTOSTART_S == 0;
 	uint32_t first_run = UINT32_MAX, rec_from = 0;
-	uint8_t seq = 0;
+	uint8_t seq = 0, sseq[BOX_MAX_STREAMS];
 	struct box_msgs m;
 	struct cs_rec r;
 
@@ -161,6 +242,23 @@ int main(void)
 		const double mono = (double)t_us / 1e6;
 		const int64_t wall = epoch_ms + t_us / 1000;
 
+#if defined(CONFIG_BOX_VAULT)
+		int16_t imu[6];
+
+		box_ekf_imu(imu);
+		box_vault_imu(i, imu, t_us);
+		box_vault_tick(t_us);
+		if (i == vault_tail) {
+			int vc = box_vault_close(t_us);
+
+			printk("vault: closed (%d)\n", vc);
+			if (IS_ENABLED(CONFIG_BOX_DUMP)) {
+				dump_vault(box_vault_path());
+			}
+			printk("BOX RUN DONE\n");
+			return 0;
+		}
+#endif
 		if (running && first_run == UINT32_MAX) {
 			first_run = i;
 			printk("EKF3 running at frame %u (t=%.3f s)\n", i, mono);
@@ -188,6 +286,21 @@ int main(void)
 				dump_file(box_session_path());
 			}
 			if (IS_ENABLED(CONFIG_BOX_EXIT) && auto_done) {
+#if defined(CONFIG_BOX_VAULT)
+				if (box_vault_on()) {
+					/* the vault outlives the session; here it is closed and reopened, so the
+					 * survey finds this run and the writer appends to it, then 2 s more */
+					uint32_t r0, p0, s0;
+					int e0;
+
+					box_vault_stats(&r0, &p0, &s0, &e0);
+					printk("vault: %u records, %u pages, seq %u, err %d; closing (%d) and reopening\n", r0,
+					       p0, s0, e0, box_vault_close(t_us));
+					box_vault_open(ROOT, t_us);
+					vault_tail = i + 2 * BOX_IMU_HZ;
+					continue;
+				}
+#endif
 				printk("BOX RUN DONE\n");
 				return 0;
 			}
@@ -203,6 +316,14 @@ int main(void)
 			continue;
 		}
 		box_ekf_msgs(&m, (uint32_t)(t_us / 1000));
+		/* one seq per message on the link, in stream order */
+		for (unsigned s = 0; s < box_n_streams; s++) {
+			if (i % (BOX_IMU_HZ / box_streams[s].hz) == 0 &&
+			    (strcmp(box_streams[s].name, "ekf_status") != 0 || m.ekf_ok)) {
+				sseq[s] = seq++;
+			}
+		}
+		vault_frames(&m, i, sseq, t_us);
 		if (box_session_active()) {
 			for (unsigned s = 0; s < box_n_streams; s++) {
 				const char *n = box_streams[s].name;
@@ -211,20 +332,20 @@ int main(void)
 					continue;
 				}
 				if (strcmp(n, "attitude") == 0) {
-					cs_dec_attitude(&r, &m.att, seq++);
+					cs_dec_attitude(&r, &m.att, sseq[s]);
 				} else if (strcmp(n, "attitude_q") == 0) {
-					cs_dec_attitude_q(&r, &m.att_q, seq++);
+					cs_dec_attitude_q(&r, &m.att_q, sseq[s]);
 				} else if (strcmp(n, "vfr_hud") == 0) {
-					cs_dec_vfr_hud(&r, &m.hud, seq++);
+					cs_dec_vfr_hud(&r, &m.hud, sseq[s]);
 				} else if (strcmp(n, "global_position") == 0) {
-					cs_dec_global_position(&r, &m.gp, seq++);
+					cs_dec_global_position(&r, &m.gp, sseq[s]);
 				} else if (strcmp(n, "ekf_status") == 0) {
 					if (!m.ekf_ok) {
 						continue;       /* AP_AHRS sends nothing then */
 					}
-					cs_dec_ekf_status(&r, &m.ekf, seq++);
+					cs_dec_ekf_status(&r, &m.ekf, sseq[s]);
 				} else if (strcmp(n, "wind") == 0) {
-					cs_dec_wind(&r, &m.wind, seq++);
+					cs_dec_wind(&r, &m.wind, sseq[s]);
 				} else {
 					continue;
 				}

@@ -29,6 +29,12 @@ endif()
 # the collector in C (host-tested by tests/run.sh) and the app
 target_sources(app PRIVATE src/cs_rec.c src/cs_json.c src/cs_store.c src/cs_decode.c
   src/box_config.c src/box_session.c src/box_main.c src/box_ekf.cpp ${AP_SRCS})
+if(CONFIG_BOX_VAULT)
+  # the AeroVault ring and its MAVLink row path from cm5-firstlight, unchanged (host-tested there and by tests/run.sh)
+  set(FIRSTLIGHT ${CMAKE_CURRENT_SOURCE_DIR}/../cm5-firstlight/src)
+  target_sources(app PRIVATE src/box_vault.c src/box_mavlink.c ${FIRSTLIGHT}/aerovault_ring.c ${FIRSTLIGHT}/vault_mav.c)
+  target_include_directories(app PRIVATE ${FIRSTLIGHT})
+endif()
 if(CONFIG_BOX_SELFTEST)
   # CPython's own repr() / round() answers, generated at build time
   set(VEC ${CMAKE_CURRENT_BINARY_DIR}/gen/selftest_vectors.h)

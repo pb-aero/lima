@@ -36,6 +36,8 @@ void box_ekf_begin(size_t heap_free);
 bool box_ekf_step(uint32_t i);
 /* the messages ArduPilot would send now; boot_ms is the box's uptime */
 void box_ekf_msgs(struct box_msgs *m, uint32_t boot_ms);
+/* this frame's IMU sample for the vault: ax ay az gx gy gz at 2048 LSB/g and 16.4 LSB/dps */
+void box_ekf_imu(int16_t v[6]);
 /* the synthetic truth at frame i, degrees (what the attitude should settle to) */
 void box_ekf_truth(uint32_t i, float *roll_deg, float *pitch_deg);
 

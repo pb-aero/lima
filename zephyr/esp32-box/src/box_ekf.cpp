@@ -93,6 +93,7 @@ const AP_HAL::HAL &hal = _hal;
 static NavEKF3 navekf3;
 static bool running;
 static Vector3f gyro_now;       /* the IMU's rate this frame (rad/s): AP_AHRS get_gyro() is it less EKF3's bias */
+static Vector3f force_now;      /* its specific force (m/s/s) */
 
 /* ── the synthetic motion: stationary (no translation, so the specific force is -g in body axes), pitch held at
  *    5 deg, roll swinging 10 +- 8 deg over 12 s. With pitch and yaw constant the body rate is (roll rate, 0, 0). ── */
@@ -167,6 +168,7 @@ extern "C" bool box_ekf_step(uint32_t i)
 	s.instance = 0;
 	dal.handle_message(s);
 	gyro_now = s.delta_angle / dt;
+	force_now = s.delta_velocity / dt;
 
 	if (!running) {
 		running = navekf3.InitialiseFilter();
@@ -249,4 +251,22 @@ extern "C" void box_ekf_msgs(struct box_msgs *m, uint32_t boot_ms)
 	m->gp = {boot_ms, have_loc ? loc.lat : 0, have_loc ? loc.lng : 0, have_loc ? loc.alt * 10 : 0,
 		 (int32_t)(-posD * 1000.0f), (int16_t)(vel.x * 100), (int16_t)(vel.y * 100), (int16_t)(vel.z * 100),
 		 (uint16_t)ycd};
+}
+
+/* the vault's IMU sample, scaled as the CM5's ins_tap.c scales ArduPilot's (2048 LSB/g, 16.4 LSB/dps, rint, clamped) */
+static int16_t lsb(double x)
+{
+	double r = rint(x);
+
+	return r > 32767 ? 32767 : r < -32768 ? -32768 : (int16_t)r;
+}
+
+extern "C" void box_ekf_imu(int16_t v[6])
+{
+	const double ka = 2048.0 / GRAVITY_MSS, kg = RAD_TO_DEG * 16.4;
+
+	for (int k = 0; k < 3; k++) {
+		v[k] = lsb((double)force_now[k] * ka);
+		v[3 + k] = lsb((double)gyro_now[k] * kg);
+	}
 }

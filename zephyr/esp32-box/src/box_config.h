@@ -17,6 +17,7 @@ struct box_stream {
 	const char *name;
 	unsigned hz;
 };
+#define BOX_MAX_STREAMS 8
 extern const struct box_stream box_streams[];
 extern const unsigned box_n_streams;
 

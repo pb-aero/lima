@@ -23,6 +23,19 @@ config BOX_AUTOSTART_S
 	int "record one session of this many seconds as soon as EKF3 runs (0: only on request)"
 	default 20
 
+config BOX_VAULT
+	bool "the AeroVault ring beside the session files (a chip file on the card, vault/chip.bin)"
+	default y
+
+config BOX_VAULT_BLOCKS
+	int "the vault's size in 128 KiB blocks (4..2048)"
+	depends on BOX_VAULT
+	range 4 2048
+	default 1024
+	help
+	  The chip file is created erased (0xFF) at this size on first boot; a file of another size is refused.
+	  1024 blocks is 128 MiB, the W25N01GV the boxes carry.
+
 config BOX_DUMP
 	bool "print the session file to the console after it stops (with its size and CRC-32)"
 

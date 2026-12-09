@@ -1,19 +1,24 @@
 #!/bin/bash
-# Parity of the box's collector C with aeronode's own Python (tests/parity.py), then mutants that must FAIL.
+# Parity of the box's collector C and MAVLink frames with aeronode's own Python and pymavlink (tests/parity.py), the
+# vault LAYOUT header against vault2's, then mutants that must FAIL.
 # usage: tests/run.sh <aeronode checkout @450cc88> <mav sample .jsonl.gz>
 #   sample: aeronode v1_gate_evidence/fan_sweep_20260731T100540Z/mav.jsonl.gz (raw MAVLink, decoded by aeronode's own
 #   decoders into the records the collector would see)
 set -u
 AN=$1; SAMPLE=$2
 HERE=$(cd "$(dirname "$0")" && pwd); SRC=$HERE/../src
+VM=$HERE/../../cm5-firstlight/src       # vault_mav.c: the X.25 CRC and CRC_EXTRA table the frames use
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 PY=${PYTHON:-python3}
 
 $PY -I "$HERE/parity.py" gen "$AN/src" "$SAMPLE" "$AN/config.toml" "$W/cases.txt" "$W/expect.txt" || exit 2
+# the vault's LAYOUT header is vault2.layout_payload()'s, regenerated here: a hand edit or a vault2 change fails
+$PY -I "$HERE/gen_layout.py" "$AN/scripts/vault2" | diff -q - "$SRC/aerovault_layout_box.h" > /dev/null \
+	&& echo "layout: src/aerovault_layout_box.h = gen_layout.py's" || { echo "layout: src/aerovault_layout_box.h is stale"; exit 1; }
 
 build() {   # build [dir with mutated sources]
 	local s=${1:-$SRC}
-	cc -std=c11 -O1 -Wall -Wextra -Werror -ffp-contract=off -I"$s" "$s/cs_rec.c" "$s/cs_store.c" "$s/cs_json.c" "$s/cs_decode.c" \
+	cc -std=c11 -O1 -Wall -Wextra -Werror -ffp-contract=off -I"$s" "$s/cs_rec.c" "$s/cs_store.c" "$s/cs_json.c" "$s/cs_decode.c" "$s/box_mavlink.c" "$VM/vault_mav.c" -I"$VM" \
 		"$HERE/parity_main.c" -lm -o "$W/parity" 2>"$W/cc.log" || { cat "$W/cc.log"; return 1; }
 }
 
@@ -53,6 +58,10 @@ mutants=(
 	"cs_decode.c~climb < -60.0 || climb > 60.0~climb <= -60.0 || climb > 60.0~vfr_hud climb clamp"
 	"cs_decode.c~#define MS_TO_KT 1.94384~#define MS_TO_KT 1.943844~knots factor"
 	"cs_decode.c~if (m->hdg != 65535) {~if (m->hdg != 65534) {~track_deg None at 65535"
+	"box_mavlink.c~	w2(&w, &m->heading);\n	w2(&w, &m->throttle);~	w2(&w, &m->throttle);\n	w2(&w, &m->heading);~VFR_HUD wire order"
+	"box_mavlink.c~	w4(&w, &m->airspeed_variance);  /* extension */~	w4(&w, &m->compass_variance);~EKF_STATUS extension field"
+	"box_mavlink.c~	while (len > 1 && w->p[len - 1] == 0) {~	while (len > 1 && w->p[len - 1] == 1) {~MAVLink 2 zero trim"
+	"box_mavlink.c~	crc = vm_x25(&ex, 1, crc);~	(void)ex;~CRC_EXTRA"
 	"cs_decode.c~} else if (e > 0) {~} else if (e >= 0) {~round half by the exact error"
 	"cs_decode.c~k = fmod(fl, 2.0) == 0.0 ? fl : fl + 1;~k = fl + 1;~round half to even"
 	"cs_decode.c~return k == 0 ? copysign(0.0, x) : k / s;~return k / s;~round to -0.0"

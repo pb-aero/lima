@@ -2484,3 +2484,7 @@ Peter: ArduPilot is wanted for AHRS/airspeed, no servos/RC; "Yes, trial build" o
 - `vm_pyround` (cm5-firstlight vault_mav.c) returns x unrounded when x*10^nd >= 2^52; Python still rounds. Harmless
   for vault values, fixed in esp32-box's `cs_pyround` (printf+strtod path). Python json escapes DEL as \u007f.
 - `CONFIG_SD_STACK` has no prompt: set `CONFIG_SDMMC_STACK` (or MMC_STACK) instead.
+- **Mutant patterns in run.sh: write `&` bare, never `\&`** (python string edits leave the backslash and the mutant
+  silently "does not apply"). Hit twice; run.sh reports NOT APPLIED, so read its output, not just the count.
+- A stream's rate measured across a vault writer restart overshoots (the V2_RATES gate restarts too): measure per run.
+- cm5-firstlight's `struct av_guard` is 16.6 KB, fixed at AV_MAX_BLOCKS whatever the ring's size: count it on an S3.
