@@ -2165,3 +2165,12 @@ pinouts; REF** silk on custom footprints (4 cup, ~9 audio); AeroNode F1 vs audio
   `QFN-32…EP3.6x3.6mm.step`, which KiCad does not ship — U6 (cup) / U9 (audio) put back to the EP3.7 model by hand in
   Footprint Properties (a re-run of restore_models.py will break them again). Render checked: FL1 on its pads, 2.5 mm
   tall. Board STEP export includes FL1/FL2. DRC unchanged; gerbers/drills byte-identical apart from dates.
+- **2026-12-10 H1 harness LANDED on the shelf** (Peter: "publish this h1 harness to peter reports"):
+  `reports/peter/LIMA_h1_harness_3d.html` + manifest row, company repo `98e4cac` (local == remote). Built by
+  make_report.py from `lima@4f3dd54` (page + boards unchanged since `138cdbe`, diff 0 lines); three.js r128 re-downloaded
+  (Peter OK'd), sha256 all three match the pins. 8.71 MB, 6 models embedded. `[measured]` served alone: 1 request (the
+  page), 0 console errors, all boards rendered, banner present; sweeps clean (no file://, http src/href, root-relative).
+  Banner CURRENT, record `bf5683e`. Harness check re-run on today's netlists: 107 audio/cup pin ends, 0 mismatches;
+  AeroNode ends still uncheckable (no Rev 0.0.2 schematic in lima). Expected `protect-peter` bypass notice on push.
+  **To re-land:** commit in lima, rebuild models (build.sh), rebuild with the new SHA in the banner, replace the file,
+  update the manifest SHA/date.
